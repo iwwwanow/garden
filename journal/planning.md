@@ -1,7 +1,7 @@
 # Planning — Garden of the Goddess of Flowers
 
 > Логика игры: `docs/game-logic.md`  
-> 3D клиент tech validation: `docs/3d-client-planning.md`
+> 3D клиент tech validation: `journal/plans/2026-04-23_3d-client-phase-0.md`
 
 ---
 
@@ -12,12 +12,12 @@
 - [x] Удалить старый `server/` (Node/Express/Drizzle)
 - [x] Удалить старый `client/` (React/Svelte — всё)
 - [x] Создать `apps/server/` — Go 1.26.2, chi v5.2.5, pgx v5.9.2, goose v3.27.0, golang-jwt v5.3.1
-- [x] Создать `apps/client/` — SvelteKit 2.57.1, Svelte 5.55.4, TypeScript 6.0.3, adapter-node
-- [x] Создать `apps/client-3d/` — Zig 0.16.0 stub, компилируется
+- [x] Создать `apps/circle/` (2D, переименован из `apps/client/`) — Svelte + TypeScript + Bun (по аналогии с `xtc-toaster`), переезд со скелета SvelteKit/pnpm впереди
+- [x] Создать `apps/sphere/` (3D, переименован из `apps/client-3d/`) — Zig 0.16.0 stub, компилируется; стек будет пересмотр
 - [x] `docker-compose.yml` — postgres:17.9, golang:1.26.2, node:22.16.0-alpine
-- [x] Hot-reload: Go → `air v1.62.0`; SvelteKit → Vite HMR
+- [x] Hot-reload: Go → `air v1.62.0`; Svelte → Vite HMR
 - [x] `.env.example` — DATABASE_URL, JWT_SECRET, PORT, POSTGRES_*
-- [x] `Makefile` — `make dev`, `make server`, `make client`, `make migrate-up/down`
+- [x] `Makefile` — `make dev`, `make server`, `make circle`, `make migrate-up/down`
 - [x] Миграция `00001_init.sql` — все таблицы схемы
 
 ---
@@ -83,7 +83,7 @@
 
 **Цель:** полностью рабочий web-app / TMA.
 
-**Стек:** SvelteKit 2.57.1 + TypeScript 6.0.3 + pnpm + ui-kit (`iwwwanow.github.io/ui-kit/`)
+**Стек:** Svelte + TypeScript + Bun + ui-kit (`iwwwanow.github.io/ui-kit/`), по аналогии с `xtc-toaster`
 
 **UI-kit:** компоненты из кита — основа. Недостающие добавлять консистентно (токены, стиль, поведение).
 
@@ -93,11 +93,12 @@
 - [ ] Перемещается по экрану (drag), сворачивается
 - [ ] `+24h` — сдвигает серверное время на сутки вперёд (вызывает ежедневный тик вручную)
 - [ ] `Change user` — переключение между тестовыми профилями без выхода/входа
-- [ ] Рендерится только при `dev: true` в SvelteKit (не попадает в prod-сборку)
+- [ ] Рендерится только в dev-сборке Vite (не попадает в prod-сборку)
 
 ### Задачи
 
 - [x] Scaffold SvelteKit, adapter-node, vite proxy `/api → localhost:8080`
+- [ ] Перевести `apps/circle/` на Svelte + Vite + Bun (без SvelteKit)
 - [ ] Подключить ui-kit
 - [ ] `src/lib/api.ts` — типизированный fetch-wrapper с JWT
 - [ ] TMA: `@twa-dev/sdk`, опциональная привязка Telegram
@@ -120,10 +121,10 @@
 
 **Цель:** нативный клиент для своей фермы.
 
-**Стек:** Zig 0.16.0 + raylib 5.x + Sciter
+**Стек:** Zig 0.16.0 + raylib 5.x + Sciter — будет пересмотр (ближе к делу; см. `journal/plans/2026-12-15_cpp-gpu-track.md`)
 
-- [x] Scaffold `apps/client-3d/` — Zig проект, компилируется
-- [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `docs/3d-client-planning.md`
+- [x] Scaffold `apps/sphere/` — Zig проект, компилируется (стек будет пересмотр)
+- [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
 - [ ] Singleplayer: HTTP-клиент → Go API, цветок, полив, семена, полка
 - [ ] Multiplayer: визиты, полив чужих цветков
 - [ ] Платформа для кастомных игр (отдельный разговор)
@@ -135,3 +136,12 @@
 ```
 ✅ Фаза 0 → 🔄 Фаза 1 (Go-сервер) → Фаза 2 (Web-клиент) → Фаза 3 (3D)
 ```
+
+---
+
+## Личный трек — C++ и GPU
+
+Старт с простых примитивов на C++, чтобы познакомиться с платформой; стек `sphere` может быть пересмотрен ближе к делу.
+
+План: `journal/plans/2026-12-15_cpp-gpu-track.md` (шаг 1 из 10)  
+Бэклог: `journal/backlog/2026-12-15_cpp-gpu-track.md`

@@ -35,13 +35,13 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  client:
+  circle:
     image: node:22.16.0-alpine3.22
     working_dir: /app
     command: sh -c "corepack enable && pnpm install && pnpm dev --host 0.0.0.0"
     volumes:
-      - ./apps/client:/app
-      - client_nm:/app/node_modules
+      - ./apps/circle:/app
+      - circle_nm:/app/node_modules
     ports:
       - "5173:5173"
     environment:
@@ -54,4 +54,4 @@ volumes:
   postgres_data:
   go_cache:
   go_mod:
-  client_nm:
+  circle_nm:

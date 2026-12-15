@@ -1,4 +1,10 @@
-# Planning: Phase 0 — Zig + raylib + Sciter
+---
+status: open
+topics: [3d-client, zig, raylib, sciter]
+---
+# 2026-04-23 — 3D client: Phase 0
+
+> **Стек будет пересмотрен:** Zig + raylib + Sciter. Решение ближе к делу; текущее направление — C++ с простых примитивов (`journal/plans/2026-12-15_cpp-gpu-track.md`).
 
 ## Context
 
@@ -30,7 +36,7 @@ Prove the core tech stack works end-to-end:
 ## Project structure
 
 ```
-/apps/client-3d
+/apps/sphere
   /src
     main.zig          # entry point
     renderer.zig      # raylib draw calls

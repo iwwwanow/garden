@@ -9,13 +9,13 @@ pnpm-lock.yaml
 .npmrc
 
 # SvelteKit
-apps/client/.svelte-kit/
-apps/client/build/
-apps/client/.env
+apps/circle/.svelte-kit/
+apps/circle/build/
+apps/circle/.env
 
 # Zig
-apps/client-3d/zig-out/
-apps/client-3d/.zig-cache/
+apps/sphere/zig-out/
+apps/sphere/.zig-cache/
 
 # Env
 .env

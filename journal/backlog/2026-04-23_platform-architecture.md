@@ -1,4 +1,10 @@
-# Platform Architecture
+---
+status: open
+topics: [platform, architecture]
+---
+# 2026-04-23 — Platform architecture
+
+> **Стек будет пересмотрен** (Zig + raylib + Sciter): решение ближе к делу; текущее направление — C++ с простых примитивов (`journal/plans/2026-12-15_cpp-gpu-track.md`).
 
 > Лоуполи 3D ферма-сендбокс → платформа для пользовательских миров  
 > Референсы: Roblox, Second Life, ArcheAge, Lineage 2, Genshin Impact  
@@ -44,7 +50,7 @@
 | Шейдеры             | GLSL (кастомные)          | cel-shading, bloom поверх raylib                |
 | Web клиент          | Zig → WASM (Emscripten)   | тот же код, другой таргет                       |
 | Бэкенд              | Go                        | горутины = много WS соединений, знакомый язык   |
-| ТМА                 | JS / React + Telegram SDK | вайбкодится при готовом API                     |
+| ТМА                 | Svelte + Bun + Telegram SDK | по аналогии с `xtc-toaster`                    |
 | БД                  | PostgreSQL + Redis        | PostgreSQL — данные, Redis — онлайн-присутствие |
 | DevOps              | Docker Compose            | dev окружение одной командой                    |
 
@@ -71,7 +77,7 @@
 │                    Клиенты                          │
 │                                                     │
 │  3D клиент        ТМА (Сад)      Web (WASM)        │
-│  Zig + raylib     JS / React     Zig → Emscripten  │
+│  Zig + raylib     Svelte + Bun   Zig → Emscripten  │
 │  Sciter UI        Telegram SDK   DOM UI             │
 └──────────────┬──────────────┬───────────────────────┘
                │  WebSocket   │  REST
@@ -113,7 +119,7 @@
 │   │   │   ├── chat/
 │   │   │   └── economy/
 │   │   └── go.mod
-│   ├── client-3d/        # Zig + raylib
+│   ├── sphere/           # Zig + raylib
 │   │   ├── src/
 │   │   │   ├── main.zig
 │   │   │   ├── renderer.zig
@@ -122,7 +128,7 @@
 │   │   ├── ui/           # HTML/CSS kit
 │   │   ├── shaders/      # GLSL
 │   │   └── build.zig
-│   ├── client-tma/       # JS/React
+│   ├── circle/           # Svelte + Bun web + Telegram Mini App
 │   │   └── package.json
 │   └── client-cli/       # Go TUI (bubbletea) для теста
 ├── shared/               # протокол — единственный источник правды

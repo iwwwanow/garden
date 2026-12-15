@@ -1,6 +1,6 @@
-.PHONY: dev dev-db server client migrate-up migrate-down
+.PHONY: dev dev-db server circle migrate-up migrate-down
 
-# Start full stack (postgres + server + client)
+# Start full stack (postgres + server + circle)
 dev:
 	docker compose up
 
@@ -12,9 +12,9 @@ dev-db:
 server:
 	cd apps/server && air
 
-# Run SvelteKit client locally
-client:
-	cd apps/client && pnpm dev
+# Run 2D client (circle) locally
+circle:
+	cd apps/circle && pnpm dev
 
 # DB migrations
 migrate-up:

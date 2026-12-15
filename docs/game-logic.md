@@ -161,12 +161,12 @@ FD(day) = day
 ## Клиенты
 
 ### Web-app / TMA
-- Svelte + Vite + TypeScript
+- Svelte + Vite + TypeScript + Bun
 - UI-kit: `iwwwanow.github.io/ui-kit/`
 - Telegram Mini App (опционально)
 
 ### 3D-клиент
-- Zig + raylib + Sciter
-- Desktop (native) + Web (WASM, без Sciter — DOM overlay)
-- Фаза 0: куб, сеть, UI-оверлей — детали в `docs/3d-client-planning.md`
+- Zig + raylib + Sciter — будет пересмотр
+- Desktop (native) + Web (WASM, без Sciter — DOM overlay) — будет пересмотр
+- Фаза 0: куб, сеть, UI-оверлей — детали в `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
 - Долгосрочно: платформа для создания собственных игр

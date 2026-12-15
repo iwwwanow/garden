@@ -14,8 +14,8 @@ Development plan: `journal/planning.md`
 
 ```
 apps/server/     # Go REST API
-apps/client/     # SvelteKit web app + Telegram Mini App
-apps/client-3d/  # Zig + raylib + Sciter 3D client
+apps/circle/     # Svelte web app + Telegram Mini App (2D client)
+apps/sphere/     # 3D client (стек будет пересмотр: Zig + raylib + Sciter)
 docs/            # reference: game logic, plans
 journal/         # chronology: planning.md
 ```
@@ -25,8 +25,8 @@ journal/         # chronology: planning.md
 | Service   | Stack                                          |
 |-----------|------------------------------------------------|
 | server    | Go, chi, pgx, goose, golang-jwt, air (hot-reload) |
-| client    | SvelteKit + TypeScript + pnpm, ui-kit          |
-| client-3d | Zig 0.13.0 + raylib 5.x + Sciter               |
+| circle    | Svelte + TypeScript + Bun, ui-kit              |
+| sphere    | Zig 0.13.0 + raylib 5.x + Sciter (будет пересмотр) |
 | database  | PostgreSQL                                     |
 
 ## Versioning Rules
@@ -36,7 +36,7 @@ journal/         # chronology: planning.md
 - Dockerfile base images: `golang:1.24.2-alpine`, `postgres:17.4`, etc.
 - docker-compose service images: same — exact tag
 - Go modules: exact versions in `go.mod` (default behaviour)
-- pnpm packages: exact versions — `.npmrc` contains `save-exact=true`
+- Bun packages: exact versions — `bunfig.toml` contains `exact = true`
 - Always use the latest stable version available at the time of writing, then pin it
 
 ## Common Commands
@@ -48,8 +48,8 @@ make dev
 # Go server (hot-reload via air)
 cd apps/server && air
 
-# SvelteKit client
-cd apps/client && pnpm dev
+# 2D client (circle)
+cd apps/circle && bun run dev
 
 # DB migrations
 cd apps/server && goose up
@@ -71,7 +71,7 @@ migrations/       # SQL migration files (goose)
 - All other routes require `Authorization: Bearer <token>`
 - Daily tick: cron at midnight — dries unwatered flowers, awards FD, gives seeds, writes notifications
 
-## SvelteKit Client Architecture (`apps/client/`)
+## Svelte Client Architecture (`apps/circle/`)
 
 ```
 src/
@@ -86,11 +86,13 @@ src/
 - TMA: `@twa-dev/sdk` — optional Telegram integration
 - API proxy: `/api/*` → `localhost:8080` in dev (vite config)
 
-## 3D Client (`apps/client-3d/`)
+## 3D Client (`apps/sphere/`)
 
-- Zig 0.13.0 + raylib 5.x + Sciter (C API via `@cImport`)
-- Desktop native + WASM (Sciter replaced by DOM overlay in WASM build)
-- Phase 0 plan: `docs/3d-client-planning.md`
+> Стек будет пересмотрен ближе к делу; текущее направление — C++ с простых примитивов (`journal/plans/2026-12-15_cpp-gpu-track.md`).
+
+- Zig 0.13.0 + raylib 5.x + Sciter (C API via `@cImport`) — будет пересмотр
+- Desktop native + WASM (Sciter replaced by DOM overlay in WASM build) — будет пересмотр
+- Phase 0 plan: `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
 
 ## Database Schema
 
