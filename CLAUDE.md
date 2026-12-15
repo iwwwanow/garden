@@ -8,15 +8,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Players water flowers daily, earn FD (Flowering Days) currency, collect seeds, and visit each other's gardens.
 
 Full game logic: `docs/game-logic.md`  
-Development plan: `docs/planning.md`
+Development plan: `journal/planning.md`
 
 ## Project Structure
 
 ```
-server/       # Go REST API
-client/       # SvelteKit web app + Telegram Mini App
-client-3d/    # Zig + raylib + Sciter 3D client
-docs/         # game logic, planning, agent plans
+apps/server/     # Go REST API
+apps/client/     # SvelteKit web app + Telegram Mini App
+apps/client-3d/  # Zig + raylib + Sciter 3D client
+docs/            # reference: game logic, plans
+journal/         # chronology: planning.md
 ```
 
 ## Stack
@@ -45,16 +46,16 @@ docs/         # game logic, planning, agent plans
 make dev
 
 # Go server (hot-reload via air)
-cd server && air
+cd apps/server && air
 
 # SvelteKit client
-cd client && pnpm dev
+cd apps/client && pnpm dev
 
 # DB migrations
-cd server && goose up
+cd apps/server && goose up
 ```
 
-## Go Server Architecture (`server/`)
+## Go Server Architecture (`apps/server/`)
 
 ```
 cmd/server/       # main.go — entry point
@@ -70,7 +71,7 @@ migrations/       # SQL migration files (goose)
 - All other routes require `Authorization: Bearer <token>`
 - Daily tick: cron at midnight — dries unwatered flowers, awards FD, gives seeds, writes notifications
 
-## SvelteKit Client Architecture (`client/`)
+## SvelteKit Client Architecture (`apps/client/`)
 
 ```
 src/
@@ -85,11 +86,11 @@ src/
 - TMA: `@twa-dev/sdk` — optional Telegram integration
 - API proxy: `/api/*` → `localhost:8080` in dev (vite config)
 
-## 3D Client (`client-3d/`)
+## 3D Client (`apps/client-3d/`)
 
 - Zig 0.13.0 + raylib 5.x + Sciter (C API via `@cImport`)
 - Desktop native + WASM (Sciter replaced by DOM overlay in WASM build)
-- Phase 0 plan: `docs/agents/3d-client-planning.md`
+- Phase 0 plan: `docs/3d-client-planning.md`
 
 ## Database Schema
 

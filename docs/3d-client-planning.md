@@ -30,7 +30,7 @@ Prove the core tech stack works end-to-end:
 ## Project structure
 
 ```
-/client-3d
+/apps/client-3d
   /src
     main.zig          # entry point
     renderer.zig      # raylib draw calls

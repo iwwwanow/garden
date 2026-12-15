@@ -10,15 +10,15 @@ dev-db:
 
 # Run Go server locally with hot-reload
 server:
-	cd server && air
+	cd apps/server && air
 
 # Run SvelteKit client locally
 client:
-	cd client && pnpm dev
+	cd apps/client && pnpm dev
 
 # DB migrations
 migrate-up:
-	cd server && goose -dir migrations postgres "$(DATABASE_URL)" up
+	cd apps/server && goose -dir migrations postgres "$(DATABASE_URL)" up
 
 migrate-down:
-	cd server && goose -dir migrations postgres "$(DATABASE_URL)" down
+	cd apps/server && goose -dir migrations postgres "$(DATABASE_URL)" down

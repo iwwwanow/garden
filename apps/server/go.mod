@@ -1,4 +1,4 @@
-module github.com/iwwwanow/garden/server
+module github.com/iwwwanow/garden/apps/server
 
 go 1.26.2
 

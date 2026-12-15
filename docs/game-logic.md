@@ -168,5 +168,5 @@ FD(day) = day
 ### 3D-клиент
 - Zig + raylib + Sciter
 - Desktop (native) + Web (WASM, без Sciter — DOM overlay)
-- Фаза 0: куб, сеть, UI-оверлей — детали в `docs/agents/3d-client-planning.md`
+- Фаза 0: куб, сеть, UI-оверлей — детали в `docs/3d-client-planning.md`
 - Долгосрочно: платформа для создания собственных игр

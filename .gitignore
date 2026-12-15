@@ -1,6 +1,6 @@
 # Go
-server/tmp/
-server/bin/
+apps/server/tmp/
+apps/server/bin/
 
 # Node / pnpm
 node_modules/
@@ -9,13 +9,13 @@ pnpm-lock.yaml
 .npmrc
 
 # SvelteKit
-client/.svelte-kit/
-client/build/
-client/.env
+apps/client/.svelte-kit/
+apps/client/build/
+apps/client/.env
 
 # Zig
-client-3d/zig-out/
-client-3d/.zig-cache/
+apps/client-3d/zig-out/
+apps/client-3d/.zig-cache/
 
 # Env
 .env

@@ -1,7 +1,7 @@
 **/node_modules
 **/dist
-client/.vite
-server/data
+apps/client/.vite
+apps/server/data
 **/.env
 !**/.env.example
 **/*.db

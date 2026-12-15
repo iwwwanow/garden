@@ -1,7 +1,7 @@
 # Planning — Garden of the Goddess of Flowers
 
 > Логика игры: `docs/game-logic.md`  
-> 3D клиент tech validation: `docs/agents/3d-client-planning.md`
+> 3D клиент tech validation: `docs/3d-client-planning.md`
 
 ---
 
@@ -11,9 +11,9 @@
 
 - [x] Удалить старый `server/` (Node/Express/Drizzle)
 - [x] Удалить старый `client/` (React/Svelte — всё)
-- [x] Создать `server/` — Go 1.26.2, chi v5.2.5, pgx v5.9.2, goose v3.27.0, golang-jwt v5.3.1
-- [x] Создать `client/` — SvelteKit 2.57.1, Svelte 5.55.4, TypeScript 6.0.3, adapter-node
-- [x] Создать `client-3d/` — Zig 0.16.0 stub, компилируется
+- [x] Создать `apps/server/` — Go 1.26.2, chi v5.2.5, pgx v5.9.2, goose v3.27.0, golang-jwt v5.3.1
+- [x] Создать `apps/client/` — SvelteKit 2.57.1, Svelte 5.55.4, TypeScript 6.0.3, adapter-node
+- [x] Создать `apps/client-3d/` — Zig 0.16.0 stub, компилируется
 - [x] `docker-compose.yml` — postgres:17.9, golang:1.26.2, node:22.16.0-alpine
 - [x] Hot-reload: Go → `air v1.62.0`; SvelteKit → Vite HMR
 - [x] `.env.example` — DATABASE_URL, JWT_SECRET, PORT, POSTGRES_*
@@ -122,8 +122,8 @@
 
 **Стек:** Zig 0.16.0 + raylib 5.x + Sciter
 
-- [x] Scaffold `client-3d/` — Zig проект, компилируется
-- [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `docs/agents/3d-client-planning.md`
+- [x] Scaffold `apps/client-3d/` — Zig проект, компилируется
+- [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `docs/3d-client-planning.md`
 - [ ] Singleplayer: HTTP-клиент → Go API, цветок, полив, семена, полка
 - [ ] Multiplayer: визиты, полив чужих цветков
 - [ ] Платформа для кастомных игр (отдельный разговор)

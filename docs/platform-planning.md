@@ -104,26 +104,27 @@
 
 ```
 /
-├── backend/              # Go
-│   ├── cmd/server/
-│   ├── internal/
-│   │   ├── auth/
-│   │   ├── world/
-│   │   ├── chat/
-│   │   └── economy/
-│   └── go.mod
-├── client-3d/            # Zig + raylib
-│   ├── src/
-│   │   ├── main.zig
-│   │   ├── renderer.zig
-│   │   ├── ui.zig
-│   │   └── input.zig
-│   ├── ui/               # HTML/CSS kit
-│   ├── shaders/          # GLSL
-│   └── build.zig
-├── client-tma/           # JS/React
-│   └── package.json
-├── client-cli/           # Go TUI (bubbletea) для теста
+├── apps/
+│   ├── backend/          # Go
+│   │   ├── cmd/server/
+│   │   ├── internal/
+│   │   │   ├── auth/
+│   │   │   ├── world/
+│   │   │   ├── chat/
+│   │   │   └── economy/
+│   │   └── go.mod
+│   ├── client-3d/        # Zig + raylib
+│   │   ├── src/
+│   │   │   ├── main.zig
+│   │   │   ├── renderer.zig
+│   │   │   ├── ui.zig
+│   │   │   └── input.zig
+│   │   ├── ui/           # HTML/CSS kit
+│   │   ├── shaders/      # GLSL
+│   │   └── build.zig
+│   ├── client-tma/       # JS/React
+│   │   └── package.json
+│   └── client-cli/       # Go TUI (bubbletea) для теста
 ├── shared/               # протокол — единственный источник правды
 │   └── protocol/
 │       ├── messages.json
