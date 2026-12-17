@@ -5,6 +5,9 @@ project(sphere LANGUAGES CXX)
 # Генерировать build/compile_commands.json — его читает clangd
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Не сканировать C++-модули: флаги GCC (-fmodules-ts и др.) ломают clangd
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 # Тип сборки по умолчанию — Debug, если не передан -DCMAKE_BUILD_TYPE=...
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug)
@@ -26,9 +29,6 @@ target_compile_options(sphere_cli PRIVATE
     -Wextra
     -Wpedantic
 )
-
-# clang d disable gcc modules
-set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 # Санитайзеры: compile-флаги + link-флаги
 if(SPHERE_SANITIZE)
