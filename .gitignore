@@ -1,4 +1,6 @@
-# Go
+
+
+# server
 apps/server/tmp/
 apps/server/bin/
 
@@ -8,14 +10,13 @@ node_modules/
 pnpm-lock.yaml
 .npmrc
 
-# SvelteKit
+# circle
 apps/circle/.svelte-kit/
 apps/circle/build/
 apps/circle/.env
 
-# Zig
-apps/sphere/zig-out/
-apps/sphere/.zig-cache/
+# sphere
+apps/sphere/build/
 
 # Env
 .env
