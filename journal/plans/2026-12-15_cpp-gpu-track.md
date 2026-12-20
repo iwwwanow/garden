@@ -1,5 +1,5 @@
 ---
-status: open
+status: dropped
 topics: [cpp, gpu, opengl, vulkan, skia]
 ---
 # 2026-12-15 — Личный трек C++ и GPU

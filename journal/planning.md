@@ -121,9 +121,9 @@
 
 **Цель:** нативный клиент для своей фермы.
 
-**Стек:** Zig 0.16.0 + raylib 5.x + Sciter — будет пересмотр (ближе к делу; см. `journal/plans/2026-12-15_cpp-gpu-track.md`)
+**Стек:** C++23 + raylib (см. `journal/plans/2026-12-20.master.sphere-raylib-game.md`)
 
-- [x] Scaffold `apps/sphere/` — Zig проект, компилируется (стек будет пересмотр)
+- [x] Scaffold `apps/sphere/` — C++/CMake проект, собирается
 - [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
 - [ ] Singleplayer: HTTP-клиент → Go API, цветок, полив, семена, полка
 - [ ] Multiplayer: визиты, полив чужих цветков
@@ -139,9 +139,8 @@
 
 ---
 
-## Личный трек — C++ и GPU
+## 3D-клиент sphere — персонаж и полив на raylib
 
-Старт с простых примитивов на C++, чтобы познакомиться с платформой; стек `sphere` может быть пересмотрен ближе к делу.
+Активный план: `journal/plans/2026-12-20.master.sphere-raylib-game.md` (мастер-план; заменил `journal/plans/2026-12-15_cpp-gpu-track.md`, шаги 1–2 старого трека остаются в истории).
 
-План: `journal/plans/2026-12-15_cpp-gpu-track.md` (шаги 1–2 из 11 выполнены; далее шаг 3 — своя математика и тесты)  
-Бэклог: `journal/backlog/2026-12-15_cpp-gpu-track.md`
+Бэклог старого трека: `journal/backlog/2026-12-15_cpp-gpu-track.md`
