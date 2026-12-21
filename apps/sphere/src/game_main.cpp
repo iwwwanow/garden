@@ -1,5 +1,13 @@
 #include <raylib.h>
 
+#include <algorithm>
+#include <print>
+
+#include "debug.h"
+#include "game/world.h"
+#include "orbit_camera.h"
+#include "raylib_input.h"
+
 int main() {
   constexpr int screen_width = 1280;
   constexpr int screen_height = 720;
@@ -12,23 +20,42 @@ int main() {
   InitWindow(screen_width, screen_height, "Sphere");
   SetTargetFPS(60);
 
-  Camera3D camera{};
-  camera.position = {8.0F, 8.0F, 8.0F};
-  camera.target = {0.0F, 0.5F, 0.0F};
-  camera.up = {0.0F, 1.0F, 0.0F};
-  camera.fovy = 45.0F;
-  camera.projection = CAMERA_PERSPECTIVE;
+  OrbitCamera orbit = CreateOrbitCamera();
+  WorldState world = CreateWorld();
+  RaylibInput input;
 
   while (!WindowShouldClose()) {
-    UpdateCamera(&camera, CAMERA_ORBITAL);
+    const float dt = std::min(GetFrameTime(), 0.1F);
+    const Camera3D camera = OrbitCameraToCamera3D(orbit);
+    const FrameInput frame_input = input.Poll(camera);
+
+    UpdateOrbitCamera(orbit, frame_input.yaw_delta, frame_input.pitch_delta,
+                      frame_input.zoom_delta);
+
+    for (const GameCommand& command : frame_input.commands) {
+      if (command.type == CommandType::interact) {
+        std::println("interact: x={:.2f}, z={:.2f}", command.point.x,
+                     command.point.z);
+      }
+      DebugLogCommand(command);
+      ApplyCommand(world, command);
+    }
+
+    UpdateWorld(world, dt);
+    DebugLogWorld(world);
+
+    const GroundPoint position = SpherePosition(world);
+    orbit.focus.x = position.x;
+    orbit.focus.z = position.z;
+    const float radius = SphereRadius();
 
     BeginDrawing();
     ClearBackground(kBackground);
 
-    BeginMode3D(camera);
+    BeginMode3D(OrbitCameraToCamera3D(orbit));
     DrawPlane({0.0F, 0.0F, 0.0F}, {20.0F, 20.0F}, kFloor);
     DrawGrid(20, 1.0F);
-    DrawSphere({0.0F, 0.5F, 0.0F}, 0.5F, kSphere);
+    DrawSphere({position.x, radius, position.z}, radius, kSphere);
     EndMode3D();
 
     EndDrawing();

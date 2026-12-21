@@ -15,7 +15,7 @@ Development plan: `journal/planning.md`
 ```
 apps/server/     # Go REST API
 apps/circle/     # Svelte web app + Telegram Mini App (2D client)
-apps/sphere/     # 3D client (стек будет пересмотр: Zig + raylib + Sciter)
+apps/sphere/     # 3D client (C++23 + raylib)
 docs/            # reference: game logic, plans
 journal/         # chronology: planning.md
 ```
@@ -26,7 +26,7 @@ journal/         # chronology: planning.md
 |-----------|------------------------------------------------|
 | server    | Go, chi, pgx, goose, golang-jwt, air (hot-reload) |
 | circle    | Svelte + TypeScript + Bun, ui-kit              |
-| sphere    | Zig 0.13.0 + raylib 5.x + Sciter (будет пересмотр) |
+| sphere    | C++23 + raylib 6.2 |
 | database  | PostgreSQL                                     |
 
 ## Versioning Rules
@@ -88,11 +88,9 @@ src/
 
 ## 3D Client (`apps/sphere/`)
 
-> Стек будет пересмотрен ближе к делу; текущее направление — C++ с простых примитивов (`journal/plans/2026-12-15_cpp-gpu-track.md`).
-
-- Zig 0.13.0 + raylib 5.x + Sciter (C API via `@cImport`) — будет пересмотр
-- Desktop native + WASM (Sciter replaced by DOM overlay in WASM build) — будет пересмотр
-- Phase 0 plan: `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
+- C++23 + raylib 6.2 (системный пакет Arch), CMake/Ninja, `make -C apps/sphere build|run|debug`
+- Игровая логика в `src/game/` без raylib; ввод, камера и рендер — raylib-адаптеры в `src/`
+- Desktop native; ранняя WASM-проверка — пункт 3 мастер-плана (`journal/plans/2026-12-20.master.sphere-raylib-game.md`)
 
 ## Database Schema
 

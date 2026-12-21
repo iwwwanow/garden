@@ -16,6 +16,14 @@ endif()
 # Опция санитайзеров; выключить: cmake ... -DSPHERE_SANITIZE=OFF
 option(SPHERE_SANITIZE "Enable ASan and UBSan" ON)
 
+# Отладочные инструменты: в Debug включены по умолчанию; выключить: -DSPHERE_DEBUG=OFF
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(SPHERE_DEBUG_DEFAULT ON)
+else()
+    set(SPHERE_DEBUG_DEFAULT OFF)
+endif()
+option(SPHERE_DEBUG "Enable debug tools" ${SPHERE_DEBUG_DEFAULT})
+
 # Общие настройки цели: C++23 без GNU-расширений, предупреждения, санитайзеры
 function(sphere_configure_target target)
     target_compile_features(${target} PRIVATE cxx_std_23)
@@ -47,7 +55,11 @@ add_executable(sphere_cli src/main.cpp)
 sphere_configure_target(sphere_cli)
 
 # Игровой клиент на raylib
-add_executable(sphere_game src/game_main.cpp src/game/world.cpp)
+add_executable(sphere_game src/game_main.cpp src/game/world.cpp src/orbit_camera.cpp src/raylib_input.cpp)
 sphere_configure_target(sphere_game)
+if(SPHERE_DEBUG)
+    target_compile_definitions(sphere_game PRIVATE SPHERE_DEBUG)
+    target_sources(sphere_game PRIVATE src/debug.cpp)
+endif()
 target_include_directories(sphere_game PRIVATE src)
 target_link_libraries(sphere_game PRIVATE raylib)
