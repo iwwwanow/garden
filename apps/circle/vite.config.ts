@@ -1,14 +1,22 @@
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+const SERVER = process.env.SERVER_HOST ?? "localhost:8080";
+const APP_VERSION = process.env.APP_VERSION || "dev";
 
 export default defineConfig({
-	plugins: [sveltekit()],
-	server: {
-		proxy: {
-			'/api': {
-				target: 'http://localhost:8080',
-				changeOrigin: true,
-			},
-		},
-	},
+  define: {
+    "import.meta.env.APP_VERSION": JSON.stringify(APP_VERSION),
+  },
+  resolve: { tsconfigPaths: true },
+  plugins: [react(), tailwindcss()],
+  server: {
+    host: "0.0.0.0",
+    proxy: {
+      "/api": `http://${SERVER}`,
+      "/flowers": `http://${SERVER}`,
+      "/healthz": `http://${SERVER}`,
+    },
+  },
 });

@@ -3,15 +3,13 @@ apps/server/tmp/
 apps/server/bin/
 apps/server/data/
 
-# Node / pnpm
+# Node / Bun
 node_modules/
-.pnpm-store/
-pnpm-lock.yaml
 .npmrc
+!apps/circle/.npmrc
 
-# SvelteKit
-apps/circle/.svelte-kit/
-apps/circle/build/
+# Vite (circle)
+apps/circle/dist/
 apps/circle/.env
 
 # Zig
