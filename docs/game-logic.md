@@ -2,9 +2,12 @@
 
 ## Концепция
 
-Web-app + Telegram Mini App. Пользователь выращивает виртуальный цветок, поливая его раз в сутки.
+Web-app (React + Kumo SPA) + Telegram Mini App. Пользователь выращивает виртуальный цветок, поливая его раз в сутки.
 Цветок растёт бесконечно и приносит валюту — **Flowering Days (FD)**.
 Пересохший цветок попадает в гербарий. Каждые 7 дней цветок даёт +1 семя.
+
+Хранение: SQLite (`modernc.org/sqlite`, файл `garden.db`, WAL); миграции goose применяются на старте.
+Переезд на Postgres — отдельный бэклог; SQL изолирован в репозиториях.
 
 ---
 
@@ -13,13 +16,14 @@ Web-app + Telegram Mini App. Пользователь выращивает ви�
 ### User
 
 | Поле        | Тип     | Описание           |
-|-------------|---------|-------------------|
-| id          | int     | PK                |
+|-------------|---------|--------------------|
+| id          | int     | PK                 |
 | telegram_id | string? | опционально        |
 | username    | string  | для входа          |
-| password    | string  | хэш               |
-| first_name  | string  |                   |
+| password    | string  | bcrypt-хэш         |
+| first_name  | string  |                    |
 | fd_balance  | int     | накопленная валюта |
+| created_at  | time    | UTC                |
 
 ### Flower (сезонный шаблон — рисует разработчик)
 
@@ -27,18 +31,23 @@ Web-app + Telegram Mini App. Пользователь выращивает ви�
 |------------|--------|--------------|
 | id         | int    | PK           |
 | season     | int    | номер сезона |
-| image_path | string | PNG-файл     |
+| image_path | string | PNG-файл (`/flowers/...`) |
 
 ### UserFlower (экземпляр цветка у пользователя)
 
-| Поле            | Тип   | Описание               |
-|-----------------|-------|------------------------|
-| id              | int   | PK                     |
-| user_id         | int   | владелец               |
-| flower_id       | int   | шаблон сезона          |
-| day             | int   | текущий день роста     |
-| last_watered_at | date? | дата последнего полива |
-| is_dried        | bool  | пересох?               |
+| Поле            | Тип     | Описание                                        |
+|-----------------|---------|-------------------------------------------------|
+| id              | int     | PK                                              |
+| user_id         | int     | владелец                                        |
+| flower_id       | int     | шаблон сезона                                   |
+| day             | int     | текущий день роста                              |
+| last_watered_at | date?   | дата последнего полива (UTC, YYYY-MM-DD)        |
+| is_dried        | bool    | пересох?                                        |
+| dried_at        | time?   | когда пересох (UTC, заполняет тик)              |
+| is_hidden       | bool    | скрыт из публичного гербария (только владелец) |
+| created_at      | time    | UTC                                             |
+
+В ответах API у `UserFlower` также вычисляется `total_fd = day*(day+1)/2`.
 
 ### Watering (факт полива)
 
@@ -48,6 +57,18 @@ Web-app + Telegram Mini App. Пользователь выращивает ви�
 | user_flower_id     | int  | какой цветок|
 | watered_by_user_id | int  | кто полил   |
 | watered_date       | date | YYYY-MM-DD  |
+
+Уникальность: один полив цветка в день (`user_flower_id`, `watered_date`).
+
+### WateringRequest (антиспам запросов полива)
+
+| Поле                   | Тип  | Описание                      |
+|------------------------|------|-------------------------------|
+| user_flower_id         | int  | какой цветок                  |
+| requested_by_user_id   | int  | кто просит                    |
+| requested_date         | date | YYYY-MM-DD (UTC)              |
+
+Уникальность: `(user_flower_id, requested_by_user_id, requested_date)` — один запрос в сутки.
 
 ### Seeds (семена)
 
@@ -71,14 +92,18 @@ Web-app + Telegram Mini App. Пользователь выращивает ви�
 
 ## Прогресс и начисление FD
 
-Ежедневный тик (полночь):
+Ежедневный тик (полночь UTC):
 
 1. Для каждого активного цветка: **был ли хоть один полив вчера?**
-2. Если нет → цветок **пересыхает** (`is_dried = true`).
+2. Если нет → цветок **пересыхает** (`is_dried = true`, `dried_at` = дата тика).
 3. Если да:
    - Начислить FD владельцу за прожитый день.
    - `day += 1`
    - Если `day % 7 == 0` → выдать **+1 семя**.
+
+Тик идемпотентен по дате (повтор для обработанной даты ничего не меняет, состояние в `tick_runs`) и
+догоняет пропущенные дни при следующем запуске. Все даты считаются в UTC в Go (`clock` порт) и
+передаются в SQL параметрами.
 
 ### Формула FD — линейная
 
@@ -104,7 +129,8 @@ FD(day) = day
 Каждые 7 дней цветок даёт **+1 семя**.
 
 Семена можно:
-- Поделиться с другим пользователем
+- Поделиться с другим пользователем (`POST /api/seeds/share`)
+- Попросить у владельца (`POST /api/seeds/request` → уведомление `seeds_requested` владельцу)
 - Посадить (вырастить новый цветок)
 
 ---
@@ -117,10 +143,42 @@ FD(day) = day
 
 ---
 
-## Гербарий
+## Гербарий и видимость
 
 Пересохшие цветки — неактивны, нельзя оживить.
 Отображаются в обычном цвете с лейблом «пересох».
+
+- Владелец может скрыть/выставить пересохший цветок:
+  `PATCH /api/herbarium/:id/visibility` с телом `{"hidden": true|false}`.
+- Скрытые пересохшие цветки не видны другим пользователям в списках
+  (`GET /api/flowers/user/:id`) и по ID (`GET /api/herbarium/:id` → 404).
+- Владелец видит свои скрытые цветки с `is_hidden: true` и может открыть
+  `GET /api/herbarium/:id`.
+
+---
+
+## Запрос полива
+
+`POST /api/flowers/:id/request-watering` (любой авторизованный пользователь, включая владельца):
+
+- Цветок должен быть живым (пересохший → 422).
+- Всем другим пользователям (кроме автора запроса) создаётся уведомление
+  `watering_requested` с payload `user_flower_id`, `flower_id`, `image_path`, `username`.
+- Антиспам: не чаще 1 раза в сутки на цветок от пользователя (повтор → 409).
+
+---
+
+## Рейтинг и streak
+
+`GET /api/leaderboard?tab=fd|streak|seeds&limit=&offset=` (по умолчанию `fd`):
+
+- `fd` — сортировка по `fd_balance DESC`;
+- `streak` («Дней подряд») — число последовательных UTC-дней с ≥1 поливом пользователя;
+  активен, если последний полив сегодня или вчера, иначе 0;
+- `seeds` («Семена») — сумма `seeds.quantity` пользователя по всем видам.
+
+Ответ: строки `{rank, user_id, username, first_name, score, fd_balance}`, сортировка по убыванию
+score, tie-break по `user_id`, пагинация `limit`/`offset`.
 
 ---
 
@@ -128,11 +186,13 @@ FD(day) = day
 
 Отдельная вкладка **Notifications** в интерфейсе.
 
-События:
-- Кто-то полил твой цветок
-- Тебе поделились семенами
-- Цветок пересох
-- Цветок дал семена (каждые 7 дней)
+Типы:
+- `flower_watered` — кто-то (не вы) полил ваш цветок
+- `seeds_received` — вам поделились семенами
+- `flower_dried` — тик: цветок пересох
+- `seed_earned` — тик: цветок дал семя (каждые 7 дней)
+- `watering_requested` — кто-то просит полить цветок (всем, кроме автора запроса)
+- `seeds_requested` — у вас просят семена (адресно владельцу по username)
 
 ---
 
@@ -140,43 +200,49 @@ FD(day) = day
 
 - Основная: **login + password**
 - Telegram WebApp: опционально (можно привязать позже)
-- После входа — JWT токен
+- После входа — JWT токен (30 дней)
+- В `production` dev-роуты `/api/dev/*` не регистрируются (404)
 
 ---
 
-## API (Go REST, реализован)
+## API (Go REST, SQLite)
 
-| Метод | Путь                        | Описание                               |
-|-------|-----------------------------|----------------------------------------|
-| POST  | /api/auth/register          | Регистрация (login + password)         |
-| POST  | /api/auth/login             | Вход, возвращает JWT                   |
-| GET   | /api/me                     | Текущий пользователь + цветки + семена |
-| PUT   | /api/me                     | Обновить first_name                    |
-| GET   | /api/flowers                | Список шаблонов цветков сезона         |
-| GET   | /api/flowers/:id            | Шаблон цветка по ID                    |
-| POST  | /api/flowers/plant          | Посадить новый цветок из семян         |
-| POST  | /api/flowers/:id/water      | Полить цветок (свой или чужой)         |
-| GET   | /api/flowers/user/:id       | Цветки пользователя                    |
-| GET   | /api/leaderboard            | Топ по FD балансу (`?limit=&offset=`)  |
-| GET   | /api/seeds                  | Свои семена                            |
-| POST  | /api/seeds/share            | Поделиться семенами                    |
-| GET   | /api/notifications          | Список уведомлений                     |
-| PATCH | /api/notifications/read     | Отметить все прочитанными              |
-| GET   | /api/users/:id              | Публичный профиль пользователя         |
+| Метод | Путь                                  | Описание                                                        |
+|-------|---------------------------------------|-----------------------------------------------------------------|
+| POST  | /api/auth/register                    | Регистрация (login + password)                                  |
+| POST  | /api/auth/login                       | Вход, возвращает JWT                                            |
+| GET   | /api/me                               | Текущий пользователь + цветки + семена                          |
+| PUT   | /api/me                               | Обновить first_name                                             |
+| GET   | /api/flowers                          | Список шаблонов цветков сезона                                  |
+| GET   | /api/flowers/:id                      | Шаблон цветка по ID                                             |
+| POST  | /api/flowers/plant                    | Посадить новый цветок из семян                                  |
+| POST  | /api/flowers/:id/water                | Полить цветок (свой или чужой)                                  |
+| POST  | /api/flowers/:id/request-watering     | Запросить полив (уведомления другим, антиспам 1/сутки)          |
+| GET   | /api/flowers/user/:id                 | Цветки пользователя (скрытый гербарий — только владельцу)       |
+| GET   | /api/herbarium/:id                    | Пересохший цветок (скрытый — только владельцу)                  |
+| PATCH | /api/herbarium/:id/visibility         | Скрыть/выставить пересохший цветок (`{"hidden": bool}`)         |
+| GET   | /api/leaderboard                      | Рейтинг (`?tab=fd\|streak\|seeds&limit=&offset=`)               |
+| GET   | /api/seeds                            | Свои семена                                                     |
+| POST  | /api/seeds/share                      | Поделиться семенами                                             |
+| POST  | /api/seeds/request                    | Запросить семена у владельца (`{"username","flower_id"}`)       |
+| GET   | /api/notifications                    | Список уведомлений                                              |
+| PATCH | /api/notifications/read               | Отметить все прочитанными                                       |
+| GET   | /api/users/:id                        | Публичный профиль пользователя                                  |
+| GET   | /api/users/by-username/:username      | Публичный профиль по username                                   |
+| GET   | /healthz (и /health)                  | Liveness                                                        |
+| GET   | /flowers/*                            | Встроенная статика PNG цветов                                   |
+| *     | /api/dev/*                            | Только `APP_ENV=development`: token, tick, users, seeds, reset  |
 
 ---
 
 ## Клиенты
 
 ### Web-app / TMA
-- **SvelteKit** 2.57.1 + TypeScript + pnpm
-- SSR для публичных страниц (Garden, Leaderboard) — SEO и шаринг
-- CSR (`ssr = false`) для авторизованных экранов
-- UI-kit: `iwwwanow.github.io/ui-kit/`
-- Telegram Mini App: `@twa-dev/sdk`, опциональная инициализация
+- React 19 + `@cloudflare/kumo` + Tailwind v4, Vite SPA, TypeScript, Bun (см. `docs/ui-spec.md`)
+- JWT в localStorage, CSR для всех экранов
+- Telegram Mini App: `@twa-dev/sdk`, опциональная инициализация (вне текущей области)
 
 ### 3D-клиент
-- Zig + raylib + Sciter
-- Desktop (native) + Web (WASM, без Sciter — DOM overlay)
+- Zig + raylib + Sciter (пересматривается)
+- Desktop native + WASM
 - Фаза 0: куб, сеть, UI-оверлей — детали в `docs/agents/3d-client-planning.md`
-- Долгосрочно: платформа для создания собственных игр

@@ -14,5 +14,7 @@ type UserRepository interface {
 	AddFD(ctx context.Context, userID, delta int) error
 	UpdateFirstName(ctx context.Context, userID int, firstName string) error
 	Leaderboard(ctx context.Context, limit, offset int) ([]*domain.User, error)
+	LeaderboardByStreak(ctx context.Context, today time.Time, limit, offset int) ([]*domain.LeaderboardEntry, error)
+	LeaderboardBySeeds(ctx context.Context, limit, offset int) ([]*domain.LeaderboardEntry, error)
 	ListAll(ctx context.Context) ([]*domain.User, error)
 }

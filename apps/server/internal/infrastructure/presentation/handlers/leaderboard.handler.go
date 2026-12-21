@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
 	"github.com/iwwwanow/garden/apps/server/internal/application/use-cases"
+	"github.com/iwwwanow/garden/apps/server/internal/domain"
 )
 
 type LeaderboardHandler struct {
@@ -28,10 +30,15 @@ func (h *LeaderboardHandler) Leaderboard(w http.ResponseWriter, r *http.Request)
 			offset = n
 		}
 	}
-	users, err := h.leaderboard.Execute(r.Context(), limit, offset)
+	tab := r.URL.Query().Get("tab")
+	entries, err := h.leaderboard.Execute(r.Context(), tab, limit, offset)
 	if err != nil {
+		if errors.Is(err, domain.ErrInvalidTab) {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
 		writeError(w, http.StatusInternalServerError, "failed to load leaderboard")
 		return
 	}
-	writeJSON(w, http.StatusOK, users)
+	writeJSON(w, http.StatusOK, entries)
 }

@@ -7,7 +7,6 @@ import (
 	"github.com/iwwwanow/garden/apps/server/internal/application/ports"
 	"github.com/iwwwanow/garden/apps/server/internal/application/repositories"
 	"github.com/iwwwanow/garden/apps/server/internal/application/shared"
-	"github.com/iwwwanow/garden/apps/server/internal/domain"
 )
 
 type RunTickUseCase struct {
@@ -92,7 +91,7 @@ func (uc *RunTickUseCase) processDate(ctx context.Context, date time.Time) error
 			return err
 		}
 		if !watered {
-			if err := uc.userFlowers.SetDried(ctx, uf.ID); err != nil {
+			if err := uc.userFlowers.SetDried(ctx, uf.ID, date); err != nil {
 				return err
 			}
 			if err := uc.notifications.Create(ctx, uf.UserID, "flower_dried", map[string]any{
@@ -158,6 +157,3 @@ func (uc *DevTickUseCase) Execute(ctx context.Context) error {
 		return uc.userFlowers.SetLastWateredForActive(txCtx, yesterday)
 	})
 }
-
-// Ensure domain is referenced when tick notifications change later.
-var _ = domain.ErrNotFound

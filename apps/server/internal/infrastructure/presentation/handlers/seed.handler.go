@@ -11,12 +11,13 @@ import (
 )
 
 type SeedHandler struct {
-	list  *usecases.ListSeedsUseCase
-	share *usecases.ShareSeedsUseCase
+	list    *usecases.ListSeedsUseCase
+	share   *usecases.ShareSeedsUseCase
+	request *usecases.RequestSeedsUseCase
 }
 
-func NewSeedHandler(list *usecases.ListSeedsUseCase, share *usecases.ShareSeedsUseCase) *SeedHandler {
-	return &SeedHandler{list: list, share: share}
+func NewSeedHandler(list *usecases.ListSeedsUseCase, share *usecases.ShareSeedsUseCase, request *usecases.RequestSeedsUseCase) *SeedHandler {
+	return &SeedHandler{list: list, share: share, request: request}
 }
 
 func (h *SeedHandler) GetSeeds(w http.ResponseWriter, r *http.Request) {
@@ -52,6 +53,34 @@ func (h *SeedHandler) Share(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusUnprocessableEntity, err.Error())
 		default:
 			writeError(w, http.StatusInternalServerError, "share failed")
+		}
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func (h *SeedHandler) Request(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Username string `json:"username"`
+		FlowerID int    `json:"flower_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	if req.Username == "" || req.FlowerID == 0 {
+		writeError(w, http.StatusBadRequest, "username and flower_id are required")
+		return
+	}
+	requesterID := utils.UserIDFromCtx(r.Context())
+	if err := h.request.Execute(r.Context(), requesterID, req.Username, req.FlowerID); err != nil {
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			writeError(w, http.StatusNotFound, "user or flower not found")
+		case errors.Is(err, domain.ErrCannotRequestFromSelf):
+			writeError(w, http.StatusUnprocessableEntity, err.Error())
+		default:
+			writeError(w, http.StatusInternalServerError, "request failed")
 		}
 		return
 	}

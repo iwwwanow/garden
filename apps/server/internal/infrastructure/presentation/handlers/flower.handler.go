@@ -13,11 +13,12 @@ import (
 )
 
 type FlowerHandler struct {
-	list        *usecases.ListFlowersUseCase
-	get         *usecases.GetFlowerUseCase
-	userFlowers *usecases.GetUserFlowersUseCase
-	water       *usecases.WaterUseCase
-	plant       *usecases.PlantUseCase
+	list         *usecases.ListFlowersUseCase
+	get          *usecases.GetFlowerUseCase
+	userFlowers  *usecases.GetUserFlowersUseCase
+	water        *usecases.WaterUseCase
+	plant        *usecases.PlantUseCase
+	requestWater *usecases.RequestWateringUseCase
 }
 
 func NewFlowerHandler(
@@ -26,8 +27,9 @@ func NewFlowerHandler(
 	userFlowers *usecases.GetUserFlowersUseCase,
 	water *usecases.WaterUseCase,
 	plant *usecases.PlantUseCase,
+	requestWater *usecases.RequestWateringUseCase,
 ) *FlowerHandler {
-	return &FlowerHandler{list: list, get: get, userFlowers: userFlowers, water: water, plant: plant}
+	return &FlowerHandler{list: list, get: get, userFlowers: userFlowers, water: water, plant: plant, requestWater: requestWater}
 }
 
 func (h *FlowerHandler) List(w http.ResponseWriter, r *http.Request) {
@@ -63,7 +65,8 @@ func (h *FlowerHandler) GetUserFlowers(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "invalid user id")
 		return
 	}
-	flowers, err := h.userFlowers.Execute(r.Context(), userID)
+	viewerID := utils.UserIDFromCtx(r.Context())
+	flowers, err := h.userFlowers.Execute(r.Context(), userID, viewerID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "failed to load flowers")
 		return
@@ -88,6 +91,29 @@ func (h *FlowerHandler) Water(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusConflict, err.Error())
 		default:
 			writeError(w, http.StatusInternalServerError, "watering failed")
+		}
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func (h *FlowerHandler) RequestWatering(w http.ResponseWriter, r *http.Request) {
+	userFlowerID, err := strconv.Atoi(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid flower id")
+		return
+	}
+	callerID := utils.UserIDFromCtx(r.Context())
+	if err := h.requestWater.Execute(r.Context(), userFlowerID, callerID); err != nil {
+		switch {
+		case errors.Is(err, domain.ErrNotFound):
+			writeError(w, http.StatusNotFound, "flower not found")
+		case errors.Is(err, domain.ErrFlowerDried):
+			writeError(w, http.StatusUnprocessableEntity, err.Error())
+		case errors.Is(err, domain.ErrAlreadyRequested):
+			writeError(w, http.StatusConflict, err.Error())
+		default:
+			writeError(w, http.StatusInternalServerError, "request failed")
 		}
 		return
 	}

@@ -21,6 +21,7 @@ type infrastructureModule struct {
 	flowers       apprepos.FlowerRepository
 	userFlowers   apprepos.UserFlowerRepository
 	waterings     apprepos.WateringRepository
+	waterRequests apprepos.WateringRequestRepository
 	seeds         apprepos.SeedRepository
 	notifications apprepos.NotificationRepository
 	ticks         apprepos.TickRepository
@@ -63,6 +64,7 @@ func buildInfrastructure(cfg config.Config) (*infrastructureModule, error) {
 		flowers:       sqlrepos.NewFlowerRepository(sqlDB),
 		userFlowers:   sqlrepos.NewUserFlowerRepository(sqlDB),
 		waterings:     sqlrepos.NewWateringRepository(sqlDB),
+		waterRequests: sqlrepos.NewWateringRequestRepository(sqlDB),
 		seeds:         sqlrepos.NewSeedRepository(sqlDB),
 		notifications: sqlrepos.NewNotificationRepository(sqlDB),
 		ticks:         sqlrepos.NewTickRepository(sqlDB),

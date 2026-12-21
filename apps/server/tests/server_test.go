@@ -273,3 +273,150 @@ func itoa(n int) string {
 	}
 	return string(buf)
 }
+
+func registerAndLogin(t *testing.T, baseURL, username string) string {
+	t.Helper()
+	resp, data := doJSON(t, http.MethodPost, baseURL+"/api/auth/register", "", map[string]any{
+		"username": username, "password": "secret1", "first_name": username,
+	})
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("register %s: %d %s", username, resp.StatusCode, data)
+	}
+	resp, data = doJSON(t, http.MethodPost, baseURL+"/api/auth/login", "", map[string]any{
+		"username": username, "password": "secret1",
+	})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("login %s: %d %s", username, resp.StatusCode, data)
+	}
+	var login struct {
+		Token string `json:"token"`
+	}
+	_ = json.Unmarshal(data, &login)
+	return login.Token
+}
+
+func TestPhase3Endpoints(t *testing.T) {
+	srv, _ := startApp(t, config.EnvDevelopment)
+	aliceToken := registerAndLogin(t, srv.URL, "alice")
+	bobToken := registerAndLogin(t, srv.URL, "bob")
+	_ = registerAndLogin(t, srv.URL, "charlie")
+
+	// dev token for alice (id 1) to give seeds
+	resp, data := doJSON(t, http.MethodPost, srv.URL+"/api/dev/token", "", map[string]any{"user_id": 1})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("dev token: %d", resp.StatusCode)
+	}
+	var devLogin struct {
+		Token string `json:"token"`
+	}
+	_ = json.Unmarshal(data, &devLogin)
+
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/dev/seeds", devLogin.Token, map[string]any{"flower_id": 1, "quantity": 3})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("dev seeds: %d", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/plant", aliceToken, map[string]any{"flower_id": 1})
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("plant: %d %s", resp.StatusCode, data)
+	}
+
+	// request watering: anti-spam and notifications
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/1/request-watering", bobToken, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("request watering: %d", resp.StatusCode)
+	}
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/1/request-watering", bobToken, nil)
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf("repeat request watering: %d, want 409", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/notifications", aliceToken, nil)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(data), "watering_requested") {
+		t.Fatalf("alice watering_requested: %d %s", resp.StatusCode, data)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/notifications", bobToken, nil)
+	if strings.Contains(string(data), "watering_requested") {
+		t.Fatalf("requester must not get watering_requested: %s", data)
+	}
+
+	// request seeds
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/seeds/request", bobToken, map[string]any{"username": "alice", "flower_id": 1})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("request seeds: %d", resp.StatusCode)
+	}
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/seeds/request", aliceToken, map[string]any{"username": "alice", "flower_id": 1})
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		t.Fatalf("self request seeds: %d, want 422", resp.StatusCode)
+	}
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/seeds/request", bobToken, map[string]any{"username": "nobody", "flower_id": 1})
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("missing user request seeds: %d, want 404", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/notifications", aliceToken, nil)
+	if !strings.Contains(string(data), "seeds_requested") || !strings.Contains(string(data), "rose") {
+		t.Fatalf("alice seeds_requested: %s", data)
+	}
+
+	// active flower cannot be hidden
+	resp, _ = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/1/visibility", aliceToken, map[string]any{"hidden": true})
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		t.Fatalf("hide active flower: %d, want 422", resp.StatusCode)
+	}
+
+	// dev tick with no watering dries the flower and fills dried_at
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/dev/tick", aliceToken, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("dev tick: %d", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/1", aliceToken, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("get herbarium owner: %d %s", resp.StatusCode, data)
+	}
+	var herb struct {
+		IsDried  bool    `json:"is_dried"`
+		DriedAt  *string `json:"dried_at"`
+		IsHidden bool    `json:"is_hidden"`
+		TotalFD  int     `json:"total_fd"`
+	}
+	_ = json.Unmarshal(data, &herb)
+	if !herb.IsDried || herb.DriedAt == nil || herb.IsHidden || herb.TotalFD != 1 {
+		t.Fatalf("unexpected dried flower: %s", data)
+	}
+
+	// visibility: non-owner 403, owner hides, other cannot see
+	resp, _ = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/1/visibility", bobToken, map[string]any{"hidden": true})
+	if resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("non-owner hide: %d, want 403", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/1/visibility", aliceToken, map[string]any{"hidden": true})
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(data), `"is_hidden":true`) {
+		t.Fatalf("owner hide: %d %s", resp.StatusCode, data)
+	}
+	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/1", bobToken, nil)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("hidden herbarium for bob: %d, want 404", resp.StatusCode)
+	}
+	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/1", aliceToken, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("hidden herbarium for owner: %d", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", bobToken, nil)
+	if strings.Contains(string(data), `"id":1`) {
+		t.Fatalf("hidden flower leaked to bob: %s", data)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", aliceToken, nil)
+	if !strings.Contains(string(data), `"is_hidden":true`) || !strings.Contains(string(data), `"total_fd":1`) {
+		t.Fatalf("owner flower list: %s", data)
+	}
+
+	// leaderboard tabs and invalid tab
+	for _, tab := range []string{"fd", "streak", "seeds"} {
+		resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/leaderboard?tab="+tab+"&limit=10&offset=0", aliceToken, nil)
+		if resp.StatusCode != http.StatusOK || !strings.Contains(string(data), `"rank":1`) || !strings.Contains(string(data), `"user_id"`) {
+			t.Fatalf("leaderboard tab %s: %d %s", tab, resp.StatusCode, data)
+		}
+	}
+	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/leaderboard?tab=unknown", aliceToken, nil)
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("invalid leaderboard tab: %d, want 400", resp.StatusCode)
+	}
+}

@@ -18,6 +18,7 @@ type Deps struct {
 	Auth         *handlers.AuthHandler
 	Me           *handlers.MeHandler
 	Flower       *handlers.FlowerHandler
+	Herbarium    *handlers.HerbariumHandler
 	Seed         *handlers.SeedHandler
 	Notification *handlers.NotificationHandler
 	Leaderboard  *handlers.LeaderboardHandler
@@ -52,11 +53,15 @@ func NewRouter(deps Deps) http.Handler {
 		r.Get("/api/flowers", deps.Flower.List)
 		r.Post("/api/flowers/plant", deps.Flower.Plant)
 		r.Post("/api/flowers/{id}/water", deps.Flower.Water)
+		r.Post("/api/flowers/{id}/request-watering", deps.Flower.RequestWatering)
 		r.Get("/api/flowers/user/{userId}", deps.Flower.GetUserFlowers)
 		r.Get("/api/flowers/{id}", deps.Flower.GetByID)
+		r.Get("/api/herbarium/{id}", deps.Herbarium.Get)
+		r.Patch("/api/herbarium/{id}/visibility", deps.Herbarium.UpdateVisibility)
 
 		r.Get("/api/seeds", deps.Seed.GetSeeds)
 		r.Post("/api/seeds/share", deps.Seed.Share)
+		r.Post("/api/seeds/request", deps.Seed.Request)
 
 		r.Get("/api/notifications", deps.Notification.List)
 		r.Patch("/api/notifications/read", deps.Notification.MarkRead)

@@ -166,7 +166,7 @@ func TestTick_SkipsAlreadyDried(t *testing.T) {
 	f := newTickFixture(t, func() *fixedClock { return clock })
 	_, _ = f.users.Create(ctx, "alice", "hash", "Alice", clock.Now().AddDate(0, 0, -1))
 	_, _ = f.uf.Create(ctx, 1, 1, clock.Now().AddDate(0, 0, -1))
-	_ = f.uf.SetDried(ctx, 1)
+	_ = f.uf.SetDried(ctx, 1, clock.Today())
 
 	if err := f.tick.Execute(ctx, clock.Today()); err != nil {
 		t.Fatalf("tick error: %v", err)

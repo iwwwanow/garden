@@ -173,3 +173,92 @@ func TestFullFlowAndMaintenance(t *testing.T) {
 		t.Fatalf("expected tick state cleared, got %v err=%v", last, err)
 	}
 }
+
+func TestLeaderboardTabs(t *testing.T) {
+	sqlDB := setupDB(t)
+	ctx := context.Background()
+	users := sqlrepos.NewUserRepository(sqlDB)
+	waterings := sqlrepos.NewWateringRepository(sqlDB)
+	seeds := sqlrepos.NewSeedRepository(sqlDB)
+	userFlowers := sqlrepos.NewUserFlowerRepository(sqlDB)
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+
+	alice, _ := users.Create(ctx, "alice", "h", "Alice", now)
+	bob, _ := users.Create(ctx, "bob", "h", "Bob", now)
+	charlie, _ := users.Create(ctx, "charlie", "h", "Charlie", now)
+	_ = users.AddFD(ctx, alice.ID, 10)
+	_ = users.AddFD(ctx, bob.ID, 20)
+
+	flowerBob, _ := userFlowers.Create(ctx, bob.ID, 1, now.AddDate(0, 0, -5))
+	// bob watered on today, yesterday and two days ago -> streak 3
+	for i := 0; i < 3; i++ {
+		_ = waterings.Record(ctx, flowerBob.ID, bob.ID, now.AddDate(0, 0, -i))
+	}
+	flowerAlice, _ := userFlowers.Create(ctx, alice.ID, 1, now.AddDate(0, 0, -5))
+	// alice watered today only -> streak 1
+	_ = waterings.Record(ctx, flowerAlice.ID, alice.ID, now)
+
+	_ = seeds.Upsert(ctx, alice.ID, 1, 5)
+	_ = seeds.Upsert(ctx, alice.ID, 2, 2)
+	_ = seeds.Upsert(ctx, bob.ID, 1, 3)
+
+	streak, err := users.LeaderboardByStreak(ctx, now, 10, 0)
+	if err != nil {
+		t.Fatalf("streak: %v", err)
+	}
+	if len(streak) != 3 || streak[0].UserID != bob.ID || streak[0].Score != 3 || streak[1].Score != 1 || streak[2].Score != 0 {
+		t.Fatalf("unexpected streak leaderboard: %+v", streak)
+	}
+	// charlie has no waterings -> 0
+	if streak[2].UserID != charlie.ID {
+		t.Fatalf("expected charlie last, got %+v", streak[2])
+	}
+
+	seedLB, err := users.LeaderboardBySeeds(ctx, 10, 0)
+	if err != nil {
+		t.Fatalf("seeds: %v", err)
+	}
+	if len(seedLB) != 3 || seedLB[0].UserID != alice.ID || seedLB[0].Score != 7 || seedLB[1].Score != 3 || seedLB[2].Score != 0 {
+		t.Fatalf("unexpected seeds leaderboard: %+v", seedLB)
+	}
+
+	// pagination keeps deterministic order
+	page, err := users.LeaderboardBySeeds(ctx, 1, 1)
+	if err != nil || len(page) != 1 || page[0].UserID != bob.ID {
+		t.Fatalf("seeds page: %+v err=%v", page, err)
+	}
+}
+
+func TestHerbariumFieldsAndRequestSpam(t *testing.T) {
+	sqlDB := setupDB(t)
+	ctx := context.Background()
+	users := sqlrepos.NewUserRepository(sqlDB)
+	userFlowers := sqlrepos.NewUserFlowerRepository(sqlDB)
+	requests := sqlrepos.NewWateringRequestRepository(sqlDB)
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+
+	u, _ := users.Create(ctx, "alice", "h", "Alice", now)
+	uf, err := userFlowers.Create(ctx, u.ID, 1, now)
+	if err != nil {
+		t.Fatalf("create flower: %v", err)
+	}
+	if err := userFlowers.SetDried(ctx, uf.ID, now); err != nil {
+		t.Fatalf("set dried: %v", err)
+	}
+	if err := userFlowers.SetHidden(ctx, uf.ID, true); err != nil {
+		t.Fatalf("set hidden: %v", err)
+	}
+	got, err := userFlowers.GetByID(ctx, uf.ID)
+	if err != nil {
+		t.Fatalf("get: %v", err)
+	}
+	if !got.IsDried || got.DriedAt == nil || got.DriedAt.Format("2006-01-02") != "2026-12-21" || !got.IsHidden {
+		t.Fatalf("unexpected dried/hidden flower: %+v", got)
+	}
+	if err := requests.Create(ctx, uf.ID, u.ID, now, now); err != nil {
+		t.Fatalf("first watering request: %v", err)
+	}
+	if err := requests.Create(ctx, uf.ID, u.ID, now, now); !errors.Is(err, domain.ErrConflict) {
+		t.Fatalf("repeat watering request: want ErrConflict, got %v", err)
+	}
+}

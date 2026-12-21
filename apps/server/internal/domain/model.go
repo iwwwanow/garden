@@ -29,7 +29,22 @@ type UserFlower struct {
 	Day           int        `json:"day"`
 	LastWateredAt *time.Time `json:"last_watered_at,omitempty"`
 	IsDried       bool       `json:"is_dried"`
+	DriedAt       *time.Time `json:"dried_at,omitempty"`
+	IsHidden      bool       `json:"is_hidden"`
 	CreatedAt     time.Time  `json:"created_at"`
+}
+
+// TotalFD returns total FD earned by the flower over its lifetime: day*(day+1)/2.
+func (uf *UserFlower) TotalFD() int {
+	return uf.Day * (uf.Day + 1) / 2
+}
+
+func (uf UserFlower) MarshalJSON() ([]byte, error) {
+	type alias UserFlower
+	return json.Marshal(struct {
+		alias
+		TotalFD int `json:"total_fd"`
+	}{alias: alias(uf), TotalFD: uf.TotalFD()})
 }
 
 type Seed struct {
@@ -46,4 +61,13 @@ type Notification struct {
 	Payload   json.RawMessage `json:"payload"`
 	IsRead    bool            `json:"is_read"`
 	CreatedAt time.Time       `json:"created_at"`
+}
+
+type LeaderboardEntry struct {
+	Rank      int    `json:"rank"`
+	UserID    int    `json:"user_id"`
+	Username  string `json:"username"`
+	FirstName string `json:"first_name"`
+	Score     int    `json:"score"`
+	FDBalance int    `json:"fd_balance"`
 }

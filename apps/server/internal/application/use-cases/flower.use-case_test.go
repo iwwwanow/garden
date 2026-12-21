@@ -35,7 +35,7 @@ func TestWater_SuccessAndConflicts(t *testing.T) {
 	if err := svc.Execute(ctx, 999, 1); !errors.Is(err, domain.ErrNotFound) {
 		t.Fatalf("want ErrNotFound, got %v", err)
 	}
-	_ = uf.SetDried(ctx, flower.ID)
+	_ = uf.SetDried(ctx, flower.ID, clock.Today())
 	if err := svc.Execute(ctx, flower.ID, 3); !errors.Is(err, domain.ErrFlowerDried) {
 		t.Fatalf("want ErrFlowerDried, got %v", err)
 	}

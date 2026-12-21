@@ -103,6 +103,40 @@ func (r *UserRepo) ListAll(_ context.Context) ([]*domain.User, error) {
 	return result, nil
 }
 
+func (r *UserRepo) LeaderboardByStreak(_ context.Context, _ time.Time, limit, offset int) ([]*domain.LeaderboardEntry, error) {
+	entries := make([]*domain.LeaderboardEntry, 0, len(r.Users))
+	for _, u := range r.Users {
+		entries = append(entries, &domain.LeaderboardEntry{
+			UserID: u.ID, Username: u.Username, FirstName: u.FirstName, Score: 0, FDBalance: u.FDBalance,
+		})
+	}
+	if offset >= len(entries) {
+		return nil, nil
+	}
+	entries = entries[offset:]
+	if limit < len(entries) {
+		entries = entries[:limit]
+	}
+	return entries, nil
+}
+
+func (r *UserRepo) LeaderboardBySeeds(_ context.Context, limit, offset int) ([]*domain.LeaderboardEntry, error) {
+	entries := make([]*domain.LeaderboardEntry, 0, len(r.Users))
+	for _, u := range r.Users {
+		entries = append(entries, &domain.LeaderboardEntry{
+			UserID: u.ID, Username: u.Username, FirstName: u.FirstName, Score: 0, FDBalance: u.FDBalance,
+		})
+	}
+	if offset >= len(entries) {
+		return nil, nil
+	}
+	entries = entries[offset:]
+	if limit < len(entries) {
+		entries = entries[:limit]
+	}
+	return entries, nil
+}
+
 func (r *UserRepo) ByID(id int) *domain.User {
 	for _, u := range r.Users {
 		if u.ID == id {
@@ -212,10 +246,22 @@ func (r *UserFlowerRepo) IncrementDay(_ context.Context, id int) error {
 	return domain.ErrNotFound
 }
 
-func (r *UserFlowerRepo) SetDried(_ context.Context, id int) error {
+func (r *UserFlowerRepo) SetDried(_ context.Context, id int, driedAt time.Time) error {
 	for _, uf := range r.Flowers {
 		if uf.ID == id {
 			uf.IsDried = true
+			d := driedAt.UTC().Truncate(24 * time.Hour)
+			uf.DriedAt = &d
+			return nil
+		}
+	}
+	return domain.ErrNotFound
+}
+
+func (r *UserFlowerRepo) SetHidden(_ context.Context, id int, hidden bool) error {
+	for _, uf := range r.Flowers {
+		if uf.ID == id {
+			uf.IsHidden = hidden
 			return nil
 		}
 	}
@@ -451,5 +497,22 @@ func (r *MaintenanceRepo) ResetUserData(_ context.Context) error {
 	if r.Ticks != nil {
 		r.Ticks.Dates = make(map[string]time.Time)
 	}
+	return nil
+}
+
+type WateringRequestRepo struct {
+	Requests map[string]bool
+}
+
+func NewWateringRequestRepo() *WateringRequestRepo {
+	return &WateringRequestRepo{Requests: make(map[string]bool)}
+}
+
+func (r *WateringRequestRepo) Create(_ context.Context, userFlowerID, requestedByUserID int, date, _ time.Time) error {
+	key := fmt.Sprintf("%d:%d:%s", userFlowerID, requestedByUserID, date.UTC().Format("2006-01-02"))
+	if r.Requests[key] {
+		return domain.ErrConflict
+	}
+	r.Requests[key] = true
 	return nil
 }
