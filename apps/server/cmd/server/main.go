@@ -14,6 +14,8 @@ import (
 	"github.com/joho/godotenv"
 )
 
+var version = "dev"
+
 func main() {
 	if err := godotenv.Load(); err != nil {
 		// No .env file — configuration is read from the environment.
@@ -33,7 +35,7 @@ func main() {
 	}
 	defer app.DB.Close()
 
-	app.Logger.Info("server starting", "host", cfg.Host, "port", cfg.Port, "app_env", cfg.AppEnv)
+	app.Logger.Info("server starting", "version", version, "host", cfg.Host, "port", cfg.Port, "app_env", cfg.AppEnv)
 
 	tickCtx, cancelTick := context.WithCancel(context.Background())
 	defer cancelTick()
