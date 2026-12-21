@@ -1,6 +1,7 @@
 # Go
 apps/server/tmp/
 apps/server/bin/
+apps/server/data/
 
 # Node / pnpm
 node_modules/

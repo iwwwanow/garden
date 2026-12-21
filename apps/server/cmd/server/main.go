@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"log"
+	"errors"
 	"net/http"
 	"os"
 	"os/signal"
@@ -10,102 +10,95 @@ import (
 	"time"
 
 	"github.com/iwwwanow/garden/apps/server/config"
-	"github.com/iwwwanow/garden/apps/server/internal/handler"
-	"github.com/iwwwanow/garden/apps/server/internal/repo"
-	"github.com/iwwwanow/garden/apps/server/internal/service"
-
-	"github.com/jackc/pgx/v5/pgxpool"
-	_ "github.com/jackc/pgx/v5/stdlib" // register pgx driver for database/sql (goose)
+	"github.com/iwwwanow/garden/apps/server/internal/composition"
 	"github.com/joho/godotenv"
-	"github.com/pressly/goose/v3"
 )
 
 func main() {
 	if err := godotenv.Load(); err != nil {
-		log.Println("no .env file, reading from environment")
+		// No .env file — configuration is read from the environment.
+		_ = err
 	}
 
-	cfg := config.Load()
-
-	// Run migrations before opening the pool
-	if err := runMigrations(cfg.DatabaseURL); err != nil {
-		log.Fatalf("migrations: %v", err)
-	}
-
-	pool, err := pgxpool.New(context.Background(), cfg.DatabaseURL)
+	cfg, err := config.Load(os.Getenv)
 	if err != nil {
-		log.Fatalf("connect db: %v", err)
+		os.Stderr.WriteString("config error: " + err.Error() + "\n")
+		os.Exit(1)
 	}
-	defer pool.Close()
 
-	if err := pool.Ping(context.Background()); err != nil {
-		log.Fatalf("ping db: %v", err)
+	app, err := composition.ComposeApp(cfg)
+	if err != nil {
+		os.Stderr.WriteString("startup error: " + err.Error() + "\n")
+		os.Exit(1)
 	}
-	log.Println("database connected")
+	defer app.DB.Close()
 
-	router := handler.NewRouter(cfg, pool)
+	app.Logger.Info("server starting", "host", cfg.Host, "port", cfg.Port, "app_env", cfg.AppEnv)
+
+	tickCtx, cancelTick := context.WithCancel(context.Background())
+	defer cancelTick()
+	go runDailyTick(tickCtx, app)
 
 	srv := &http.Server{
-		Addr:         ":" + cfg.Port,
-		Handler:      router,
-		ReadTimeout:  10 * time.Second,
-		WriteTimeout: 10 * time.Second,
-		IdleTimeout:  60 * time.Second,
+		Addr:              cfg.Host + ":" + cfg.Port,
+		Handler:           app.Handler,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	// daily tick scheduler
-	tickSvc := service.NewTickService(
-		repo.NewUserFlowerRepo(pool),
-		repo.NewWateringRepo(pool),
-		repo.NewUserRepo(pool),
-		repo.NewSeedRepo(pool),
-		repo.NewNotificationRepo(pool),
-	)
-	go runDailyTick(tickSvc)
-
+	errCh := make(chan error, 1)
 	go func() {
-		log.Printf("server listening on :%s", cfg.Port)
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("listen: %v", err)
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			errCh <- err
 		}
+		close(errCh)
 	}()
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
-	<-quit
 
-	log.Println("shutting down...")
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	select {
+	case sig := <-quit:
+		app.Logger.Info("shutting down", "signal", sig.String())
+	case err := <-errCh:
+		if err != nil {
+			app.Logger.Error("http server error", "error", err.Error())
+			os.Exit(1)
+		}
+	}
+
+	cancelTick()
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := srv.Shutdown(ctx); err != nil {
-		log.Fatalf("shutdown: %v", err)
+	if err := srv.Shutdown(shutdownCtx); err != nil {
+		app.Logger.Error("shutdown error", "error", err.Error())
+		os.Exit(1)
 	}
-	log.Println("stopped")
+	app.Logger.Info("stopped")
 }
 
-func runMigrations(databaseURL string) error {
-	db, err := goose.OpenDBWithDriver("pgx", databaseURL)
-	if err != nil {
-		return err
+func runDailyTick(ctx context.Context, app *composition.App) {
+	// Catch up any missed day (idempotent if already processed).
+	yesterday := app.Clock.Today().AddDate(0, 0, -1)
+	if err := app.RunTick.Execute(ctx, yesterday); err != nil {
+		app.Logger.Error("daily tick error", "error", err.Error())
 	}
-	defer db.Close()
 
-	goose.SetLogger(log.Default())
-	if err := goose.Up(db, "migrations"); err != nil {
-		return err
-	}
-	return nil
-}
-
-func runDailyTick(tickSvc service.TickService) {
 	for {
-		now := time.Now().UTC()
+		now := app.Clock.Now()
 		next := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, time.UTC)
-		time.Sleep(next.Sub(now))
-
-		yesterday := time.Now().UTC().AddDate(0, 0, -1).Truncate(24 * time.Hour)
-		if err := tickSvc.RunTick(context.Background(), yesterday); err != nil {
-			log.Printf("daily tick error: %v", err)
+		timer := time.NewTimer(next.Sub(now))
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return
+		case <-timer.C:
+			checkDate := app.Clock.Today().AddDate(0, 0, -1)
+			if err := app.RunTick.Execute(ctx, checkDate); err != nil {
+				app.Logger.Error("daily tick error", "error", err.Error())
+			}
 		}
 	}
 }
