@@ -47,6 +47,7 @@ add_executable(sphere_cli src/main.cpp)
 sphere_configure_target(sphere_cli)
 
 # Игровой клиент на raylib
-add_executable(sphere_game src/game_main.cpp)
+add_executable(sphere_game src/game_main.cpp src/game/world.cpp)
 sphere_configure_target(sphere_game)
+target_include_directories(sphere_game PRIVATE src)
 target_link_libraries(sphere_game PRIVATE raylib)
