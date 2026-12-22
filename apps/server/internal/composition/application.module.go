@@ -37,7 +37,7 @@ func buildApplication(infra *infrastructureModule) *applicationModule {
 		infra.users, infra.seeds, infra.notifications, infra.clock, infra.logger,
 	)
 	return &applicationModule{
-		register:         usecases.NewRegisterUseCase(infra.users, infra.hasher, infra.clock),
+		register:         usecases.NewRegisterUseCase(infra.transactor, infra.users, infra.seeds, infra.hasher, infra.clock),
 		login:            usecases.NewLoginUseCase(infra.users, infra.hasher, infra.tokens),
 		me:               usecases.NewMeUseCase(infra.users, infra.userFlowers, infra.seeds),
 		updateMe:         usecases.NewUpdateMeUseCase(infra.users),

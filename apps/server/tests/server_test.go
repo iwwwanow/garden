@@ -136,9 +136,18 @@ func TestProductionRoutesAndAuth(t *testing.T) {
 	if resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("missing flower: got %d, want 404", resp.StatusCode)
 	}
-	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/plant", login.Token, map[string]any{"flower_id": 1})
+	// registration grants one starter rose seed; other flowers still need seeds
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/seeds", login.Token, nil)
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(data), `"flower_id":1`) || !strings.Contains(string(data), `"quantity":1`) {
+		t.Fatalf("starter seed: got %d %s", resp.StatusCode, data)
+	}
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/plant", login.Token, map[string]any{"flower_id": 2})
 	if resp.StatusCode != http.StatusUnprocessableEntity {
 		t.Fatalf("plant without seeds: got %d, want 422", resp.StatusCode)
+	}
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/plant", login.Token, map[string]any{"flower_id": 1})
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("plant with starter seed: got %d", resp.StatusCode)
 	}
 	resp, _ = doJSON(t, http.MethodPut, srv.URL+"/api/me", login.Token, map[string]any{"first_name": "  "})
 	if resp.StatusCode != http.StatusBadRequest {

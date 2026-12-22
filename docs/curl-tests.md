@@ -98,6 +98,7 @@ curl -s $BASE/api/flowers -H "Authorization: Bearer $TOKEN" | jq .
 # Несуществующий шаблон → 404
 curl -s $BASE/api/flowers/999 -H "Authorization: Bearer $TOKEN" | jq .
 
+# При регистрации выдаётся 1 стартовое семя rose (flower_id=1) — посадка ниже работает и без dev-выдачи
 # Dev: дать 3 семени flower_id=1 (только development)
 curl -s -X POST $BASE/api/dev/seeds \
   -H "Authorization: Bearer $TOKEN" \
