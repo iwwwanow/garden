@@ -1,7 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link as RouterLink, useNavigate, useParams } from "react-router";
+import { Badge } from "@cloudflare/kumo/components/badge";
 import { Input } from "@cloudflare/kumo/components/input";
+import { LayerCard } from "@cloudflare/kumo/components/layer-card";
+import { Link } from "@cloudflare/kumo/components/link";
+import { Loader } from "@cloudflare/kumo/components/loader";
+import { Text } from "@cloudflare/kumo/components/text";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
@@ -22,18 +27,28 @@ export function SeedDetailPage() {
     [services],
   );
 
-  if (loading && !data) return <div className="page-padding">Загрузка…</div>;
+  if (loading && !data) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
+        <Loader aria-label="Загрузка" />
+      </div>
+    );
+  }
   if (error || !data) {
-    return <div className="page-padding status-text status-text--error">{errorText(error ?? "Ошибка загрузки")}</div>;
+    return (
+      <div className="mx-auto w-full max-w-[402px] px-5 py-4">
+        <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
+      </div>
+    );
   }
   const seed = data.seeds.find((item) => item.flower_id === flowerId);
   const template = FlowerMapper.templateById(data.templates, flowerId);
   if (!seed || !template) {
     return (
-      <main className="garden-page">
-        <div className="page-padding">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
+        <div className="px-5 py-4">
           <p>Семя не найдено.</p>
-          <Link className="section-link" to="/seeds">← Все семена</Link>
+          <Link render={<RouterLink to="/seeds" />} variant="plain">← Все семена</Link>
         </div>
       </main>
     );
@@ -70,41 +85,47 @@ export function SeedDetailPage() {
   }
 
   return (
-    <main className="garden-page">
-      <div className="page-padding">
-        <Link className="section-link" to="/seeds">← Все семена</Link>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
+      <div className="px-5 py-4">
+        <Link render={<RouterLink to="/seeds" />} variant="plain">← Все семена</Link>
       </div>
-      <div style={{ position: "relative", maxWidth: 336, margin: "0 auto" }}>
-        <span className="badge-box" style={{ position: "absolute", top: 8, left: 8 }}>[S]</span>
+      <div className="relative mx-auto w-full max-w-[336px]">
+        <Badge variant="outline" className="absolute left-2 top-2 z-10">[S]</Badge>
         <img
-          className="detail-image"
+          className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"
           src={FlowerMapper.imageUrl(template.image_path)}
           alt={FlowerMapper.displayName(template.image_path)}
         />
       </div>
-      <div className="page-padding">
-        <h1 className="section-title">{FlowerMapper.displayName(template.image_path)}</h1>
-        <div className="long-text" style={{ margin: "8px 0" }}>
-          Семя сезонного цветка. Живой цветок даёт новое семя каждые 7 дней. Посадите семя,
-          чтобы вырастить новый цветок, или поделитесь им с другим садовником.
+      <div className="px-5 py-4">
+        <Text variant="heading" size="lg" as="h1">{FlowerMapper.displayName(template.image_path)}</Text>
+        <div className="my-2">
+          <Text variant="secondary">
+            Семя сезонного цветка. Живой цветок даёт новое семя каждые 7 дней. Посадите семя,
+            чтобы вырастить новый цветок, или поделитесь им с другим садовником.
+          </Text>
         </div>
-        <div className="meta-list" style={{ margin: "8px 0" }}>
+        <div className="my-2 flex flex-col gap-1.5 text-base">
           <div>Количество: {seed.quantity} шт.</div>
           <div>Сезон: {template.season}</div>
         </div>
-        {status ? <div className="status-text">{status}</div> : null}
-        <div className="button-row" style={{ marginTop: 12 }}>
+        {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
+        <div className="mt-3 flex w-full flex-col items-center gap-3">
           <ActionButton variant="confirm" onClick={plant} loading={busy} disabled={seed.quantity < 1}>
             Посадить цветок
           </ActionButton>
         </div>
       </div>
 
-      <section className="panel">
-        <h2 className="section-title">Поделиться</h2>
-        <form className="form-stack" style={{ padding: 0 }} onSubmit={share}>
+      <LayerCard className="mx-5 my-3 p-4">
+        <Text variant="heading" as="h2">Поделиться</Text>
+        <form className="mt-3 flex flex-col gap-3" onSubmit={share}>
           <Input
             label="Кому (username)"
+            id="share_username"
+            name="share_username"
+            autoComplete="off"
+            spellCheck={false}
             value={shareUsername}
             onChange={(event) => setShareUsername(event.target.value)}
             placeholder="username"
@@ -112,7 +133,10 @@ export function SeedDetailPage() {
           />
           <Input
             label="Количество"
+            id="share_quantity"
+            name="share_quantity"
             type="number"
+            inputMode="numeric"
             value={shareQuantity}
             onChange={(event) => setShareQuantity(event.target.value)}
             required={true}
@@ -121,7 +145,7 @@ export function SeedDetailPage() {
             Поделиться
           </ActionButton>
         </form>
-      </section>
+      </LayerCard>
     </main>
   );
 }

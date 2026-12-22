@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link as RouterLink, useParams } from "react-router";
+import { Badge } from "@cloudflare/kumo/components/badge";
+import { Link } from "@cloudflare/kumo/components/link";
+import { Loader } from "@cloudflare/kumo/components/loader";
+import { Text } from "@cloudflare/kumo/components/text";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
@@ -21,15 +25,21 @@ export function HerbariumDetailPage() {
     [services, flowerId],
   );
 
-  if (loading && !data) return <div className="page-padding">Загрузка…</div>;
+  if (loading && !data) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
+        <Loader aria-label="Загрузка" />
+      </div>
+    );
+  }
   if (error || !data) {
     return (
-      <main className="garden-page">
-        <div className="page-padding status-text status-text--error">
-          {errorText(error ?? "Не найдено")}
+      <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
+        <div className="px-5 py-4">
+          <Text variant="error" size="sm">{errorText(error ?? "Не найдено")}</Text>
         </div>
-        <div className="page-padding">
-          <Link className="section-link" to="/herbarium">← Гербарий</Link>
+        <div className="px-5 py-4">
+          <Link render={<RouterLink to="/herbarium" />} variant="plain">← Гербарий</Link>
         </div>
       </main>
     );
@@ -54,29 +64,36 @@ export function HerbariumDetailPage() {
   }
 
   return (
-    <main className="garden-page">
-      <div className="page-padding">
-        owner: <Link className="section-link" to={`/garden/${owner.id}`}>@{owner.username}</Link>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
+      <div className="px-5 py-4">
+        owner:{" "}
+        <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="plain">
+          @{owner.username}
+        </Link>
       </div>
-      <div style={{ position: "relative", maxWidth: 336, margin: "0 auto" }}>
-        <span className="badge-box" style={{ position: "absolute", top: 8, left: 8 }}>[H]</span>
+      <div className="relative mx-auto w-full max-w-[336px]">
+        <Badge variant="outline" className="absolute left-2 top-2 z-10">[H]</Badge>
         <img
-          className="detail-image"
+          className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"
           src={FlowerMapper.imageUrl(template.image_path)}
           alt={FlowerMapper.displayName(template.image_path)}
         />
       </div>
 
-      <div className="meta-list">
+      <div className="mx-5 my-3 flex flex-col gap-1.5 text-base">
         <div>Принес за все время: {flower.total_fd} FD</div>
         <div>Посажен: {formatDate(flower.created_at)}</div>
         <div>Умер: {formatDate(flower.dried_at)}</div>
         <div>Статус: {flower.is_hidden ? "скрыт из витрины" : "выставлен в витрине"}</div>
       </div>
 
-      {status ? <div className="page-padding status-text">{status}</div> : null}
+      {status ? (
+        <div className="px-5 py-4">
+          <Text variant="secondary" size="sm">{status}</Text>
+        </div>
+      ) : null}
       {isOwner && flower.is_dried ? (
-        <div className="button-row">
+        <div className="flex w-full flex-col items-center gap-3 px-5">
           {flower.is_hidden ? (
             <ActionButton variant="primary" onClick={toggleVisibility} loading={busy}>
               [E] Выставить

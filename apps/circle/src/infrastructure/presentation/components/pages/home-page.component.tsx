@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link as RouterLink, useNavigate } from "react-router";
+import { Empty } from "@cloudflare/kumo/components/empty";
+import { Link } from "@cloudflare/kumo/components/link";
+import { Loader } from "@cloudflare/kumo/components/loader";
+import { Text } from "@cloudflare/kumo/components/text";
 import { FlowerMapper, GardenMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { HeroBanner } from "../hero-banner.component";
@@ -21,9 +25,19 @@ export function HomePage() {
     [services],
   );
 
-  if (loading) return <div className="page-padding">Загрузка…</div>;
+  if (loading) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
+        <Loader aria-label="Загрузка" />
+      </div>
+    );
+  }
   if (error || !data) {
-    return <div className="page-padding status-text status-text--error">{errorText(error ?? "Ошибка загрузки")}</div>;
+    return (
+      <div className="mx-auto w-full max-w-[402px] px-5 py-4">
+        <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
+      </div>
+    );
   }
 
   const { garden, templates } = data;
@@ -53,7 +67,7 @@ export function HomePage() {
   }
 
   return (
-    <main className="garden-page">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
       <HeroBanner
         username={garden.user.username}
         fdBalance={garden.user.fd_balance}
@@ -70,13 +84,13 @@ export function HomePage() {
       />
 
       <section>
-        <div className="page-padding">
-          <h2 className="section-title">семена</h2>
+        <div className="px-5 py-4">
+          <Text variant="heading" size="lg" as="h2">семена</Text>
         </div>
         {garden.seeds.length === 0 ? (
-          <div className="empty-state">Семян пока нет — живой цветок даёт семя каждые 7 дней.</div>
+          <Empty size="sm" title="Семян пока нет — живой цветок даёт семя каждые 7 дней." />
         ) : (
-          <div className="card-grid card-grid--three">
+          <div className="grid grid-cols-3 gap-2 px-5">
             {garden.seeds.slice(0, 3).map((seed) => {
               const template = FlowerMapper.templateById(templates, seed.flower_id);
               return (
@@ -91,19 +105,19 @@ export function HomePage() {
             })}
           </div>
         )}
-        <div className="page-padding">
-          <Link className="section-link" to="/seeds">Смотреть все →</Link>
+        <div className="px-5 py-4">
+          <Link render={<RouterLink to="/seeds" />} variant="plain">Смотреть все →</Link>
         </div>
       </section>
 
       <section>
-        <div className="page-padding">
-          <h2 className="section-title">гербарий</h2>
+        <div className="px-5 py-4">
+          <Text variant="heading" size="lg" as="h2">гербарий</Text>
         </div>
         {split.publicHerbarium.length === 0 ? (
-          <div className="empty-state">Гербарий пуст.</div>
+          <Empty size="sm" title="Гербарий пуст." />
         ) : (
-          <div className="card-grid card-grid--three">
+          <div className="grid grid-cols-3 gap-2 px-5">
             {split.publicHerbarium.slice(0, 3).map((flower) => {
               const template = FlowerMapper.templateById(templates, flower.flower_id);
               return (
@@ -118,8 +132,8 @@ export function HomePage() {
             })}
           </div>
         )}
-        <div className="page-padding">
-          <Link className="section-link" to="/herbarium">Смотреть все →</Link>
+        <div className="px-5 py-4">
+          <Link render={<RouterLink to="/herbarium" />} variant="plain">Смотреть все →</Link>
         </div>
       </section>
     </main>

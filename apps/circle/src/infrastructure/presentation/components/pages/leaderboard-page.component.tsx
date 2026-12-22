@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { Empty } from "@cloudflare/kumo/components/empty";
+import { Loader } from "@cloudflare/kumo/components/loader";
 import { Tabs } from "@cloudflare/kumo/components/tabs";
+import { Text } from "@cloudflare/kumo/components/text";
 import type { LeaderboardTab } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { UserRow } from "../user-row.component";
@@ -27,11 +30,11 @@ export function LeaderboardPage() {
   const activeTab = TABS.find((item) => item.value === tab) ?? TABS[0];
 
   return (
-    <main className="garden-page">
-      <div className="page-padding">
-        <h1 className="section-title">Рейтинг</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[150px]">
+      <div className="px-5 py-4">
+        <Text variant="heading" size="lg" as="h1">Рейтинг</Text>
       </div>
-      <div className="tabs-wrap">
+      <div className="px-5 pt-2">
         <Tabs
           variant="underline"
           tabs={TABS.map((item) => ({ value: item.value, label: item.label }))}
@@ -39,12 +42,20 @@ export function LeaderboardPage() {
           onValueChange={(value) => setTab(value as LeaderboardTab)}
         />
       </div>
-      {loading && !data ? <div className="page-padding">Загрузка…</div> : null}
-      {error ? <div className="page-padding status-text status-text--error">{errorText(error)}</div> : null}
+      {loading && !data ? (
+        <div className="flex items-center justify-center px-5 py-4">
+          <Loader aria-label="Загрузка" />
+        </div>
+      ) : null}
+      {error ? (
+        <div className="px-5 py-4">
+          <Text variant="error" size="sm">{errorText(error)}</Text>
+        </div>
+      ) : null}
       {data ? (
         <>
           {data.entries.length === 0 ? (
-            <div className="empty-state">Пока никого нет в рейтинге.</div>
+            <Empty size="sm" title="Пока никого нет в рейтинге." />
           ) : (
             data.entries.map((entry) => (
               <UserRow
@@ -59,7 +70,7 @@ export function LeaderboardPage() {
             const current = data.entries.find((entry) => entry.user_id === data.profile.user.id);
             if (!current) return null;
             return (
-              <div className="leaderboard-sticky">
+              <div className="fixed inset-x-0 bottom-[101px] z-20 mx-auto max-w-[402px] border-t border-kumo-line bg-kumo-success-tint">
                 <UserRow entry={current} unit={activeTab?.unit ?? ""} highlight={true} />
               </div>
             );

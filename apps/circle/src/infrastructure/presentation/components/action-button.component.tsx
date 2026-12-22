@@ -17,9 +17,12 @@ export function ActionButton(props: ActionButtonProps) {
       type={type}
       onClick={onClick}
       disabled={disabled || loading}
-      className={`action-button action-button--${variant}`}
+      loading={loading}
+      variant={variant === "muted" ? "secondary" : "primary"}
+      size="lg"
+      className="w-full max-w-[363px]"
     >
-      {loading ? "…" : children}
+      {children}
     </Button>
   );
 }

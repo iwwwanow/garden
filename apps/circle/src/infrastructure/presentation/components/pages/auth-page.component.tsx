@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router";
+import { Button } from "@cloudflare/kumo/components/button";
 import { Input } from "@cloudflare/kumo/components/input";
+import { Text } from "@cloudflare/kumo/components/text";
 import { ActionButton } from "../action-button.component";
 import { useSession } from "../../state";
 import { errorText } from "circle/infrastructure";
@@ -37,13 +39,17 @@ export function AuthPage() {
   }
 
   return (
-    <main className="garden-page garden-page--no-nav">
-      <div className="page-padding">
-        <h1 className="section-title">Garden of the Goddess of Flowers</h1>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-6">
+      <div className="px-5 py-4">
+        <Text variant="heading" size="lg" as="h1">Garden of the Goddess of Flowers</Text>
       </div>
-      <form className="form-stack" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-3 px-5 py-4" onSubmit={onSubmit}>
         <Input
           label="Логин"
+          id="username"
+          name="username"
+          autoComplete="username"
+          spellCheck={false}
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           placeholder="username"
@@ -51,7 +57,10 @@ export function AuthPage() {
         />
         <Input
           label="Пароль"
+          id="password"
+          name="password"
           type="password"
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="password"
@@ -60,26 +69,30 @@ export function AuthPage() {
         {mode === "register" ? (
           <Input
             label="Имя"
+            id="first_name"
+            name="first_name"
+            autoComplete="name"
             value={firstName}
             onChange={(event) => setFirstName(event.target.value)}
             placeholder="first_name"
           />
         ) : null}
-        {error ? <div className="status-text status-text--error">{error}</div> : null}
-        <div className="button-row">
+        {error ? <Text variant="error" size="sm">{error}</Text> : null}
+        <div className="flex w-full flex-col items-center gap-3">
           <ActionButton variant="confirm" type="submit" loading={busy}>
             {mode === "login" ? "Войти" : "Зарегистрироваться"}
           </ActionButton>
-          <button
+          <Button
             type="button"
-            className="section-link"
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setError(null);
               setMode(mode === "login" ? "register" : "login");
             }}
           >
             {mode === "login" ? "Нет аккаунта? Регистрация" : "Уже есть аккаунт? Вход"}
-          </button>
+          </Button>
         </div>
       </form>
     </main>

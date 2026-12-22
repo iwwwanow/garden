@@ -1,4 +1,7 @@
-import { Link } from "react-router";
+import { Button } from "@cloudflare/kumo/components/button";
+import { Link } from "@cloudflare/kumo/components/link";
+import { Text } from "@cloudflare/kumo/components/text";
+import { Link as RouterLink } from "react-router";
 import type { Flower, UserFlower } from "circle/application";
 import { FlowerMapper } from "circle/application";
 import { ActionButton } from "./action-button.component";
@@ -28,51 +31,70 @@ export function HeroBanner(props: HeroBannerProps) {
   const needsWatering = heroFlower ? !isWateredToday(heroFlower.last_watered_at) : false;
 
   return (
-    <section className="hero-banner">
-      <header className="hero-banner__header">
-        <div className="hero-banner__top-row">
-          <h1 className="hero-banner__username">{username}</h1>
+    <section className="relative flex min-h-dvh flex-col justify-between gap-4 px-5 pb-[130px] pt-5">
+      <header className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <Text variant="heading" size="lg" as="h1">{username}</Text>
           {isOwn ? (
-            <button type="button" className="icon-button" onClick={onEdit} aria-label="Редактировать профиль">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={onEdit}
+              aria-label="Редактировать профиль"
+            >
               [PE]
-            </button>
+            </Button>
           ) : null}
         </div>
-        <div className="hero-banner__fd">{fdBalance}</div>
-        <div className="hero-banner__fd-label">FD баланс</div>
-        <div className="hero-banner__metrics">
+        <div className="text-6xl font-bold leading-none text-kumo-strong">{fdBalance}</div>
+        <Text variant="secondary">FD баланс</Text>
+        <div className="flex flex-wrap gap-3.5 text-sm text-kumo-subtle">
           {metrics.map((metric) => (
             <span key={metric}>{metric}</span>
           ))}
         </div>
         {!isOwn ? (
-          <div className="hero-banner__owner">
-            owner: <Link to={`/garden/${ownerId}`}>@{username}</Link>
+          <div className="text-base">
+            owner:{" "}
+            <Link render={<RouterLink to={`/garden/${ownerId}`} />} variant="plain">
+              @{username}
+            </Link>
           </div>
         ) : null}
       </header>
 
-      <div className="hero-banner__center">
+      <div className="flex min-h-[280px] w-full flex-1 flex-col items-center justify-center gap-3">
         {heroFlower ? (
           <>
             {imageSrc ? (
-              <img className="hero-banner__image" src={imageSrc} alt={username} />
+              <img className="max-h-[46vh] max-w-full object-contain" src={imageSrc} alt={username} />
             ) : (
-              <div className="hero-banner__image-placeholder" aria-hidden="true">✿</div>
+              <div
+                className="flex h-[260px] w-[220px] items-center justify-center rounded-lg bg-kumo-elevated text-4xl text-kumo-subtle"
+                aria-hidden="true"
+              >
+                ✿
+              </div>
             )}
-            <div className="hero-banner__fd-total">{heroFlower.total_fd} FD</div>
-            <div className="hero-banner__metrics">
+            <div className="text-lg font-semibold text-kumo-strong">{heroFlower.total_fd} FD</div>
+            <div className="flex flex-wrap justify-center gap-3.5 text-sm text-kumo-subtle">
               <span>день роста: {heroFlower.day}</span>
               {needsWatering ? <span>нуждается в поливе [P]</span> : <span>полит сегодня</span>}
             </div>
           </>
         ) : (
-          <div className="hero-banner__image-placeholder" aria-hidden="true">✿</div>
+          <div
+            className="flex h-[260px] w-[220px] items-center justify-center rounded-lg bg-kumo-elevated text-4xl text-kumo-subtle"
+            aria-hidden="true"
+          >
+            ✿
+          </div>
         )}
       </div>
 
-      <div className="hero-banner__actions">
-        {status ? <div className="status-text">{status}</div> : null}
+      <div className="flex flex-col items-center gap-2.5 pb-3">
+        {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
         {heroFlower && needsWatering ? (
           <ActionButton variant="confirm" onClick={onWater} loading={busy}>
             [P] Полить

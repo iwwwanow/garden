@@ -8,16 +8,23 @@ const tabs = [
 
 export function BottomNav() {
   return (
-    <nav className="bottom-nav" aria-label="Основная навигация">
+    <nav
+      className="fixed inset-x-0 bottom-0 z-30 grid h-[101px] grid-cols-3 border-t border-kumo-line bg-kumo-recessed"
+      aria-label="Основная навигация"
+    >
       {tabs.map((tab) => (
         <NavLink
           key={tab.to}
           to={tab.to}
           className={({ isActive }) =>
-            `bottom-nav__item${isActive ? " bottom-nav__item--active" : ""}`
+            `flex flex-col items-center justify-center gap-1 text-base transition-colors ${
+              isActive
+                ? "bg-kumo-tint font-semibold text-kumo-brand"
+                : "text-kumo-default hover:bg-kumo-tint"
+            }`
           }
         >
-          <span className="bottom-nav__icon" aria-hidden="true">{tab.icon}</span>
+          <span className="text-2xl leading-none" aria-hidden="true">{tab.icon}</span>
           <span>{tab.label}</span>
         </NavLink>
       ))}

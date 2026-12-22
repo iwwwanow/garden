@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link as RouterLink, useNavigate } from "react-router";
 import { Input } from "@cloudflare/kumo/components/input";
+import { Link } from "@cloudflare/kumo/components/link";
+import { Loader } from "@cloudflare/kumo/components/loader";
+import { Text } from "@cloudflare/kumo/components/text";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
 import { useAsyncData } from "../../hooks";
@@ -23,9 +26,19 @@ export function ProfilePage() {
     if (data) setFirstName(data.user.first_name);
   }, [data]);
 
-  if (loading && !data) return <div className="page-padding">Загрузка…</div>;
+  if (loading && !data) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
+        <Loader aria-label="Загрузка" />
+      </div>
+    );
+  }
   if (error || !data) {
-    return <div className="page-padding status-text status-text--error">{errorText(error ?? "Ошибка загрузки")}</div>;
+    return (
+      <div className="mx-auto w-full max-w-[402px] px-5 py-4">
+        <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
+      </div>
+    );
   }
 
   async function save(event: FormEvent) {
@@ -49,27 +62,30 @@ export function ProfilePage() {
   }
 
   return (
-    <main className="garden-page">
-      <div className="page-padding">
-        <h1 className="section-title">Профиль</h1>
-        <div className="meta-list" style={{ margin: "12px 0" }}>
+    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
+      <div className="px-5 py-4">
+        <Text variant="heading" size="lg" as="h1">Профиль</Text>
+        <div className="my-3 flex flex-col gap-1.5 text-base">
           <div>Логин: {data.user.username}</div>
           <div>FD баланс: {data.user.fd_balance}</div>
           <div>Цветков: {data.flowers.length}</div>
         </div>
-        <Link className="section-link" to="/notifications">Уведомления →</Link>
+        <Link render={<RouterLink to="/notifications" />} variant="plain">Уведомления →</Link>
       </div>
 
-      <form className="form-stack" onSubmit={save}>
+      <form className="flex flex-col gap-3 px-5 py-4" onSubmit={save}>
         <Input
           label="Имя"
+          id="first_name"
+          name="first_name"
+          autoComplete="name"
           value={firstName}
           onChange={(event) => setFirstName(event.target.value)}
           placeholder="first_name"
           required={true}
         />
-        {status ? <div className="status-text">{status}</div> : null}
-        <div className="button-row">
+        {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
+        <div className="flex w-full flex-col items-center gap-3">
           <ActionButton variant="primary" type="submit" loading={busy}>
             [PE] Сохранить имя
           </ActionButton>
@@ -79,9 +95,12 @@ export function ProfilePage() {
         </div>
       </form>
 
-      <div className="page-padding">
-        <div className="status-text">Версия: {config.appVersion}</div>
-        <div className="status-text">Ссылка на свой сад: <Link className="section-link" to="/home">/home</Link></div>
+      <div className="px-5 py-4">
+        <Text variant="secondary" size="sm">Версия: {config.appVersion}</Text>
+        <div className="text-sm text-kumo-subtle">
+          Ссылка на свой сад:{" "}
+          <Link render={<RouterLink to="/home" />} variant="plain">/home</Link>
+        </div>
       </div>
     </main>
   );

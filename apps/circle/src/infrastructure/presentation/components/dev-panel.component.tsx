@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Button } from "@cloudflare/kumo/components/button";
+import { Input } from "@cloudflare/kumo/components/input";
 import type { User } from "circle/application";
 import { useSession } from "../state";
 
@@ -80,26 +82,51 @@ export function DevPanel() {
   }
 
   return (
-    <details className="dev-panel" open={open} onToggle={(event) => setOpen((event.target as HTMLDetailsElement).open)}>
-      <summary>DevPanel</summary>
-      <div className="dev-panel__row">
-        <select value={selectedUserId} onChange={(event) => setSelectedUserId(event.target.value)}>
+    <details
+      className="fixed bottom-[110px] left-2 z-40 max-w-[260px] rounded-lg border border-kumo-line bg-kumo-base p-2 text-xs text-kumo-default shadow-lg"
+      open={open}
+      onToggle={(event) => setOpen((event.target as HTMLDetailsElement).open)}
+    >
+      <summary className="cursor-pointer font-medium text-kumo-strong">DevPanel</summary>
+      <div className="mt-1 flex flex-wrap items-center gap-1">
+        <select
+          className="h-6.5 rounded-md border border-kumo-line bg-kumo-control px-2 text-xs text-kumo-default"
+          aria-label="Пользователь"
+          value={selectedUserId}
+          onChange={(event) => setSelectedUserId(event.target.value)}
+        >
           {users.map((user) => (
             <option key={user.id} value={user.id}>{user.id}: {user.username}</option>
           ))}
         </select>
-        <button type="button" onClick={switchUser} disabled={!selectedUserId}>Сменить</button>
+        <Button type="button" size="xs" variant="secondary" onClick={switchUser} disabled={!selectedUserId}>
+          Сменить
+        </Button>
       </div>
-      <div className="dev-panel__row">
-        <button type="button" onClick={tick} disabled={!token}>+24h tick</button>
-        <button type="button" onClick={reset} disabled={!token}>Reset</button>
+      <div className="mt-1 flex flex-wrap items-center gap-1">
+        <Button type="button" size="xs" variant="secondary" onClick={tick} disabled={!token}>+24h tick</Button>
+        <Button type="button" size="xs" variant="secondary" onClick={reset} disabled={!token}>Reset</Button>
       </div>
-      <div className="dev-panel__row">
-        <input value={flowerId} onChange={(event) => setFlowerId(event.target.value)} placeholder="flower_id" />
-        <input value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="qty" />
-        <button type="button" onClick={giveSeeds} disabled={!token}>Seeds</button>
+      <div className="mt-1 flex flex-wrap items-center gap-1">
+        <Input
+          className="w-24"
+          size="sm"
+          value={flowerId}
+          onChange={(event) => setFlowerId(event.target.value)}
+          placeholder="flower_id"
+          aria-label="flower_id"
+        />
+        <Input
+          className="w-20"
+          size="sm"
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+          placeholder="qty"
+          aria-label="quantity"
+        />
+        <Button type="button" size="xs" variant="secondary" onClick={giveSeeds} disabled={!token}>Seeds</Button>
       </div>
-      {status ? <div>{status}</div> : null}
+      {status ? <div className="mt-1 text-kumo-subtle">{status}</div> : null}
     </details>
   );
 }
