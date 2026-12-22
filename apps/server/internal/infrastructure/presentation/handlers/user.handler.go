@@ -19,6 +19,18 @@ func NewUserHandler(byID *usecases.GetUserByIDUseCase, byUsername *usecases.GetU
 	return &UserHandler{byID: byID, byUsername: byUsername}
 }
 
+// GetByUsername godoc
+// @Summary Get a user by username
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Param username path string true "Username"
+// @Success 200 {object} UserResponse "User"
+// @Failure 400 {object} ErrorResponse "Username is required"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "User not found"
+// @Failure 500 {object} ErrorResponse "Failed to load user"
+// @Router /api/users/by-username/{username} [get]
 func (h *UserHandler) GetByUsername(w http.ResponseWriter, r *http.Request) {
 	username := chi.URLParam(r, "username")
 	if username == "" {
@@ -37,6 +49,18 @@ func (h *UserHandler) GetByUsername(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, user)
 }
 
+// GetByID godoc
+// @Summary Get a user by ID
+// @Tags users
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "User ID"
+// @Success 200 {object} UserResponse "User"
+// @Failure 400 {object} ErrorResponse "Invalid user id"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "User not found"
+// @Failure 500 {object} ErrorResponse "Failed to load user"
+// @Router /api/users/{id} [get]
 func (h *UserHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(chi.URLParam(r, "id"))
 	if err != nil {

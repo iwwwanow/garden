@@ -20,6 +20,15 @@ func NewSeedHandler(list *usecases.ListSeedsUseCase, share *usecases.ShareSeedsU
 	return &SeedHandler{list: list, share: share, request: request}
 }
 
+// GetSeeds godoc
+// @Summary List the current user's seeds
+// @Tags seeds
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} SeedResponse "Seeds"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 500 {object} ErrorResponse "Failed to load seeds"
+// @Router /api/seeds [get]
 func (h *SeedHandler) GetSeeds(w http.ResponseWriter, r *http.Request) {
 	userID := utils.UserIDFromCtx(r.Context())
 	seeds, err := h.list.Execute(r.Context(), userID)
@@ -30,12 +39,22 @@ func (h *SeedHandler) GetSeeds(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, seeds)
 }
 
+// Share godoc
+// @Summary Share seeds with another user
+// @Tags seeds
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body ShareSeedsRequest true "Share payload"
+// @Success 200 {object} StatusResponse "Seeds shared"
+// @Failure 400 {object} ErrorResponse "Invalid request body"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "Recipient not found"
+// @Failure 422 {object} ErrorResponse "Insufficient seeds"
+// @Failure 500 {object} ErrorResponse "Share failed"
+// @Router /api/seeds/share [post]
 func (h *SeedHandler) Share(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		ToUserID int `json:"to_user_id"`
-		FlowerID int `json:"flower_id"`
-		Quantity int `json:"quantity"`
-	}
+	var req ShareSeedsRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
@@ -59,11 +78,22 @@ func (h *SeedHandler) Share(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
+// Request godoc
+// @Summary Request seeds from another user
+// @Tags seeds
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body RequestSeedsRequest true "Seed request payload"
+// @Success 200 {object} StatusResponse "Seed request sent"
+// @Failure 400 {object} ErrorResponse "Invalid request body"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "User or flower not found"
+// @Failure 422 {object} ErrorResponse "Cannot request seeds from yourself"
+// @Failure 500 {object} ErrorResponse "Request failed"
+// @Router /api/seeds/request [post]
 func (h *SeedHandler) Request(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Username string `json:"username"`
-		FlowerID int    `json:"flower_id"`
-	}
+	var req RequestSeedsRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return

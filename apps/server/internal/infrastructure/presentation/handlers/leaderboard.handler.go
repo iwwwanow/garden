@@ -17,6 +17,19 @@ func NewLeaderboardHandler(leaderboard *usecases.LeaderboardUseCase) *Leaderboar
 	return &LeaderboardHandler{leaderboard: leaderboard}
 }
 
+// Leaderboard godoc
+// @Summary Get the leaderboard
+// @Tags leaderboard
+// @Produce json
+// @Security BearerAuth
+// @Param tab query string false "Leaderboard tab (default fd)" Enums(fd, streak, seeds)
+// @Param limit query int false "Maximum entries (1-100, default 100)"
+// @Param offset query int false "Offset (default 0)"
+// @Success 200 {array} LeaderboardEntryResponse "Leaderboard entries"
+// @Failure 400 {object} ErrorResponse "Invalid tab"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 500 {object} ErrorResponse "Failed to load leaderboard"
+// @Router /api/leaderboard [get]
 func (h *LeaderboardHandler) Leaderboard(w http.ResponseWriter, r *http.Request) {
 	limit := 100
 	offset := 0

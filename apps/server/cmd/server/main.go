@@ -16,6 +16,15 @@ import (
 
 var version = "dev"
 
+// @title Garden API
+// @version dev
+// @description Social web game and Telegram Mini App API: users grow virtual flowers, water them daily, earn FD, collect seeds and visit each other's gardens.
+// @BasePath /
+// @schemes http https
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description JWT Bearer token from /api/auth/login: "Bearer <token>".
 func main() {
 	if err := godotenv.Load(); err != nil {
 		// No .env file — configuration is read from the environment.

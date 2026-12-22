@@ -32,6 +32,15 @@ func NewFlowerHandler(
 	return &FlowerHandler{list: list, get: get, userFlowers: userFlowers, water: water, plant: plant, requestWater: requestWater}
 }
 
+// List godoc
+// @Summary List flower templates
+// @Tags flowers
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {array} FlowerResponse "Season flower templates"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 500 {object} ErrorResponse "Failed to load flowers"
+// @Router /api/flowers [get]
 func (h *FlowerHandler) List(w http.ResponseWriter, r *http.Request) {
 	flowers, err := h.list.Execute(r.Context())
 	if err != nil {
@@ -41,6 +50,18 @@ func (h *FlowerHandler) List(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, flowers)
 }
 
+// GetByID godoc
+// @Summary Get a flower template by ID
+// @Tags flowers
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "Flower template ID"
+// @Success 200 {object} FlowerResponse "Flower template"
+// @Failure 400 {object} ErrorResponse "Invalid flower id"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "Flower not found"
+// @Failure 500 {object} ErrorResponse "Failed to load flower"
+// @Router /api/flowers/{id} [get]
 func (h *FlowerHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(chi.URLParam(r, "id"))
 	if err != nil {
@@ -59,6 +80,17 @@ func (h *FlowerHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, flower)
 }
 
+// GetUserFlowers godoc
+// @Summary List a user's flowers
+// @Tags flowers
+// @Produce json
+// @Security BearerAuth
+// @Param userId path int true "Owner user ID"
+// @Success 200 {array} UserFlowerResponse "User's flowers (hidden dried flowers omitted for non-owners)"
+// @Failure 400 {object} ErrorResponse "Invalid user id"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 500 {object} ErrorResponse "Failed to load flowers"
+// @Router /api/flowers/user/{userId} [get]
 func (h *FlowerHandler) GetUserFlowers(w http.ResponseWriter, r *http.Request) {
 	userID, err := strconv.Atoi(chi.URLParam(r, "userId"))
 	if err != nil {
@@ -74,6 +106,20 @@ func (h *FlowerHandler) GetUserFlowers(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, flowers)
 }
 
+// Water godoc
+// @Summary Water a flower
+// @Tags flowers
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "User flower ID"
+// @Success 200 {object} StatusResponse "Flower watered"
+// @Failure 400 {object} ErrorResponse "Invalid flower id"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "Flower not found"
+// @Failure 409 {object} ErrorResponse "Flower already watered today"
+// @Failure 422 {object} ErrorResponse "Flower is dried"
+// @Failure 500 {object} ErrorResponse "Watering failed"
+// @Router /api/flowers/{id}/water [post]
 func (h *FlowerHandler) Water(w http.ResponseWriter, r *http.Request) {
 	userFlowerID, err := strconv.Atoi(chi.URLParam(r, "id"))
 	if err != nil {
@@ -97,6 +143,20 @@ func (h *FlowerHandler) Water(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
+// RequestWatering godoc
+// @Summary Ask other players to water a flower
+// @Tags flowers
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "User flower ID"
+// @Success 200 {object} StatusResponse "Watering requested"
+// @Failure 400 {object} ErrorResponse "Invalid flower id"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "Flower not found"
+// @Failure 409 {object} ErrorResponse "Watering already requested today"
+// @Failure 422 {object} ErrorResponse "Flower is dried"
+// @Failure 500 {object} ErrorResponse "Request failed"
+// @Router /api/flowers/{id}/request-watering [post]
 func (h *FlowerHandler) RequestWatering(w http.ResponseWriter, r *http.Request) {
 	userFlowerID, err := strconv.Atoi(chi.URLParam(r, "id"))
 	if err != nil {
@@ -120,10 +180,22 @@ func (h *FlowerHandler) RequestWatering(w http.ResponseWriter, r *http.Request) 
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
+// Plant godoc
+// @Summary Plant a flower from a seed
+// @Tags flowers
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body PlantFlowerRequest true "Flower template to plant"
+// @Success 201 {object} UserFlowerResponse "Planted flower"
+// @Failure 400 {object} ErrorResponse "Invalid request body"
+// @Failure 401 {object} ErrorResponse "Unauthorized"
+// @Failure 404 {object} ErrorResponse "Flower template not found"
+// @Failure 422 {object} ErrorResponse "Cannot plant (no seed, limit reached, or already planted today)"
+// @Failure 500 {object} ErrorResponse "Planting failed"
+// @Router /api/flowers/plant [post]
 func (h *FlowerHandler) Plant(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		FlowerID int `json:"flower_id"`
-	}
+	var req PlantFlowerRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.FlowerID == 0 {
 		writeError(w, http.StatusBadRequest, "flower_id is required")
 		return

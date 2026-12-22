@@ -58,7 +58,7 @@ type Notification struct {
 	ID        int             `json:"id"`
 	UserID    int             `json:"user_id"`
 	Type      string          `json:"type"`
-	Payload   json.RawMessage `json:"payload"`
+	Payload   json.RawMessage `json:"payload" swaggertype:"object"`
 	IsRead    bool            `json:"is_read"`
 	CreatedAt time.Time       `json:"created_at"`
 }
