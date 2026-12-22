@@ -81,7 +81,7 @@
 - [x] Прод-деплой: `https://circle.garden.iwwwanow.ru` — API-smoke пройден, dev-роуты 404, `/healthz` ok, данные и сессия переживают рестарт, откат тегов на 1.0.1 и возврат проверены, бэкап-архив с согласованным снимком `garden.db` и восстановление проверены; HTML/JS/CSS отдаются (1.0.3)
 - [x] Документация: `CLAUDE.md`, `README.md`, `docs/*`, журнал, статусы бэклога, план
 - [ ] Будущий переезд SQLite → Postgres — отдельный бэклог (`journal/backlog/2026-12-22_garden-postgres-migration.md`)
-- [ ] OpenAPI-контракт Go-сервера (swag, как в owo) и типизация/валидация клиента (zod) — план: `journal/plans/2026-12-22_garden-openapi-typing.md` (8 шагов), бэклог: `journal/backlog/2026-12-22_garden-openapi-typing.md`
+- [ ] OpenAPI-контракт Go-сервера (swag, как в owo) и типизация/валидация клиента (zod) — план: `journal/plans/2026-12-22_garden-openapi-typing-2.md` (9 шагов; заменяет черновик `2026-12-22_garden-openapi-typing.md`), бэклог: `journal/backlog/2026-12-22_garden-openapi-typing.md`
 
 ---
 
