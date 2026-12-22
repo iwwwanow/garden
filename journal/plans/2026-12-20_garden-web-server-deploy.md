@@ -244,3 +244,5 @@ topics: [garden, circle, server, react, kumo, sqlite, ci-cd, infrastructure, dep
 - Откат: compose на `1.0.1` → doco-cd раскатал healthy-пару, возврат на `1.0.2` (Renovate уже смержил 1.0.2) — healthy.
 - Бэкап: `backup-export` содержит `srv/garden/data/garden.db` (согласованный `.backup`-снимок), `PRAGMA integrity_check` = ok, восстановление в тестовую БД проверено (8 пользователей, 2 цветка, 11 уведомлений на момент проверки).
 - Документация: `CLAUDE.md`, `README.md`, `journal/planning.md`, дневники 2026-12-21/2026-12-22, статусы бэклога (`done`: react-kumo, ui-kits, server-revision; `open`: deferred-items, postgres-migration), заметка в `iwwwanow_architecture/docs/backlog/2026-12-22_react-go-lint-support.md`. Старые ветки `origin/feat/server = 17560b31`, `origin/feat/web-client = 70b74e3c` не тронуты.
+
+- Доп. фикс 2026-12-22: `v1.0.3` — `deploy/circle/Caddyfile` матчит любой Host (`http://:{$CIRCLE_PORT:8099}` + `bind 127.0.0.1`), иначе внешний Caddy с исходным Host возвращал пустой 200; проверено телом HTML/JS/CSS на проде (см. `journal/diary/2026-12-22_circle-host-routing-fix.md`).
