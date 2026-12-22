@@ -57,6 +57,7 @@
 ### Dev-панель и тесты
 
 - [x] `bun run typecheck`, `bun run lint`, `bun run test` (14 тестов), `bun run build` — зелёные
+- [ ] Исправить клиентскую ошибку на `/home`: `TypeError: e is not iterable` в `GardenMapper.split` — API отдаёт `null` вместо `[]` для пустых списков (`journal/backlog/2026-12-22_circle-client-runtime-error.md`)
 - [ ] TMA SDK, SSR, Playwright e2e, Feed — отложено (`journal/backlog/2026-12-21_circle-deferred-items.md`)
 - [ ] Support React/Go в `@iwwwanow/eslint-config`/плейбуке — заметка в `iwwwanow_architecture/docs/backlog/2026-12-22_react-go-lint-support.md`
 
@@ -75,9 +76,9 @@
 ## CI/CD и деплой ✅
 
 - [x] GitHub Actions `.github/workflows/release.yml`: `test` на любую ветку, semantic-release на `master`, сборка и публикация двух образов GHCR (`garden-server`, `garden-circle`)
-- [x] Релизы: `v1.0.0` (первый), `v1.0.1` (фикс `cap_net_bind_service` в circle-образе), `v1.0.2` (стартовое семя rose)
+- [x] Релизы: `v1.0.0` (первый), `v1.0.1` (фикс `cap_net_bind_service` в circle-образе), `v1.0.2` (стартовое семя rose), `v1.0.3` (внутренний Caddy матчит любой Host + `bind 127.0.0.1`)
 - [x] Инфраструктура `iwwwanow_infrastructure`: DNS `circle.garden.iwwwanow.ru` → `ru-timeweb` (`tofu apply`), Caddy-маршрутизация, стек `garden` (теги в compose, SOPS `JWT_SECRET`, `/srv/garden/data` uid 1000), doco-cd, Renovate (автомерж обновлений образов), путь бэкапа SQLite в `backup_source_sqlite`
-- [x] Прод-деплой: `https://circle.garden.iwwwanow.ru` — smoke пройден, dev-роуты 404, `/healthz` ok, данные и сессия переживают рестарт, откат тегов на 1.0.1 и возврат на 1.0.2 проверены, бэкап-архив с согласованным снимком `garden.db` и восстановление проверены
+- [x] Прод-деплой: `https://circle.garden.iwwwanow.ru` — API-smoke пройден, dev-роуты 404, `/healthz` ok, данные и сессия переживают рестарт, откат тегов на 1.0.1 и возврат проверены, бэкап-архив с согласованным снимком `garden.db` и восстановление проверены; HTML/JS/CSS отдаются (1.0.3)
 - [x] Документация: `CLAUDE.md`, `README.md`, `docs/*`, журнал, статусы бэклога, план
 - [ ] Будущий переезд SQLite → Postgres — отдельный бэклог (`journal/backlog/2026-12-22_garden-postgres-migration.md`)
 
