@@ -16,6 +16,8 @@
   "dependencies": {
     "@cloudflare/kumo": "2.22.0",
     "@phosphor-icons/react": "2.1.10",
+    "@telegram-apps/sdk": "3.11.8",
+    "@telegram-apps/sdk-react": "3.3.9",
     "echarts": "6.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

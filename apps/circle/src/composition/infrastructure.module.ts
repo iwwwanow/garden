@@ -1,16 +1,17 @@
 import type {
   AuthRepository, FlowerRepository, HerbariumRepository, HttpPort, LeaderboardRepository,
-  NotificationsRepository, SeedsRepository, SessionPort, UserRepository,
+  NotificationsRepository, SeedsRepository, SessionPort, TelegramMiniAppPort, UserRepository,
 } from "circle/application";
 import {
   FetchHttpAdapter, LocalStorageSessionAdapter, ApiAuthRepository, ApiFlowerRepository,
   ApiHerbariumRepository, ApiLeaderboardRepository, ApiNotificationsRepository,
-  ApiSeedsRepository, ApiUserRepository,
+  ApiSeedsRepository, ApiUserRepository, TelegramMiniAppAdapter,
 } from "circle/infrastructure";
 
 export type InfrastructureModule = {
   session: SessionPort;
   http: HttpPort;
+  telegram: TelegramMiniAppPort;
   auth: AuthRepository;
   users: UserRepository;
   flowers: FlowerRepository;
@@ -26,6 +27,7 @@ export function buildInfrastructure(): InfrastructureModule {
   return {
     session,
     http,
+    telegram: new TelegramMiniAppAdapter(),
     auth: new ApiAuthRepository(http),
     users: new ApiUserRepository(http),
     flowers: new ApiFlowerRepository(http),
