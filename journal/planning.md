@@ -51,7 +51,7 @@
 - [x] `/leaderboard` — табы `FD` | `Дней подряд` | `Семена`, подсветка себя
 - [x] `/profile` — профиль, редактирование имени, выход, версия `APP_VERSION`
 - [x] `/notifications` — лента, непрочитанные, отметить прочитанными, тексты 6 типов
-- [x] BottomNav 101px, Tokens ui-spec, Kumo granular imports
+- [x] BottomNav 101px, дефолты Kumo (токены/компоненты), Kumo granular imports
 - [x] DevPanel только в dev-сборке (`+24h` tick, пользователи, seeds, reset)
 
 ### Dev-панель и тесты
