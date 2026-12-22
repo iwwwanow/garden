@@ -1,119 +1,64 @@
 # Planning — Garden of the Goddess of Flowers
 
 > Логика игры: `docs/game-logic.md`  
+> UI-спецификация: `docs/ui-spec.md`  
+> План React + Kumo, SQLite, CI/CD и деплоя: `journal/plans/2026-12-20_garden-web-server-deploy.md` (done)  
+> Дневники: `journal/diary/2026-12-21_circle-react-kumo-deploy.md`, `journal/diary/2026-12-22_garden-deploy-and-starter-seed.md`  
 > 3D клиент tech validation: `journal/plans/2026-04-23_3d-client-phase-0.md`
 
 ---
 
 ## Фаза 0 — Инфраструктура ✅
 
-**Цель:** все три сервиса запускаются локально одной командой.
-
-- [x] Удалить старый `server/` (Node/Express/Drizzle)
-- [x] Удалить старый `client/` (React/Svelte — всё)
-- [x] Создать `apps/server/` — Go 1.26.2, chi v5.2.5, pgx v5.9.2, goose v3.27.0, golang-jwt v5.3.1
-- [x] Создать `apps/circle/` (2D, переименован из `apps/client/`) — Svelte + TypeScript + Bun (по аналогии с `xtc-toaster`), переезд со скелета SvelteKit/pnpm впереди
-- [x] Создать `apps/sphere/` (3D, переименован из `apps/client-3d/`) — Zig 0.16.0 stub, компилируется; стек будет пересмотр
-- [x] `docker-compose.yml` — postgres:17.9, golang:1.26.2, node:22.16.0-alpine
-- [x] Hot-reload: Go → `air v1.62.0`; Svelte → Vite HMR
-- [x] `.env.example` — DATABASE_URL, JWT_SECRET, PORT, POSTGRES_*
-- [x] `Makefile` — `make dev`, `make server`, `make circle`, `make migrate-up/down`
-- [x] Миграция `00001_init.sql` — все таблицы схемы
+- [x] `apps/server/` — Go 1.26.2, chi v5, `modernc.org/sqlite`, goose v3 (embedded-миграции `00001`–`00005`)
+- [x] `apps/circle/` — React 19 + `@cloudflare/kumo` 2.22.0 + Tailwind v4 + Vite 8 SPA, Bun, точные пины
+- [x] `apps/sphere/` — отдельный трек (C++23 + raylib, см. `journal/plans/2026-12-15_cpp-gpu-track.md`)
+- [x] `docker-compose.yml` — dev-стек server (air) + circle (Vite), SQLite в `./apps/server/data`
+- [x] `.env.example` — `APP_ENV`, `HOST`, `PORT`, `DB_PATH`, `JWT_SECRET`
+- [x] `Makefile` — `dev`, `server`, `circle`, `typecheck`, `lint`, `test`, `build`, `image-*`
+- [x] `Dockerfile` — стадии `test`, `server-runtime`, `circle-runtime` (два образа: `garden-server`, `garden-circle`)
 
 ---
 
-## Фаза 1 — Go-сервер
+## Фаза 1 — Go-сервер ✅
 
-**Цель:** полностью рабочий REST API, покрытый тестами, проверенный curl-ами.
+**Цель:** полностью рабочий REST API на SQLite, слои профиля `service`, тесты и curl-smoke.
 
-### 1.1 Основа
-
-- [x] Структура: `cmd/server/`, `internal/handler/`, `internal/service/`, `internal/repo/`, `internal/model/`, `config/`, `migrations/`
-- [x] HTTP-роутер: chi v5.2.5
-- [x] PostgreSQL: pgx v5.9.2 (без ORM, сырые запросы)
-- [x] Миграции: goose v3.27.0, SQL-файлы в `migrations/`
-- [x] Конфиг: `config/config.go`, читает из `.env` / env vars
-- [ ] DB-пул: инициализация `pgxpool` в `main.go`, передача в handlers
-- [ ] JWT middleware: `internal/middleware/auth.go`
-
-### 1.2 Схема БД ✅
-
-Реализована в `migrations/00001_init.sql`:
-- `users`, `flowers`, `user_flowers`, `waterings`, `seeds`, `notifications`
-
-### 1.3 Эндпоинты
-
-| Метод | Путь                     | Реализован | Тесты |
-|-------|--------------------------|-----------|-------|
-| POST  | /api/auth/register       | [ ]       | [ ]   |
-| POST  | /api/auth/login          | [ ]       | [ ]   |
-| GET   | /api/me                  | [ ]       | [ ]   |
-| POST  | /api/flowers/:id/water   | [ ]       | [ ]   |
-| GET   | /api/flowers/user/:id    | [ ]       | [ ]   |
-| POST  | /api/flowers/plant       | [ ]       | [ ]   |
-| GET   | /api/leaderboard         | [ ]       | [ ]   |
-| GET   | /api/seeds               | [ ]       | [ ]   |
-| POST  | /api/seeds/share         | [ ]       | [ ]   |
-| GET   | /api/notifications       | [ ]       | [ ]   |
-
-### 1.4 Dev-эндпоинты (только при `APP_ENV=development`)
-
-| Метод | Путь           | Описание                                      |
-|-------|----------------|-----------------------------------------------|
-| POST  | /api/dev/tick  | Запустить ежедневный тик вручную (+24h)        |
-| GET   | /api/dev/users | Список всех пользователей для смены профиля   |
-
-### 1.5 Бизнес-логика
-
-- [ ] Репозиторный слой (`internal/repo/`) — CRUD для каждой таблицы
-- [ ] Сервисный слой (`internal/service/`) — бизнес-правила, изолирован от БД
-- [ ] Ежедневный тик: cron-планировщик, проверка поливов, начисление FD, семена, уведомления
-- [ ] Лимит 64 активных цветков на пользователя
-- [ ] Один полив на цветок в день от одного пользователя (UNIQUE constraint + проверка)
-
-### 1.6 Тестирование
-
-- [ ] Unit-тесты сервисного слоя (моки репозитория через интерфейсы)
-- [ ] Integration-тесты с реальной БД (`testcontainers-go`)
-- [ ] `docs/curl-tests.md` — сценарий: регистрация → логин → посадить → полить → лидерборд
+- [x] Структура: `cmd/server`, `internal/{domain,application/{ports,repositories,use-cases,shared},infrastructure/{db,repositories,adapters,presentation,shared},composition}`, `config/config.go`, `assets/flowers/` (`go:embed`)
+- [x] SQLite (`modernc.org/sqlite` v1.64.0, `CGO_ENABLED=0`), WAL, `busy_timeout=5000`, `foreign_keys=ON`, `SetMaxOpenConns(1)`; миграции goose на старте из embedded-ФС
+- [x] Закрытые блокеры: `APP_ENV` fail-closed (dev-роуты только в development), `JWT_SECRET` обязателен, транзакции Plant/Share/Tick, идемпотентный тик с догоном дней, единый UTC (`clock` порт), `/healthz`, slog с redaction, graceful shutdown
+- [x] Новые фичи API (миграция `00005`): `GET /api/herbarium/:id`, `PATCH /api/herbarium/:id/visibility`, `dried_at`, `is_hidden`, `total_fd`; `POST /api/flowers/:id/request-watering` (антиспам 1/сутки); `POST /api/seeds/request`; `GET /api/leaderboard?tab=fd|streak|seeds`; 6 типов уведомлений
+- [x] Стартовое семя: при регистрации выдаётся 1 семя rose (flower_id=1) в той же транзакции — новый пользователь может посадить цветок в production без dev-роутов
+- [x] Тесты: юнит-тесты use-cases, репозиториев на реальной SQLite, HTTP-интеграция production/development (`go vet`, `go test ./...` — зелёные)
+- [x] Статика цветов сжата (`daisy` 171K, `rose` 57K, `tulip` 141K), отдаётся `/flowers/*`
+- [x] `docs/game-logic.md`, `docs/curl-tests.md` обновлены
 
 ---
 
-## Фаза 2 — Web-клиент
+## Фаза 2 — Web-клиент ✅
 
-**Цель:** полностью рабочий web-app / TMA.
+**Цель:** рабочий web-SPA по `docs/ui-spec.md`.
 
-**Стек:** Svelte + TypeScript + Bun + ui-kit (`iwwwanow.github.io/ui-kit/`), по аналогии с `xtc-toaster`
+**Стек:** React 19.3.1 + `@cloudflare/kumo` 2.22.0 + Tailwind 4.3.5 + Vite 8.4.4 + react-router 8.5.5 + TypeScript 6.0.3, Bun.
 
-**UI-kit:** компоненты из кита — основа. Недостающие добавлять консистентно (токены, стиль, поведение).
+### Экраны (10, все реализованы)
 
-### Dev-панель (только в dev-режиме)
+- [x] `/auth` — регистрация / вход
+- [x] `/home`, `/garden/:id` — Hero 100vh, посадить/полить, семена preview, гербарий preview
+- [x] `/seeds`, `/seeds/:id` — семена, посадить, поделиться, «Запросить семена»
+- [x] `/flower/:id` — живой цветок, полив, «Запросить полив», даты, `total_fd`
+- [x] `/herbarium`, `/herbarium/:id` — витрина, «Скрытые», «Скрыть/Выставить», «Умер» из `dried_at`
+- [x] `/leaderboard` — табы `FD` | `Дней подряд` | `Семена`, подсветка себя
+- [x] `/profile` — профиль, редактирование имени, выход, версия `APP_VERSION`
+- [x] `/notifications` — лента, непрочитанные, отметить прочитанными, тексты 6 типов
+- [x] BottomNav 101px, Tokens ui-spec, Kumo granular imports
+- [x] DevPanel только в dev-сборке (`+24h` tick, пользователи, seeds, reset)
 
-Плавающее окно поверх интерфейса для тестирования:
-- [ ] Перемещается по экрану (drag), сворачивается
-- [ ] `+24h` — сдвигает серверное время на сутки вперёд (вызывает ежедневный тик вручную)
-- [ ] `Change user` — переключение между тестовыми профилями без выхода/входа
-- [ ] Рендерится только в dev-сборке Vite (не попадает в prod-сборку)
+### Dev-панель и тесты
 
-### Задачи
-
-- [x] Scaffold SvelteKit, adapter-node, vite proxy `/api → localhost:8080`
-- [ ] Перевести `apps/circle/` на Svelte + Vite + Bun (без SvelteKit)
-- [ ] Подключить ui-kit
-- [ ] `src/lib/api.ts` — типизированный fetch-wrapper с JWT
-- [ ] TMA: `@twa-dev/sdk`, опциональная привязка Telegram
-- [ ] Dev-панель (`src/lib/components/DevPanel.svelte`)
-
-### Экраны
-
-- [ ] Auth — регистрация / вход
-- [ ] Home — свои цветки, полив, день/FD
-- [ ] Garden — профиль друга, полить чужой цветок
-- [ ] Leaderboard — топ по FD
-- [ ] Seeds — инвентарь, поделиться, посадить
-- [ ] Herbarium — пересохшие цветки
-- [ ] Notifications — лента событий
-- [ ] Profile — username, FD-баланс
+- [x] `bun run typecheck`, `bun run lint`, `bun run test` (14 тестов), `bun run build` — зелёные
+- [ ] TMA SDK, SSR, Playwright e2e, Feed — отложено (`journal/backlog/2026-12-21_circle-deferred-items.md`)
+- [ ] Support React/Go в `@iwwwanow/eslint-config`/плейбуке — заметка в `iwwwanow_architecture/docs/backlog/2026-12-22_react-go-lint-support.md`
 
 ---
 
@@ -121,20 +66,27 @@
 
 **Цель:** нативный клиент для своей фермы.
 
-**Стек:** Zig 0.16.0 + raylib 5.x + Sciter — будет пересмотр (ближе к делу; см. `journal/plans/2026-12-15_cpp-gpu-track.md`)
+**Стек:** C++23 + raylib 6.2 (см. `journal/plans/2026-12-15_cpp-gpu-track.md`)
 
-- [x] Scaffold `apps/sphere/` — Zig проект, компилируется (стек будет пересмотр)
-- [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
-- [ ] Singleplayer: HTTP-клиент → Go API, цветок, полив, семена, полка
-- [ ] Multiplayer: визиты, полив чужих цветков
-- [ ] Платформа для кастомных игр (отдельный разговор)
+- [ ] Tech validation → singleplayer → multiplayer по плану `journal/plans/2026-12-15_cpp-gpu-track.md`
+
+---
+
+## CI/CD и деплой ✅
+
+- [x] GitHub Actions `.github/workflows/release.yml`: `test` на любую ветку, semantic-release на `master`, сборка и публикация двух образов GHCR (`garden-server`, `garden-circle`)
+- [x] Релизы: `v1.0.0` (первый), `v1.0.1` (фикс `cap_net_bind_service` в circle-образе), `v1.0.2` (стартовое семя rose)
+- [x] Инфраструктура `iwwwanow_infrastructure`: DNS `circle.garden.iwwwanow.ru` → `ru-timeweb` (`tofu apply`), Caddy-маршрутизация, стек `garden` (теги в compose, SOPS `JWT_SECRET`, `/srv/garden/data` uid 1000), doco-cd, Renovate (автомерж обновлений образов), путь бэкапа SQLite в `backup_source_sqlite`
+- [x] Прод-деплой: `https://circle.garden.iwwwanow.ru` — smoke пройден, dev-роуты 404, `/healthz` ok, данные и сессия переживают рестарт, откат тегов на 1.0.1 и возврат на 1.0.2 проверены, бэкап-архив с согласованным снимком `garden.db` и восстановление проверены
+- [x] Документация: `CLAUDE.md`, `README.md`, `docs/*`, журнал, статусы бэклога, план
+- [ ] Будущий переезд SQLite → Postgres — отдельный бэклог (`journal/backlog/2026-12-22_garden-postgres-migration.md`)
 
 ---
 
 ## Текущий приоритет
 
 ```
-✅ Фаза 0 → 🔄 Фаза 1 (Go-сервер) → Фаза 2 (Web-клиент) → Фаза 3 (3D)
+✅ Фаза 0 → ✅ Фаза 1 (Go-сервер, SQLite) → ✅ Фаза 2 (React + Kumo SPA) → 🔄 Фаза 3 (3D, отдельный трек)
 ```
 
 ---
@@ -143,5 +95,5 @@
 
 Старт с простых примитивов на C++, чтобы познакомиться с платформой; стек `sphere` может быть пересмотрен ближе к делу.
 
-План: `journal/plans/2026-12-15_cpp-gpu-track.md` (шаг 1 из 11)  
+План: `journal/plans/2026-12-15_cpp-gpu-track.md`  
 Бэклог: `journal/backlog/2026-12-15_cpp-gpu-track.md`
