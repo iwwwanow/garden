@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "generate:api": "openapi-typescript ../../docs/openapi.json -o src/infrastructure/generated/openapi.types.ts",
     "lint": "eslint \"src/**/*.ts\"",
     "lint:fix": "eslint \"src/**/*.ts\" --fix",
     "test": "bun test"
@@ -30,6 +31,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "eslint": "10.16.0",
+    "openapi-typescript": "7.13.0",
     "swagger2openapi": "7.0.8",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

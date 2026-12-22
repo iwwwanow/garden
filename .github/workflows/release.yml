@@ -41,6 +41,17 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun install --frozen-lockfile
 
+      - name: OpenAPI spec & generated types up to date
+        run: |
+          ./scripts/generate-openapi.sh
+          test -f docs/openapi.json
+          git ls-files --error-unmatch docs/openapi.json
+          git diff --exit-code -- docs/openapi.json
+          (cd apps/circle && bun run generate:api)
+          test -f apps/circle/src/infrastructure/generated/openapi.types.ts
+          git ls-files --error-unmatch apps/circle/src/infrastructure/generated/openapi.types.ts
+          git diff --exit-code -- apps/circle/src/infrastructure/generated/openapi.types.ts
+
       - name: Client typecheck, lint, test & build
         working-directory: apps/circle
         run: bun run typecheck && bun run lint && bun run test && bun run build
