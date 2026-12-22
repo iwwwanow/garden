@@ -60,6 +60,9 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 CMD ["/app/server"]
 
 FROM caddy:2.11.7-alpine AS circle-runtime
+# upstream caddy binary carries file capability cap_net_bind_service; with cap_drop: [ALL] + no-new-privileges
+# exec fails with EPERM ("operation not permitted"). The container listens on 127.0.0.1:8099, capability not needed.
+RUN setcap -r /usr/bin/caddy
 COPY --from=web-build /app/apps/circle/dist /srv
 COPY deploy/circle/Caddyfile /etc/caddy/Caddyfile
 ENV CIRCLE_ADDR=127.0.0.1:8099 \
