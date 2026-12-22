@@ -60,7 +60,7 @@
 - [x] Исправлена клиентская ошибка на `/home` (`TypeError: e is not iterable` в `GardenMapper.split`): сервер отдаёт `[]` для пустых списков, клиент валидирует ответы zod-схемами (`v1.1.0`, `journal/diary/2026-12-22_garden-openapi-phases2-5.md`)
 - [ ] TMA SDK, SSR, Playwright e2e, Feed — отложено (`journal/backlog/2026-12-21_circle-deferred-items.md`)
 - [ ] Support React/Go в `@iwwwanow/eslint-config`/плейбуке — заметка в `iwwwanow_architecture/docs/backlog/2026-12-22_react-go-lint-support.md`
-- [ ] Circle: переезд на Kumo (`kumo-ui.com`, дефолты Kumo), Telegram SDK и новая авторизация (passkey-first + Telegram) — мастер-план: `journal/plans/2026-12-22.master.circle-kumo-telegram-auth.md` (3 крупных пункта; решения владельца 2026-12-22 влиты; план пункта 1: `journal/plans/2026-12-22_circle-kumo-migration.md`; сервер — отдельный трек)
+- [ ] Circle: переезд на Kumo (`kumo-ui.com`, дефолты Kumo), Telegram SDK и новая авторизация (passkey-first + Telegram) — мастер-план: `journal/plans/2026-12-22.master.circle-kumo-telegram-auth.md` (3 крупных пункта; решения владельца 2026-12-22 влиты; план пункта 1: `journal/plans/2026-12-22_circle-kumo-migration.md`; сервер — отдельный трек; план пункта 2: journal/plans/2026-12-22_circle-telegram-sdk.md)
 
 ---
 
