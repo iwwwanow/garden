@@ -52,7 +52,7 @@ func (r *notificationRepository) ListByUserID(ctx context.Context, userID int) (
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var list []*domain.Notification
+	list := make([]*domain.Notification, 0)
 	for rows.Next() {
 		n := &domain.Notification{}
 		var payload string

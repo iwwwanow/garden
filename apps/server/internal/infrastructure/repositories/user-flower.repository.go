@@ -83,7 +83,7 @@ func (r *userFlowerRepository) ListByUserID(ctx context.Context, userID int) ([]
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var list []*domain.UserFlower
+	list := make([]*domain.UserFlower, 0)
 	for rows.Next() {
 		uf, err := scanUserFlower(rows)
 		if err != nil {
@@ -127,7 +127,7 @@ func (r *userFlowerRepository) ListActiveOnDate(ctx context.Context, date time.T
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var list []*domain.UserFlower
+	list := make([]*domain.UserFlower, 0)
 	for rows.Next() {
 		uf, err := scanUserFlower(rows)
 		if err != nil {

@@ -155,6 +155,82 @@ func TestProductionRoutesAndAuth(t *testing.T) {
 	}
 }
 
+func assertJSONArray(t *testing.T, name string, data []byte) {
+	t.Helper()
+	trimmed := bytes.TrimSpace(data)
+	if len(trimmed) == 0 || trimmed[0] != '[' {
+		t.Fatalf("%s: want JSON array, got %s", name, data)
+	}
+	if bytes.Contains(trimmed, []byte("null")) {
+		t.Fatalf("%s: unexpected null in JSON array: %s", name, data)
+	}
+}
+
+func TestEmptyListsReturnArrays(t *testing.T) {
+	srv, _ := startApp(t, config.EnvProduction)
+	token := registerAndLogin(t, srv.URL, "emptyuser")
+
+	resp, data := doJSON(t, http.MethodGet, srv.URL+"/api/me", token, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("me: got %d %s", resp.StatusCode, data)
+	}
+	var me struct {
+		Flowers json.RawMessage `json:"flowers"`
+		Seeds   json.RawMessage `json:"seeds"`
+	}
+	if err := json.Unmarshal(data, &me); err != nil {
+		t.Fatalf("me json: %v %s", err, data)
+	}
+	assertJSONArray(t, "me.flowers", me.Flowers)
+	if !bytes.Equal(bytes.TrimSpace(me.Flowers), []byte("[]")) {
+		t.Fatalf("me.flowers: want [], got %s", me.Flowers)
+	}
+	assertJSONArray(t, "me.seeds", me.Seeds)
+
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", token, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("user flowers: got %d %s", resp.StatusCode, data)
+	}
+	assertJSONArray(t, "flowers/user", data)
+	if !bytes.Equal(bytes.TrimSpace(data), []byte("[]")) {
+		t.Fatalf("flowers/user: want [], got %s", data)
+	}
+
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/notifications", token, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("notifications: got %d %s", resp.StatusCode, data)
+	}
+	assertJSONArray(t, "notifications", data)
+	if !bytes.Equal(bytes.TrimSpace(data), []byte("[]")) {
+		t.Fatalf("notifications: want [], got %s", data)
+	}
+
+	for _, tab := range []string{"fd", "streak", "seeds"} {
+		resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/leaderboard?tab="+tab+"&offset=100", token, nil)
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("leaderboard %s: got %d %s", tab, resp.StatusCode, data)
+		}
+		assertJSONArray(t, "leaderboard "+tab, data)
+		if !bytes.Equal(bytes.TrimSpace(data), []byte("[]")) {
+			t.Fatalf("leaderboard %s: want [], got %s", tab, data)
+		}
+	}
+
+	// Spending the starter seed leaves a row with quantity 0; the endpoint must return an array, not null.
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/plant", token, map[string]any{"flower_id": 1})
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("plant with starter seed: got %d", resp.StatusCode)
+	}
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/seeds", token, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("seeds after spend: got %d %s", resp.StatusCode, data)
+	}
+	assertJSONArray(t, "seeds", data)
+	if !strings.Contains(string(data), `"quantity":0`) {
+		t.Fatalf("seeds after spend: expected quantity 0 row, got %s", data)
+	}
+}
+
 func TestDevelopmentFlowAndDevPanel(t *testing.T) {
 	srv, _ := startApp(t, config.EnvDevelopment)
 

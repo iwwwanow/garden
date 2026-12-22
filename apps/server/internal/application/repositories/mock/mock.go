@@ -82,7 +82,7 @@ func (r *UserRepo) Leaderboard(_ context.Context, limit, offset int) ([]*domain.
 		}
 	}
 	if offset >= len(sorted) {
-		return nil, nil
+		return make([]*domain.User, 0), nil
 	}
 	sorted = sorted[offset:]
 	if limit < len(sorted) {
@@ -111,7 +111,7 @@ func (r *UserRepo) LeaderboardByStreak(_ context.Context, _ time.Time, limit, of
 		})
 	}
 	if offset >= len(entries) {
-		return nil, nil
+		return make([]*domain.LeaderboardEntry, 0), nil
 	}
 	entries = entries[offset:]
 	if limit < len(entries) {
@@ -128,7 +128,7 @@ func (r *UserRepo) LeaderboardBySeeds(_ context.Context, limit, offset int) ([]*
 		})
 	}
 	if offset >= len(entries) {
-		return nil, nil
+		return make([]*domain.LeaderboardEntry, 0), nil
 	}
 	entries = entries[offset:]
 	if limit < len(entries) {
@@ -163,7 +163,12 @@ func (r *FlowerRepo) GetByID(_ context.Context, id int) (*domain.Flower, error) 
 	return nil, domain.ErrNotFound
 }
 
-func (r *FlowerRepo) ListAll(_ context.Context) ([]*domain.Flower, error) { return r.Flowers, nil }
+func (r *FlowerRepo) ListAll(_ context.Context) ([]*domain.Flower, error) {
+	if r.Flowers == nil {
+		return make([]*domain.Flower, 0), nil
+	}
+	return r.Flowers, nil
+}
 
 type UserFlowerRepo struct {
 	Flowers []*domain.UserFlower
@@ -192,7 +197,7 @@ func (r *UserFlowerRepo) GetByID(_ context.Context, id int) (*domain.UserFlower,
 }
 
 func (r *UserFlowerRepo) ListByUserID(_ context.Context, userID int) ([]*domain.UserFlower, error) {
-	var result []*domain.UserFlower
+	result := make([]*domain.UserFlower, 0)
 	for _, uf := range r.Flowers {
 		if uf.UserID == userID {
 			c := *uf
@@ -226,7 +231,7 @@ func (r *UserFlowerRepo) CountPlantedToday(_ context.Context, userID int, date t
 
 func (r *UserFlowerRepo) ListActiveOnDate(_ context.Context, date time.Time) ([]*domain.UserFlower, error) {
 	upper := date.UTC().Truncate(24*time.Hour).AddDate(0, 0, 1)
-	var result []*domain.UserFlower
+	result := make([]*domain.UserFlower, 0)
 	for _, uf := range r.Flowers {
 		if !uf.IsDried && uf.CreatedAt.Before(upper) {
 			c := *uf
@@ -353,7 +358,7 @@ func NewSeedRepo() *SeedRepo { return &SeedRepo{Seeds: make(map[string]*domain.S
 func seedKey(userID, flowerID int) string { return fmt.Sprintf("%d:%d", userID, flowerID) }
 
 func (r *SeedRepo) ListByUserID(_ context.Context, userID int) ([]*domain.Seed, error) {
-	var result []*domain.Seed
+	result := make([]*domain.Seed, 0)
 	for _, s := range r.Seeds {
 		if s.UserID == userID {
 			c := *s
@@ -415,7 +420,7 @@ func (r *NotificationRepo) Create(_ context.Context, userID int, notifType strin
 }
 
 func (r *NotificationRepo) ListByUserID(_ context.Context, userID int) ([]*domain.Notification, error) {
-	var result []*domain.Notification
+	result := make([]*domain.Notification, 0)
 	for _, n := range r.Notifications {
 		if n.UserID == userID {
 			c := *n

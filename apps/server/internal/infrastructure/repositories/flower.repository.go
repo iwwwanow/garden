@@ -47,7 +47,7 @@ func (r *flowerRepository) ListAll(ctx context.Context) ([]*domain.Flower, error
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var flowers []*domain.Flower
+	flowers := make([]*domain.Flower, 0)
 	for rows.Next() {
 		f, err := scanFlower(rows)
 		if err != nil {

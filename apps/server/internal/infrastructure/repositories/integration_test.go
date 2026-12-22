@@ -39,6 +39,122 @@ func TestMigrations_SeedFlowersAndIdempotent(t *testing.T) {
 	}
 }
 
+func TestRepositories_EmptyListsAreArrays(t *testing.T) {
+	sqlDB := setupDB(t)
+	ctx := context.Background()
+	if _, err := sqlDB.ExecContext(ctx, `DELETE FROM flowers`); err != nil {
+		t.Fatalf("clear flowers: %v", err)
+	}
+	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
+
+	checkEmpty := func(name string, list any) {
+		t.Helper()
+		switch v := list.(type) {
+		case []*domain.Flower:
+			if v == nil || len(v) != 0 {
+				t.Fatalf("%s: want non-nil empty slice, got %#v", name, v)
+			}
+		case []*domain.UserFlower:
+			if v == nil || len(v) != 0 {
+				t.Fatalf("%s: want non-nil empty slice, got %#v", name, v)
+			}
+		case []*domain.Seed:
+			if v == nil || len(v) != 0 {
+				t.Fatalf("%s: want non-nil empty slice, got %#v", name, v)
+			}
+		case []*domain.Notification:
+			if v == nil || len(v) != 0 {
+				t.Fatalf("%s: want non-nil empty slice, got %#v", name, v)
+			}
+		case []*domain.User:
+			if v == nil || len(v) != 0 {
+				t.Fatalf("%s: want non-nil empty slice, got %#v", name, v)
+			}
+		case []*domain.LeaderboardEntry:
+			if v == nil || len(v) != 0 {
+				t.Fatalf("%s: want non-nil empty slice, got %#v", name, v)
+			}
+		default:
+			t.Fatalf("%s: unsupported slice type %T", name, list)
+		}
+	}
+
+	flowers := sqlrepos.NewFlowerRepository(sqlDB)
+	flowerList, err := flowers.ListAll(ctx)
+	if err != nil {
+		t.Fatalf("list flowers: %v", err)
+	}
+	checkEmpty("flowers", flowerList)
+
+	userFlowers := sqlrepos.NewUserFlowerRepository(sqlDB)
+	userFlowerList, err := userFlowers.ListByUserID(ctx, 1)
+	if err != nil {
+		t.Fatalf("list user flowers: %v", err)
+	}
+	checkEmpty("user flowers", userFlowerList)
+	activeList, err := userFlowers.ListActiveOnDate(ctx, now)
+	if err != nil {
+		t.Fatalf("list active user flowers: %v", err)
+	}
+	checkEmpty("active user flowers", activeList)
+
+	seeds := sqlrepos.NewSeedRepository(sqlDB)
+	seedList, err := seeds.ListByUserID(ctx, 1)
+	if err != nil {
+		t.Fatalf("list seeds: %v", err)
+	}
+	checkEmpty("seeds", seedList)
+
+	notifications := sqlrepos.NewNotificationRepository(sqlDB)
+	notificationList, err := notifications.ListByUserID(ctx, 1)
+	if err != nil {
+		t.Fatalf("list notifications: %v", err)
+	}
+	checkEmpty("notifications", notificationList)
+
+	users := sqlrepos.NewUserRepository(sqlDB)
+	leaderboard, err := users.Leaderboard(ctx, 10, 0)
+	if err != nil {
+		t.Fatalf("leaderboard: %v", err)
+	}
+	checkEmpty("leaderboard", leaderboard)
+	streak, err := users.LeaderboardByStreak(ctx, now, 10, 0)
+	if err != nil {
+		t.Fatalf("leaderboard by streak: %v", err)
+	}
+	checkEmpty("leaderboard by streak", streak)
+	seedLeaderboard, err := users.LeaderboardBySeeds(ctx, 10, 0)
+	if err != nil {
+		t.Fatalf("leaderboard by seeds: %v", err)
+	}
+	checkEmpty("leaderboard by seeds", seedLeaderboard)
+	userList, err := users.ListAll(ctx)
+	if err != nil {
+		t.Fatalf("list users: %v", err)
+	}
+	checkEmpty("users", userList)
+
+	// Offset beyond available entries also yields an empty array, not null.
+	if _, err := users.Create(ctx, "alice", "hash", "Alice", now); err != nil {
+		t.Fatalf("create user: %v", err)
+	}
+	streakPage, err := users.LeaderboardByStreak(ctx, now, 10, 100)
+	if err != nil {
+		t.Fatalf("streak offset: %v", err)
+	}
+	checkEmpty("streak offset", streakPage)
+	seedPage, err := users.LeaderboardBySeeds(ctx, 10, 100)
+	if err != nil {
+		t.Fatalf("seeds offset: %v", err)
+	}
+	checkEmpty("seeds offset", seedPage)
+	fdPage, err := users.Leaderboard(ctx, 10, 100)
+	if err != nil {
+		t.Fatalf("fd offset: %v", err)
+	}
+	checkEmpty("fd offset", fdPage)
+}
+
 func TestUserRepo_CreateGetLeaderboard(t *testing.T) {
 	sqlDB := setupDB(t)
 	ctx := context.Background()

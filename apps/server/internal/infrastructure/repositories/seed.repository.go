@@ -30,7 +30,7 @@ func (r *seedRepository) ListByUserID(ctx context.Context, userID int) ([]*domai
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var seeds []*domain.Seed
+	seeds := make([]*domain.Seed, 0)
 	for rows.Next() {
 		s := &domain.Seed{}
 		if err := rows.Scan(&s.ID, &s.UserID, &s.FlowerID, &s.Quantity); err != nil {

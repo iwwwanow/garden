@@ -94,7 +94,7 @@ func (r *userRepository) Leaderboard(ctx context.Context, limit, offset int) ([]
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var users []*domain.User
+	users := make([]*domain.User, 0)
 	for rows.Next() {
 		u, err := scanUser(rows)
 		if err != nil {
@@ -182,7 +182,7 @@ func (r *userRepository) LeaderboardBySeeds(ctx context.Context, limit, offset i
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var entries []*domain.LeaderboardEntry
+	entries := make([]*domain.LeaderboardEntry, 0)
 	for rows.Next() {
 		e := &domain.LeaderboardEntry{}
 		if err := rows.Scan(&e.UserID, &e.Username, &e.FirstName, &e.FDBalance, &e.Score); err != nil {
@@ -198,7 +198,7 @@ func (r *userRepository) LeaderboardBySeeds(ctx context.Context, limit, offset i
 
 func paginateEntries(entries []*domain.LeaderboardEntry, limit, offset int) []*domain.LeaderboardEntry {
 	if offset >= len(entries) {
-		return nil
+		return make([]*domain.LeaderboardEntry, 0)
 	}
 	entries = entries[offset:]
 	if limit < len(entries) {
@@ -213,7 +213,7 @@ func (r *userRepository) ListAll(ctx context.Context) ([]*domain.User, error) {
 		return nil, mapError(err)
 	}
 	defer rows.Close()
-	var users []*domain.User
+	users := make([]*domain.User, 0)
 	for rows.Next() {
 		u, err := scanUser(rows)
 		if err != nil {
