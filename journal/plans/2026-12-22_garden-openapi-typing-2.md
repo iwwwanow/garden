@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 topics: [garden, server, openapi, client, typing, zod]
 ---
 # 2026-12-22 — garden: OpenAPI Go-сервера (swag) и типизация/валидация клиента (zod)
@@ -16,7 +16,7 @@ topics: [garden, server, openapi, client, typing, zod]
 6. [x] Добавить zod-схемы запросов/ответов и валидацию в HTTP-адаптере — `cd apps/circle && bun run test`; приёмка: все репозитории передают схемы, валидные ответы проходят, `null` вместо массива и битый JSON дают контролируемую ошибку, есть unit-тесты на валидные и битые ответы.
 7. [x] Закрыть клиентскую ошибку `TypeError: e is not iterable` и покрыть пустой `/home` — `cd apps/circle && bun run typecheck && bun run lint && bun run test && bun run build`; приёмка: новый пользователь на `/home` не падает (сервер отдаёт `[]`, клиент валидирует), тесты пустых списков сервера и клиента зелёные.
 8. [x] Прогнать полные проверки и обновить существующие docs при изменении контракта — `make test && make build`, `./scripts/generate-openapi.sh`; приёмка: diff спеки пустой, все проверки зелёные, docs/curl-tests.md и docs/game-logic.md актуализированы только если менялись ответы.
-9. [ ] Закоммитить, влить в master, выпустить релиз и задеплоить — Conventional Commits, merge в master, semantic-release, обновление тегов в `iwwwanow_infrastructure/stacks/ru-timeweb/garden/compose.yml`; приёмка: CI зелёный, прод на новой версии, smoke проверяет тело `/healthz`/`/home` и `flowers: []` у нового пользователя (не только коды), ветка и worktree удалены.
+9. [x] Закоммитить, влить в master, выпустить релиз и задеплоить — Conventional Commits, merge в master, semantic-release, обновление тегов в `iwwwanow_infrastructure/stacks/ru-timeweb/garden/compose.yml`; приёмка: CI зелёный, прод на новой версии, smoke проверяет тело `/healthz`/`/home` и `flowers: []` у нового пользователя (не только коды), ветка и worktree удалены.
 
 ## Цель и приёмка
 
@@ -56,6 +56,7 @@ topics: [garden, server, openapi, client, typing, zod]
 | Сервер отдаёт `[]`: инициализировать срезы через make(...,0) в репозиториях, paginateEntries возвращает пустой срез; тесты на пустые списки | устраняет корневую причину TypeError и соответствует контракту array; клиентская защита остаётся на границе | только клиентская заплатка `?? []` |
 | Named request/response DTO в handlers, включая явное описание `total_fd`; `Notification.Payload` — `object` (`swaggertype:"object"` или DTO с `map[string]any`); `swag --requiredByDefault` с `omitempty` у optional-полей | swag не видит поле из кастомного MarshalJSON и не находит `json.RawMessage`; requiredByDefault даёт обязательные поля в TS-типах, кроме optional | оставить `domain.UserFlower`/`domain.Notification` в аннотациях без total_fd/object (контракт разойдётся или генерация упадёт) |
 | Работа в изолированном worktree `~/Projects/iwwwanow_garden-openapi`, ветка `feat/openapi-typing` от master | основной checkout занят dirty sphere-файлами; чистая история и безопасный откат | работа в основном checkout |
+| Zod-схемы в `src/infrastructure/shared/api-validation.helper.ts` (вместо `infrastructure/validation/api.schemas.ts`); привязка к generated-типам через type-level тест `api-validation.helper.test.ts`; `eslint.config.js`: `applicationPackages: ["zod"]` | закрытый список скоупов имён (`helper` только в `infrastructure/shared`, `schema` только в `db/schema`) и границы слоёв не дают shared импортировать `infrastructure/generated`; тип-тест сверяет `z.output` всех схем с `components["schemas"]` при `typecheck`, generated-файл остаётся вне eslint, правила не отключаются точечно | файл `validation/api.schemas.ts` с прямым импортом generated-типов (падает на naming/boundaries), отключение правил в `.eslintrc` |
 
 ## Фазы
 
