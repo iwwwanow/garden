@@ -7,3 +7,10 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+
+export class ApiValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ApiValidationError";
+  }
+}

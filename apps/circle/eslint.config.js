@@ -6,6 +6,7 @@ export default [
   },
   ...web({
     root: import.meta.dirname,
+    applicationPackages: ["zod"],
     aliases: ["circle/*"],
     namingOverrides: {
       "src/infrastructure/presentation/components/**": "@(index|*.component|*.component.svelte)",

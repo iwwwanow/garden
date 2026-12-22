@@ -18,4 +18,8 @@ describe("GardenMapper", () => {
     expect(split.publicHerbarium.map((f) => f.id)).toEqual([2]);
     expect(split.hiddenHerbarium.map((f) => f.id)).toEqual([3]);
   });
+
+  test("handles an empty garden without throwing", () => {
+    expect(GardenMapper.split([])).toEqual({ active: [], publicHerbarium: [], hiddenHerbarium: [] });
+  });
 });

@@ -1,4 +1,10 @@
 import type { AuthRepository, HttpPort, LoginResult, User } from "circle/application";
+import {
+  loginRequestSchema,
+  loginResponseSchema,
+  registerRequestSchema,
+  userResponseSchema,
+} from "../shared";
 
 export class ApiAuthRepository implements AuthRepository {
   constructor(private readonly http: HttpPort) {}
@@ -7,6 +13,8 @@ export class ApiAuthRepository implements AuthRepository {
     return this.http.request<LoginResult>("POST", "/api/auth/login", {
       body: { username, password },
       auth: false,
+      requestSchema: loginRequestSchema,
+      responseSchema: loginResponseSchema,
     });
   }
 
@@ -14,6 +22,8 @@ export class ApiAuthRepository implements AuthRepository {
     return this.http.request<User>("POST", "/api/auth/register", {
       body: { username, password, first_name: firstName },
       auth: false,
+      requestSchema: registerRequestSchema,
+      responseSchema: userResponseSchema,
     });
   }
 }

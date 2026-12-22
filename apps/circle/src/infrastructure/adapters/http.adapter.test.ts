@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { ApiError } from "circle/application";
+import { ApiError, ApiValidationError } from "circle/application";
 import type { SessionPort } from "circle/application";
+import { plantFlowerRequestSchema, meResponseSchema, statusResponseSchema } from "../shared";
 import { FetchHttpAdapter } from "./http.adapter";
 
 function fakeSession(token: string | null): SessionPort & { token: string | null } {
@@ -65,5 +66,64 @@ describe("FetchHttpAdapter", () => {
     const http = new FetchHttpAdapter(session, fetchFn);
     await expect(http.request("GET", "/api/me")).rejects.toBeInstanceOf(ApiError);
     expect(session.token).toBeNull();
+  });
+
+  test("validates request body before fetch", async () => {
+    let called = false;
+    const fetchFn = async () => {
+      called = true;
+      return new Response(JSON.stringify({ status: "ok" }), { status: 200 });
+    };
+    const http = new FetchHttpAdapter(fakeSession("token"), fetchFn);
+    try {
+      await http.request("POST", "/api/flowers/plant", {
+        body: { flower_id: 0 },
+        requestSchema: plantFlowerRequestSchema,
+        responseSchema: statusResponseSchema,
+      });
+      throw new Error("expected ApiValidationError");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ApiValidationError);
+      expect((err as Error).message).toContain("Некорректный запрос");
+      expect((err as Error).message).toContain("flower_id");
+    }
+    expect(called).toBe(false);
+  });
+
+  test("accepts a valid response schema and empty arrays", async () => {
+    const user = { id: 1, username: "alice", first_name: "Alice", fd_balance: 0, created_at: "2026-12-22T00:00:00Z" };
+    const fetchFn = async () =>
+      new Response(JSON.stringify({ user, flowers: [], seeds: [] }), { status: 200 });
+    const http = new FetchHttpAdapter(fakeSession("token"), fetchFn);
+    const result = await http.request("GET", "/api/me", { responseSchema: meResponseSchema });
+    expect(result.flowers).toEqual([]);
+    expect(result.seeds).toEqual([]);
+  });
+
+  test("rejects null instead of array with ApiValidationError", async () => {
+    const user = { id: 1, username: "alice", first_name: "Alice", fd_balance: 0, created_at: "2026-12-22T00:00:00Z" };
+    const fetchFn = async () =>
+      new Response(JSON.stringify({ user, flowers: null, seeds: [] }), { status: 200 });
+    const http = new FetchHttpAdapter(fakeSession("token"), fetchFn);
+    try {
+      await http.request("GET", "/api/me", { responseSchema: meResponseSchema });
+      throw new Error("expected ApiValidationError");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ApiValidationError);
+      expect((err as Error).message).toContain("Некорректный ответ сервера");
+      expect((err as Error).message).toContain("flowers");
+    }
+  });
+
+  test("rejects broken JSON with ApiValidationError", async () => {
+    const fetchFn = async () => new Response("{not-json", { status: 200 });
+    const http = new FetchHttpAdapter(fakeSession("token"), fetchFn);
+    try {
+      await http.request("GET", "/api/me", { responseSchema: meResponseSchema });
+      throw new Error("expected ApiValidationError");
+    } catch (err) {
+      expect(err).toBeInstanceOf(ApiValidationError);
+      expect((err as Error).message).toContain("JSON");
+    }
   });
 });
