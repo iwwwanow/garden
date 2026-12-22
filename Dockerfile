@@ -65,7 +65,7 @@ FROM caddy:2.11.7-alpine AS circle-runtime
 RUN setcap -r /usr/bin/caddy
 COPY --from=web-build /app/apps/circle/dist /srv
 COPY deploy/circle/Caddyfile /etc/caddy/Caddyfile
-ENV CIRCLE_ADDR=127.0.0.1:8099 \
+ENV CIRCLE_PORT=8099 \
     HOME=/tmp \
     XDG_CONFIG_HOME=/tmp/caddy/config \
     XDG_DATA_HOME=/tmp/caddy/data
