@@ -124,7 +124,7 @@
 **Стек:** C++23 + raylib (см. `journal/plans/2026-12-20.master.sphere-raylib-game.md`)
 
 - [x] Scaffold `apps/sphere/` — C++/CMake проект, собирается
-- [ ] Tech validation: куб + Sciter UI-оверлей + WASM — по `journal/plans/2026-04-23_3d-client-phase-0.md` (стек будет пересмотр)
+- [ ] Tech validation: WASM-сборка sphere — по `journal/plans/2026-12-22_sphere-wasm-early-check.md` (пункт 3 мастер-плана; Emscripten 7.0.5 установлен 2026-12-22)
 - [ ] Singleplayer: HTTP-клиент → Go API, цветок, полив, семена, полка
 - [ ] Multiplayer: визиты, полив чужих цветков
 - [ ] Платформа для кастомных игр (отдельный разговор)
@@ -141,6 +141,6 @@
 
 ## 3D-клиент sphere — персонаж и полив на raylib
 
-Активный план: `journal/plans/2026-12-20.master.sphere-raylib-game.md` (мастер-план; заменил `journal/plans/2026-12-15_cpp-gpu-track.md`, шаги 1–2 старого трека остаются в истории).
+Активный план: `journal/plans/2026-12-20.master.sphere-raylib-game.md` (мастер-план; заменил `journal/plans/2026-12-15_cpp-gpu-track.md`, шаги 1–2 старого трека остаются в истории). Пункт 3 (ранняя WASM-проверка): `journal/plans/2026-12-22_sphere-wasm-early-check.md` (план отревьюирован, Emscripten 7.0.5 установлен pacman-пакетом 2026-12-22, фазы 2–6 впереди).
 
 Бэклог старого трека: `journal/backlog/2026-12-15_cpp-gpu-track.md`

@@ -17,6 +17,8 @@ apps/circle/.env
 
 # sphere
 apps/sphere/build/
+apps/sphere/build-wasm/
+apps/sphere/.cache/raylib-6.2/
 
 # Env
 .env

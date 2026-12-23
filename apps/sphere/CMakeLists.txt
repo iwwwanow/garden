@@ -35,7 +35,7 @@ function(sphere_configure_target target)
         -Wpedantic
     )
 
-    if(SPHERE_SANITIZE)
+    if(SPHERE_SANITIZE AND NOT EMSCRIPTEN)
         target_compile_options(${target} PRIVATE
             -fsanitize=address,undefined
             -fno-omit-frame-pointer
@@ -50,9 +50,11 @@ endfunction()
 # Системная raylib (Arch-пакет) с CMake config
 find_package(raylib CONFIG REQUIRED)
 
-# Учебная CLI-утилита
-add_executable(sphere_cli src/main.cpp)
-sphere_configure_target(sphere_cli)
+# Учебная CLI-утилита (в WASM не собирается)
+if(NOT EMSCRIPTEN)
+    add_executable(sphere_cli src/main.cpp)
+    sphere_configure_target(sphere_cli)
+endif()
 
 # Игровой клиент на raylib
 add_executable(sphere_game src/game_main.cpp src/game/world.cpp src/orbit_camera.cpp src/raylib_input.cpp)
@@ -63,3 +65,13 @@ if(SPHERE_DEBUG)
 endif()
 target_include_directories(sphere_game PRIVATE src)
 target_link_libraries(sphere_game PRIVATE raylib)
+if(EMSCRIPTEN)
+    set_target_properties(sphere_game PROPERTIES
+        SUFFIX ".html"
+        LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    )
+    target_link_options(sphere_game PRIVATE
+        -sASYNCIFY
+        "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
+    )
+endif()

@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 topics: [cpp, raylib, game, sphere, garden]
 ---
 # 2026-12-20 — Sphere на raylib: каркас игры (окно, пол, камера, шар-заглушка)
