@@ -141,6 +141,6 @@
 
 ## 3D-клиент sphere — персонаж и полив на raylib
 
-Активный план: `journal/plans/2026-12-20.master.sphere-raylib-game.md` (мастер-план; заменил `journal/plans/2026-12-15_cpp-gpu-track.md`, шаги 1–2 старого трека остаются в истории). Пункт 3 (ранняя WASM-проверка): `journal/plans/2026-12-22_sphere-wasm-early-check.md` (план отревьюирован, Emscripten 7.0.5 установлен pacman-пакетом 2026-12-22, фазы 2–6 впереди).
+Активный план: `journal/plans/2026-12-20.master.sphere-raylib-game.md` (мастер-план; заменил `journal/plans/2026-12-15_cpp-gpu-track.md`, шаги 1–2 старого трека остаются в истории). Пункт 3 (ранняя WASM-проверка) закрыт: `journal/plans/2026-12-22_sphere-wasm-early-check.md`. Пункт 4 (гном glTF с анимациями idle/run) закрыт: `journal/plans/2026-12-23_sphere-gnome-model.md`, дневник `journal/diary/2026-12-23_sphere-gnome-model-and-click-marker.md`. Также сделаны разделение native/web (`sphere_native`/`sphere_web`), метка точки назначения (`click_marker.glb`) и заметки `journal/backlog/2026-12-23_sphere-model-shadows.md`, `journal/backlog/2026-12-23_sphere-click-marker-overlap.md`. Следующие пункты мастер-плана — 5–9 (цветы и полив, ввод, мир/коллизии, стабилизация, хостинг WASM).
 
 Бэклог старого трека: `journal/backlog/2026-12-15_cpp-gpu-track.md`
