@@ -1,5 +1,7 @@
 #include "click_marker.h"
 
+#include <rlgl.h>
+
 #include <cmath>
 #include <print>
 
@@ -50,9 +52,14 @@ void ClickMarker::Draw(const WorldState& world, float camera_yaw_radians) const 
   const float scale = kScale * pulse;
   // Вертикальная часть — билборд: поворачиваем модель вслед за камерой.
   // Alpha-слои модели требуют явного blending в 3D-проходе raylib.
+  // Метка прозрачная и рисуется после непрозрачного персонажа, поэтому не
+  // пишет depth: иначе прозрачные пиксели квада отсекают всё, что окажется
+  // за ним по глубине.
   BeginBlendMode(BLEND_ALPHA);
+  rlDisableDepthMask();
   DrawModelEx(model_, {world.target.x, 0.0F, world.target.z},
               {0.0F, 1.0F, 0.0F}, camera_yaw_radians * kRadToDeg,
               {scale, scale, scale}, WHITE);
+  rlEnableDepthMask();
   EndBlendMode();
 }

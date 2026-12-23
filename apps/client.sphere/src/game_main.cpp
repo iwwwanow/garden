@@ -76,12 +76,16 @@ int main() {
     // сразу; без сброса batch пол окажется под моделями и в прозрачных
     // пикселях метки будет виден фон вместо пола.
     rlDrawRenderBatchActive();
-    click_marker.Draw(world, orbit.yaw);
     if (character.IsLoaded()) {
       character.Draw(world);
     } else {
       DrawSphere({position.x, radius, position.z}, radius, kSphere);
+      // DrawSphere тоже копится в batch, а метка рисуется сразу.
+      rlDrawRenderBatchActive();
     }
+    // Прозрачная метка — после непрозрачного персонажа, с отключённой записью
+    // глубины (см. ClickMarker::Draw).
+    click_marker.Draw(world, orbit.yaw);
     EndMode3D();
 
     EndDrawing();
