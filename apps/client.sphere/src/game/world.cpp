@@ -16,8 +16,7 @@ WorldState CreateWorld() {
   WorldState world;
   world.position = {0.0F, 0.0F};
   world.target = world.position;
-  world.last_interact = world.position;
-  world.has_interact = false;
+  world.flowers = CreateInitialFlowers();
   return world;
 }
 
@@ -27,10 +26,14 @@ void ApplyCommand(WorldState& world, const GameCommand& command) {
     world.target.x = ClampToFloor(command.point.x);
     world.target.z = ClampToFloor(command.point.z);
     break;
-  case CommandType::interact:
-    world.last_interact = command.point;
-    world.has_interact = true;
+  case CommandType::interact: {
+    const std::optional<std::size_t> index =
+        PickFlower(world.flowers, command.ray);
+    if (index.has_value()) {
+      WaterFlower(world.flowers[*index]);
+    }
     break;
+  }
   }
 }
 

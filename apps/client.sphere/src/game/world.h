@@ -1,6 +1,9 @@
 #pragma once
 
+#include <vector>
+
 #include "game/commands.h"
+#include "game/flower.h"
 
 inline constexpr float kWorldHalfSize = 10.0F;
 inline constexpr float kSphereRadius = 0.5F;
@@ -11,8 +14,7 @@ inline constexpr float kMoveEpsilon = 0.001F;
 struct WorldState {
   GroundPoint position;
   GroundPoint target;
-  GroundPoint last_interact;
-  bool has_interact = false;
+  std::vector<Flower> flowers;
 };
 
 WorldState CreateWorld();

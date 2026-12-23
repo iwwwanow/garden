@@ -7,6 +7,7 @@
 #include "character_model.h"
 #include "click_marker.h"
 #include "debug.h"
+#include "flower_renderer.h"
 #include "game/world.h"
 #include "infrastructure/platform/asset_path.h"
 #include "orbit_camera.h"
@@ -47,10 +48,6 @@ int main() {
                       frame_input.zoom_delta);
 
     for (const GameCommand& command : frame_input.commands) {
-      if (command.type == CommandType::interact) {
-        std::println("interact: x={:.2f}, z={:.2f}", command.point.x,
-                     command.point.z);
-      }
       DebugLogCommand(command);
       ApplyCommand(world, command);
     }
@@ -72,7 +69,8 @@ int main() {
     BeginMode3D(OrbitCameraToCamera3D(orbit));
     DrawPlane({0.0F, 0.0F, 0.0F}, {20.0F, 20.0F}, kFloor);
     DrawGrid(20, 1.0F);
-    // DrawPlane/DrawGrid копятся в render batch raylib, а DrawModelEx рисует
+    DrawFlowers(world);
+    // DrawPlane/DrawGrid/DrawFlowers копятся в render batch raylib, а DrawModelEx рисует
     // сразу; без сброса batch пол окажется под моделями и в прозрачных
     // пикселях метки будет виден фон вместо пола.
     rlDrawRenderBatchActive();

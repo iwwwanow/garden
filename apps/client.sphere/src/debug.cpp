@@ -4,8 +4,12 @@
 
 void DebugLogCommand(const GameCommand& command) {
   if (command.type == CommandType::interact) {
-    std::println("[debug] command: interact x={:.2f} z={:.2f}", command.point.x,
-                 command.point.z);
+    std::println(
+        "[debug] command: interact origin=({:.2f},{:.2f},{:.2f}) "
+        "direction=({:.2f},{:.2f},{:.2f})",
+        command.ray.origin.x, command.ray.origin.y, command.ray.origin.z,
+        command.ray.direction.x, command.ray.direction.y,
+        command.ray.direction.z);
   } else {
     std::println("[debug] command: move_to x={:.2f} z={:.2f}", command.point.x,
                  command.point.z);

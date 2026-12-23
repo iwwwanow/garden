@@ -22,6 +22,14 @@ bool RayToFloor(const Camera3D& camera, Vector2 mouse, GroundPoint& out_point) {
   return true;
 }
 
+WorldRay RayFromScreen(const Camera3D& camera, Vector2 mouse) {
+  const Ray ray = GetScreenToWorldRay(mouse, camera);
+  WorldRay result;
+  result.origin = {ray.position.x, ray.position.y, ray.position.z};
+  result.direction = {ray.direction.x, ray.direction.y, ray.direction.z};
+  return result;
+}
+
 }  // namespace
 
 FrameInput RaylibInput::Poll(const Camera3D& camera) {
@@ -49,17 +57,15 @@ FrameInput RaylibInput::Poll(const Camera3D& camera) {
     if (!rmb_dragging) {
       GroundPoint point;
       if (RayToFloor(camera, GetMousePosition(), point)) {
-        input.commands.push_back(GameCommand{CommandType::move_to, point});
+        input.commands.push_back(GameCommand{CommandType::move_to, point, {}});
       }
     }
     rmb_dragging = false;
   }
 
   if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-    GroundPoint point;
-    if (RayToFloor(camera, GetMousePosition(), point)) {
-      input.commands.push_back(GameCommand{CommandType::interact, point});
-    }
+    const WorldRay ray = RayFromScreen(camera, GetMousePosition());
+    input.commands.push_back(GameCommand{CommandType::interact, {}, ray});
   }
 
   return input;

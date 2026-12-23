@@ -70,8 +70,10 @@ set(SPHERE_TARGET sphere_${SPHERE_PLATFORM})
 add_executable(${SPHERE_TARGET}
     src/game_main.cpp
     src/game/world.cpp
+    src/game/flower.cpp
     src/character_model.cpp
     src/click_marker.cpp
+    src/flower_renderer.cpp
     src/orbit_camera.cpp
     src/raylib_input.cpp
     ${SPHERE_PLATFORM_SOURCE}
