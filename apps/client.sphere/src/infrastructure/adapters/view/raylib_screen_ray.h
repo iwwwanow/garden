@@ -8,6 +8,7 @@ class RaylibScreenRay : public ScreenRayPort {
  public:
   void SetCamera(const Camera3D& camera);
   WorldRay RayFromScreen(float x, float y) const override;
+  WorldRay RayFromScreenCenter() const override;
   bool FloorPointFromScreen(float x, float y, GroundPoint& out) const override;
 
  private:

@@ -4,7 +4,9 @@ InputStack CreateInputStack() {
   return InputStack{};
 }
 
-FrameInput PollInput(InputStack& stack, const Camera3D& camera) {
+FrameInput PollInput(InputStack& stack, const Camera3D& camera,
+                     const GroundPoint& player_position, float dt) {
   stack.screen_ray_.SetCamera(camera);
-  return stack.mapper_.Poll();
+  stack.control_context_.SetContext(camera, player_position);
+  return stack.mapper_.Poll(dt);
 }

@@ -42,7 +42,8 @@ int main() {
   while (!WindowShouldClose()) {
     const float dt = std::min(GetFrameTime(), 0.1F);
     const Camera3D camera = OrbitCameraToCamera3D(orbit);
-    const FrameInput frame_input = PollInput(input, camera);
+    const FrameInput frame_input =
+        PollInput(input, camera, SpherePosition(world), dt);
 
     UpdateOrbitCamera(orbit, frame_input.yaw_delta, frame_input.pitch_delta,
                       frame_input.zoom_delta);

@@ -1,4 +1,7 @@
-set(SPHERE_PLATFORM_SOURCE src/infrastructure/platform/asset_path_web.cpp)
+set(SPHERE_PLATFORM_SOURCE
+    src/infrastructure/platform/asset_path_web.cpp
+    src/infrastructure/platform/touch_cancel_web.cpp
+)
 set(SPHERE_PLATFORM_DEFINITIONS SPHERE_PLATFORM_WEB)
 set(SPHERE_PLATFORM_SUFFIX ".html")
 set(SPHERE_PLATFORM_LINK_DEPENDS

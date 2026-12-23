@@ -77,7 +77,11 @@ add_executable(${SPHERE_TARGET}
     src/orbit_camera.cpp
     src/game/input/input_mapper.cpp
     src/infrastructure/adapters/input/raylib_mouse_input.cpp
+    src/infrastructure/adapters/input/raylib_keyboard_input.cpp
+    src/infrastructure/adapters/input/raylib_gamepad_input.cpp
+    src/infrastructure/adapters/input/raylib_touch_input.cpp
     src/infrastructure/adapters/view/raylib_screen_ray.cpp
+    src/infrastructure/adapters/view/raylib_control_context.cpp
     src/composition/input.cpp
     ${SPHERE_PLATFORM_SOURCE}
 )

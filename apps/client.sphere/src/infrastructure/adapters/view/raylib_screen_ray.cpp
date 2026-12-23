@@ -14,6 +14,11 @@ WorldRay RaylibScreenRay::RayFromScreen(float x, float y) const {
   return result;
 }
 
+WorldRay RaylibScreenRay::RayFromScreenCenter() const {
+  return RayFromScreen(static_cast<float>(GetScreenWidth()) / 2.0F,
+                       static_cast<float>(GetScreenHeight()) / 2.0F);
+}
+
 bool RaylibScreenRay::FloorPointFromScreen(float x, float y, GroundPoint& out) const {
   const Ray ray = GetScreenToWorldRay({x, y}, camera_);
   const RayCollision hit = GetRayCollisionQuad(
