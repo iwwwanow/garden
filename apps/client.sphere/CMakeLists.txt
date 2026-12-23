@@ -75,7 +75,10 @@ add_executable(${SPHERE_TARGET}
     src/click_marker.cpp
     src/flower_renderer.cpp
     src/orbit_camera.cpp
-    src/raylib_input.cpp
+    src/game/input/input_mapper.cpp
+    src/infrastructure/adapters/input/raylib_mouse_input.cpp
+    src/infrastructure/adapters/view/raylib_screen_ray.cpp
+    src/composition/input.cpp
     ${SPHERE_PLATFORM_SOURCE}
 )
 sphere_configure_target(${SPHERE_TARGET})

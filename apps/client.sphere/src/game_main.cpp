@@ -6,12 +6,12 @@
 
 #include "character_model.h"
 #include "click_marker.h"
+#include "composition/input.h"
 #include "debug.h"
 #include "flower_renderer.h"
 #include "game/world.h"
 #include "infrastructure/platform/asset_path.h"
 #include "orbit_camera.h"
-#include "raylib_input.h"
 
 int main() {
   constexpr int screen_width = 1280;
@@ -27,7 +27,7 @@ int main() {
 
   OrbitCamera orbit = CreateOrbitCamera();
   WorldState world = CreateWorld();
-  RaylibInput input;
+  InputStack input = CreateInputStack();
 
   CharacterModel character;
   if (!character.Load(ModelAssetPath())) {
@@ -42,7 +42,7 @@ int main() {
   while (!WindowShouldClose()) {
     const float dt = std::min(GetFrameTime(), 0.1F);
     const Camera3D camera = OrbitCameraToCamera3D(orbit);
-    const FrameInput frame_input = input.Poll(camera);
+    const FrameInput frame_input = PollInput(input, camera);
 
     UpdateOrbitCamera(orbit, frame_input.yaw_delta, frame_input.pitch_delta,
                       frame_input.zoom_delta);
