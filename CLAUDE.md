@@ -13,9 +13,9 @@ Development plan: `journal/planning.md`
 ## Project Structure
 
 ```
-apps/server/     # Go REST API
-apps/circle/     # Svelte web app + Telegram Mini App (2D client)
-apps/sphere/     # 3D client (C++23 + raylib)
+apps/server.cube/     # Go REST API
+apps/client.circle/     # Svelte web app + Telegram Mini App (2D client)
+apps/client.sphere/     # 3D client (C++23 + raylib)
 docs/            # reference: game logic, plans
 journal/         # chronology: planning.md
 ```
@@ -46,16 +46,16 @@ journal/         # chronology: planning.md
 make dev
 
 # Go server (hot-reload via air)
-cd apps/server && air
+cd apps/server.cube && air
 
 # 2D client (circle)
-cd apps/circle && bun run dev
+cd apps/client.circle && bun run dev
 
 # DB migrations
-cd apps/server && goose up
+cd apps/server.cube && goose up
 ```
 
-## Go Server Architecture (`apps/server/`)
+## Go Server Architecture (`apps/server.cube/`)
 
 ```
 cmd/server/       # main.go — entry point
@@ -71,7 +71,7 @@ migrations/       # SQL migration files (goose)
 - All other routes require `Authorization: Bearer <token>`
 - Daily tick: cron at midnight — dries unwatered flowers, awards FD, gives seeds, writes notifications
 
-## Svelte Client Architecture (`apps/circle/`)
+## Svelte Client Architecture (`apps/client.circle/`)
 
 ```
 src/
@@ -86,9 +86,9 @@ src/
 - TMA: `@twa-dev/sdk` — optional Telegram integration
 - API proxy: `/api/*` → `localhost:8080` in dev (vite config)
 
-## 3D Client (`apps/sphere/`)
+## 3D Client (`apps/client.sphere/`)
 
-- C++23 + raylib 6.2 (системный пакет Arch), CMake/Ninja, `make -C apps/sphere build|run|debug`
+- C++23 + raylib 6.2 (системный пакет Arch), CMake/Ninja, `make -C apps/client.sphere build|run|debug`
 - Игровая логика в `src/game/` без raylib; ввод, камера и рендер — raylib-адаптеры в `src/`
 - Desktop native; ранняя WASM-проверка — пункт 3 мастер-плана (`journal/plans/2026-12-20.master.sphere-raylib-game.md`)
 

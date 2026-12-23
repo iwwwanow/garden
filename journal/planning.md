@@ -11,9 +11,9 @@
 
 - [x] Удалить старый `server/` (Node/Express/Drizzle)
 - [x] Удалить старый `client/` (React/Svelte — всё)
-- [x] Создать `apps/server/` — Go 1.26.2, chi v5.2.5, pgx v5.9.2, goose v3.27.0, golang-jwt v5.3.1
-- [x] Создать `apps/circle/` (2D, переименован из `apps/client/`) — Svelte + TypeScript + Bun (по аналогии с `xtc-toaster`), переезд со скелета SvelteKit/pnpm впереди
-- [x] Создать `apps/sphere/` (3D, переименован из `apps/client-3d/`) — Zig 0.16.0 stub, компилируется; стек будет пересмотр
+- [x] Создать `apps/server.cube/` — Go 1.26.2, chi v5.2.5, pgx v5.9.2, goose v3.27.0, golang-jwt v5.3.1
+- [x] Создать `apps/client.circle/` (2D, переименован из `apps/client/`) — Svelte + TypeScript + Bun (по аналогии с `xtc-toaster`), переезд со скелета SvelteKit/pnpm впереди
+- [x] Создать `apps/client.sphere/` (3D, переименован из `apps/client-3d/`) — Zig 0.16.0 stub, компилируется; стек будет пересмотр
 - [x] `docker-compose.yml` — postgres:17.9, golang:1.26.2, node:22.16.0-alpine
 - [x] Hot-reload: Go → `air v1.62.0`; Svelte → Vite HMR
 - [x] `.env.example` — DATABASE_URL, JWT_SECRET, PORT, POSTGRES_*
@@ -98,7 +98,7 @@
 ### Задачи
 
 - [x] Scaffold SvelteKit, adapter-node, vite proxy `/api → localhost:8080`
-- [ ] Перевести `apps/circle/` на Svelte + Vite + Bun (без SvelteKit)
+- [ ] Перевести `apps/client.circle/` на Svelte + Vite + Bun (без SvelteKit)
 - [ ] Подключить ui-kit
 - [ ] `src/lib/api.ts` — типизированный fetch-wrapper с JWT
 - [ ] TMA: `@twa-dev/sdk`, опциональная привязка Telegram
@@ -123,7 +123,7 @@
 
 **Стек:** C++23 + raylib (см. `journal/plans/2026-12-20.master.sphere-raylib-game.md`)
 
-- [x] Scaffold `apps/sphere/` — C++/CMake проект, собирается
+- [x] Scaffold `apps/client.sphere/` — C++/CMake проект, собирается
 - [ ] Tech validation: WASM-сборка sphere — по `journal/plans/2026-12-22_sphere-wasm-early-check.md` (пункт 3 мастер-плана; Emscripten 7.0.5 установлен 2026-12-22)
 - [ ] Singleplayer: HTTP-клиент → Go API, цветок, полив, семена, полка
 - [ ] Multiplayer: визиты, полив чужих цветков

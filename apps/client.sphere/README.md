@@ -5,7 +5,7 @@
 В проекте две цели: учебная CLI-утилита `sphere_cli` и игровой клиент `sphere_game` на raylib (окно, пол, шар-заглушка, орбитальная камера).
 
 ```sh
-make -C apps/sphere build   # сборка
-make -C apps/sphere run     # сборка и запуск sphere_game
+make -C apps/client.sphere build   # сборка
+make -C apps/client.sphere run     # сборка и запуск sphere_game
 make sphere                 # то же из корня репозитория
 ```

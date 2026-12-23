@@ -1,8 +1,8 @@
 
 
 # server
-apps/server/tmp/
-apps/server/bin/
+apps/server.cube/tmp/
+apps/server.cube/bin/
 
 # Node / pnpm
 node_modules/
@@ -11,14 +11,14 @@ pnpm-lock.yaml
 .npmrc
 
 # circle
-apps/circle/.svelte-kit/
-apps/circle/build/
-apps/circle/.env
+apps/client.circle/.svelte-kit/
+apps/client.circle/build/
+apps/client.circle/.env
 
 # sphere
-apps/sphere/build/
-apps/sphere/build-wasm/
-apps/sphere/.cache/raylib-6.2/
+apps/client.sphere/build/
+apps/client.sphere/build-wasm/
+apps/client.sphere/.cache/raylib-6.2/
 
 # Env
 .env

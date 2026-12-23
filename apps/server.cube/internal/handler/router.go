@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
-	"github.com/iwwwanow/garden/apps/server/config"
+	"github.com/iwwwanow/garden/apps/server.cube/config"
 )
 
 func NewRouter(cfg *config.Config) http.Handler {

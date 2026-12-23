@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/iwwwanow/garden/apps/server/config"
-	"github.com/iwwwanow/garden/apps/server/internal/handler"
+	"github.com/iwwwanow/garden/apps/server.cube/config"
+	"github.com/iwwwanow/garden/apps/server.cube/internal/handler"
 
 	"github.com/joho/godotenv"
 )

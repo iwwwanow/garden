@@ -16,12 +16,12 @@ topics: [cpp, raylib, game, sphere, garden]
 6. [x] Запустить и проверить сцену — `./build/sphere_game`; приёмка: открывается окно, видны пол и шар, камера работает.
 7. [x] Проверить запуск под ASan/UBSan и шум LeakSanitizer — `ASAN_OPTIONS=detect_leaks=0 ./build/sphere_game` при шуме; приёмка: ошибок нет, шум raylib/Mesa зафиксирован или не проявляется.
 8. [x] Проверить, что `sphere_cli` продолжает работать — `./build/sphere_cli --help`; приёмка: вывод `usage: sphere_cli <file>`.
-9. [x] Закоммитить фазу отдельным коммитом после согласования (из корня репозитория) — `git add apps/sphere journal/plans && git commit`; приёмка: коммит создан (изменения фазы и план-файлы), является базой отката следующей фазы, рабочее дерево чистое.
+9. [x] Закоммитить фазу отдельным коммитом после согласования (из корня репозитория) — `git add apps/client.sphere journal/plans && git commit`; приёмка: коммит создан (изменения фазы и план-файлы), является базой отката следующей фазы, рабочее дерево чистое.
 
 ## Цель и приёмка
 
-- В `apps/sphere` подключена raylib (системный пакет 6.2-1 на ноутбуке) и добавлена игровая цель `sphere_game`; `sphere_cli` сохраняется и собирается.
-- `sphere_game` собирается из `apps/sphere` командами `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++` и `cmake --build build`.
+- В `apps/client.sphere` подключена raylib (системный пакет 6.2-1 на ноутбуке) и добавлена игровая цель `sphere_game`; `sphere_cli` сохраняется и собирается.
+- `sphere_game` собирается из `apps/client.sphere` командами `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++` и `cmake --build build`.
 - При запуске `./build/sphere_game` открывается окно, видны пол, шар-заглушка и работает камера; приёмка — визуальное наблюдение пользователя.
 - Новая цель наследует предупреждения `-Wall -Wextra -Wpedantic` и `SPHERE_SANITIZE` (ASan/UBSan, по умолчанию ON).
 - Работа фазы завершается отдельным коммитом после согласования; он — база отката следующей фазы.
@@ -30,7 +30,7 @@ topics: [cpp, raylib, game, sphere, garden]
 
 - Репозиторий `~/Projects/iwwwanow_garden`, ветка `feat/sphere-gpu-lab`, HEAD `08f515e8` (`chore(sphere): remove GLFW/GLAD and add raylib master plan`), на момент начала работы рабочее дерево чистое; после создания плана изменены мастер-план (ссылка на дочерний план и блок ревью) и добавлен файл дочернего плана; дата 2026-12-20 (Europe/Moscow).
 - Тулчейн: GCC 16.2.1, Clang 23.1.7, CMake 4.5.1, Ninja 1.13.2. Компилятор для конфигурации — `g++` через `-DCMAKE_CXX_COMPILER=g++`.
-- `apps/sphere` содержит `CMakeLists.txt`, `README.md`, `.clang-format`, `src/main.cpp` (исходник `sphere_cli`), `.cache/clangd`, устаревший `build/` с `libglad.a`, `sphere_cli`, `CMakeCache.txt` (CMAKE_BUILD_TYPE пуст, CMAKE_CXX_COMPILER=g++).
+- `apps/client.sphere` содержит `CMakeLists.txt`, `README.md`, `.clang-format`, `src/main.cpp` (исходник `sphere_cli`), `.cache/clangd`, устаревший `build/` с `libglad.a`, `sphere_cli`, `CMakeCache.txt` (CMAKE_BUILD_TYPE пуст, CMAKE_CXX_COMPILER=g++).
 - raylib не установлен: `pkg-config --modversion raylib` не находит, `pacman -Q raylib` не находит, `/usr/include/raylib.h` отсутствует. В Arch extra доступен `raylib` 6.2-1 (лицензия Zlib; зависит от `glibc` и `libx11`; размер пакета 805.43 KiB, установленного 2385.08 KiB).
 - Emscripten (`emcc`) не установлен и в эту фазу не входит (фаза 3 мастер-плана).
 - Мастер-план: `journal/plans/2026-12-20.master.sphere-raylib-game.md`, пункт 1. Граница кода мастер-плана: игровая логика в `game/` не включает `raylib.h`/`rlgl.h`, ввод/рендер/ассеты — в raylib-адаптерах; в этой фазе каркас рендера допустимо держать в одном raylib-исходнике, разделение появится в следующих пунктах.
@@ -48,39 +48,39 @@ topics: [cpp, raylib, game, sphere, garden]
 | Временная камера фазы 1 — `Camera3D` + `UpdateCamera(&camera, CAMERA_ORBITAL)` | Показывает, что камера и перспектива работают, без ввода; мышь RTS/L2 вводится в пункте 2 | Сразу делать RTS-камеру (выходит за объём пункта 1) |
 | Сцена: `DrawPlane` и/или `DrawGrid` как пол и `DrawSphere` как шар-заглушка на полу | Минимально наглядно проверяет пол, шар и глубину/камеру | Загружать модель/ассеты (пункт 4); писать свою геометрию |
 | Цвета сцены из серой шкалы uiu (`GRAY-100`, `GRAY-91`, `GRAY-44`) | Единая монохромная палитра проекта; заданы константами в `game_main.cpp` | Встроенные цвета raylib (`RAYWHITE`/`DARKGREEN`/`MAROON`) |
-| Сборка и запуск через `apps/sphere/Makefile` и `make sphere` из корня (`$(MAKE) -C apps/sphere`) | Единый вход из корня и гибкие цели build/run/debug/clean; рекурсивный make передаёт `-j` | Только ручные команды cmake; shell-скрипты |
+| Сборка и запуск через `apps/client.sphere/Makefile` и `make sphere` из корня (`$(MAKE) -C apps/client.sphere`) | Единый вход из корня и гибкие цели build/run/debug/clean; рекурсивный make передаёт `-j` | Только ручные команды cmake; shell-скрипты |
 | Шум LeakSanitizer из raylib/Mesa не блокирует приёмку; при шуме запускать `ASAN_OPTIONS=detect_leaks=0`, а выключение санитайзеров делать переконфигурацией `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++ -DSPHERE_SANITIZE=OFF` | Мастер-план: линковка с неинструментированной `libraylib.so` допустима | Чинить/патчить raylib; отключать санитайзеры по умолчанию |
 
 ## Фазы
 
 ### 1. Подготовка окружения
 
-- После согласования удалить устаревший `apps/sphere/build/` (`rm -rf build` из `apps/sphere`).
+- После согласования удалить устаревший `apps/client.sphere/build/` (`rm -rf build` из `apps/client.sphere`).
 - После отдельного согласования установить raylib: `sudo pacman -S raylib`. Проверить `pkg-config --modversion raylib`, наличие `/usr/include/raylib.h`, CMake config (например, поиск в `/usr/lib/cmake` по `*raylib*`) и `pacman -Ql raylib | grep -E 'cmake|pkgconfig'`.
 - Проверка: `pkg-config --modversion raylib` выдаёт 6.2 или `pacman -Q raylib` — 6.2-1; способ подключения в CMake зафиксирован.
 - Откат: `sudo pacman -Rns raylib` после согласования; `build/` восстанавливать не нужно — он пересобирается.
 
 ### 2. CMake: цель sphere_game и подключение raylib
 
-- В `apps/sphere/CMakeLists.txt` вынести общие флаги предупреждений и `SPHERE_SANITIZE` в функцию/переменную и применить к `sphere_cli` и `sphere_game`; добавить `add_executable(sphere_game src/game_main.cpp)`, C++23, `CXX_EXTENSIONS OFF`, линковку с raylib через найденный способ (`find_package(raylib CONFIG REQUIRED)` и `target_link_libraries(sphere_game PRIVATE raylib)` либо pkg-config `PkgConfig::raylib`).
-- Создать минимальную заглушку `apps/sphere/src/game_main.cpp` (`int main() { return 0; }`, код согласуется в чате), чтобы конфигурация CMake прошла до наполнения сцены в фазе 3.
-- Проверка: из `apps/sphere` выполнить `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++` и `cmake --build build`; конфигурация находит raylib, обе цели собираются, флаги санитайзеров у `sphere_game` присутствуют в `compile_commands.json`/`build.ninja`.
-- Откат: `git checkout 08f515e8 -- apps/sphere/CMakeLists.txt` и удалить `src/game_main.cpp`; цель `sphere_game` и зависимость raylib убрать; `sphere_cli` продолжает собираться.
+- В `apps/client.sphere/CMakeLists.txt` вынести общие флаги предупреждений и `SPHERE_SANITIZE` в функцию/переменную и применить к `sphere_cli` и `sphere_game`; добавить `add_executable(sphere_game src/game_main.cpp)`, C++23, `CXX_EXTENSIONS OFF`, линковку с raylib через найденный способ (`find_package(raylib CONFIG REQUIRED)` и `target_link_libraries(sphere_game PRIVATE raylib)` либо pkg-config `PkgConfig::raylib`).
+- Создать минимальную заглушку `apps/client.sphere/src/game_main.cpp` (`int main() { return 0; }`, код согласуется в чате), чтобы конфигурация CMake прошла до наполнения сцены в фазе 3.
+- Проверка: из `apps/client.sphere` выполнить `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++` и `cmake --build build`; конфигурация находит raylib, обе цели собираются, флаги санитайзеров у `sphere_game` присутствуют в `compile_commands.json`/`build.ninja`.
+- Откат: `git checkout 08f515e8 -- apps/client.sphere/CMakeLists.txt` и удалить `src/game_main.cpp`; цель `sphere_game` и зависимость raylib убрать; `sphere_cli` продолжает собираться.
 
 ### 3. Каркас игры: окно, пол, камера, шар-заглушка
 
-- Добавить `apps/sphere/src/game_main.cpp`: `InitWindow` с размером окна и заголовком, `SetTargetFPS(60)`, цикл `while (!WindowShouldClose())`, `UpdateCamera(&camera, CAMERA_ORBITAL)`, `BeginDrawing`/`ClearBackground`/`BeginMode3D(camera)`/`EndMode3D`/`EndDrawing`, `CloseWindow`.
+- Добавить `apps/client.sphere/src/game_main.cpp`: `InitWindow` с размером окна и заголовком, `SetTargetFPS(60)`, цикл `while (!WindowShouldClose())`, `UpdateCamera(&camera, CAMERA_ORBITAL)`, `BeginDrawing`/`ClearBackground`/`BeginMode3D(camera)`/`EndMode3D`/`EndDrawing`, `CloseWindow`.
 - Сцена: пол через `DrawPlane` (например, 20×20 в `y=0`, тёмный цвет) и/или `DrawGrid`; шар-заглушка через `DrawSphere` (радиус около 0.5, центр над полом `y=0.5`); камера `Camera3D` с `position`, `target`, `up`, `fovy=45`, `CAMERA_PERSPECTIVE`.
 - Код показывается пользователю в чат до записи файла и сборки; после «ок» — записать и собрать.
-- Проверка: `cmake --build build`; запуск `./build/sphere_game` из `apps/sphere` — окно открывается, видны пол и шар, камера движется по орбите; `./build/sphere_cli --help` печатает `usage: sphere_cli <file>`; при шуме LeakSanitizer — `ASAN_OPTIONS=detect_leaks=0 ./build/sphere_game`; для выключения санитайзеров — переконфигурация `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++ -DSPHERE_SANITIZE=OFF` и повторная сборка.
+- Проверка: `cmake --build build`; запуск `./build/sphere_game` из `apps/client.sphere` — окно открывается, видны пол и шар, камера движется по орбите; `./build/sphere_cli --help` печатает `usage: sphere_cli <file>`; при шуме LeakSanitizer — `ASAN_OPTIONS=detect_leaks=0 ./build/sphere_game`; для выключения санитайзеров — переконфигурация `cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++ -DSPHERE_SANITIZE=OFF` и повторная сборка.
 - Откат: удалить `src/game_main.cpp` и лишние правки CMake (вернуть коммит до фазы).
 
 ### 4. Проверка и коммит фазы
 
 - Зафиксировать результат: сборка, запуск, приёмка пользователя; устранить замечания.
-- Обновить устаревшее предложение в `apps/sphere/README.md` (сейчас там сказано, что игровая цель на raylib появится): описать, что собраны `sphere_cli` и `sphere_game` и их запуск.
-- После согласования закоммитить фазу отдельным коммитом из корня репозитория (например, `feat(sphere): add raylib game skeleton`), включив изменения `apps/sphere` и план-файлы `journal/plans/`; коммит — база отката пункта 2 мастер-плана.
-- Проверка: перед коммитом `git diff --cached --stat` не содержит `build/` и `.cache/`; после коммита `git status` чист, коммит содержит изменения `apps/sphere` и `journal/plans/`; `sphere_cli` по-прежнему собирается и работает.
+- Обновить устаревшее предложение в `apps/client.sphere/README.md` (сейчас там сказано, что игровая цель на raylib появится): описать, что собраны `sphere_cli` и `sphere_game` и их запуск.
+- После согласования закоммитить фазу отдельным коммитом из корня репозитория (например, `feat(sphere): add raylib game skeleton`), включив изменения `apps/client.sphere` и план-файлы `journal/plans/`; коммит — база отката пункта 2 мастер-плана.
+- Проверка: перед коммитом `git diff --cached --stat` не содержит `build/` и `.cache/`; после коммита `git status` чист, коммит содержит изменения `apps/client.sphere` и `journal/plans/`; `sphere_cli` по-прежнему собирается и работает.
 - Откат: вернуть коммит `08f515e8`; убрать цель `sphere_game` и зависимость от raylib.
 
 ## Риски и открытые вопросы

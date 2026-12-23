@@ -36,7 +36,7 @@ Prove the core tech stack works end-to-end:
 ## Project structure
 
 ```
-/apps/sphere
+/apps/client.sphere
   /src
     main.zig          # entry point
     renderer.zig      # raylib draw calls

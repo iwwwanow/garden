@@ -4,7 +4,7 @@ topics: [platform, architecture]
 ---
 # 2026-04-23 — Platform architecture
 
-> **Стек пересмотрен** (Zig + raylib + Sciter больше не актуальны): текущее направление — C++23 + raylib в `apps/sphere`, мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md`; ранняя WASM-проверка — `journal/plans/2026-12-22_sphere-wasm-early-check.md` (Emscripten 7.0.5 установлен 2026-12-22).
+> **Стек пересмотрен** (Zig + raylib + Sciter больше не актуальны): текущее направление — C++23 + raylib в `apps/client.sphere`, мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md`; ранняя WASM-проверка — `journal/plans/2026-12-22_sphere-wasm-early-check.md` (Emscripten 7.0.5 установлен 2026-12-22).
 
 > Лоуполи 3D ферма-сендбокс → платформа для пользовательских миров  
 > Референсы: Roblox, Second Life, ArcheAge, Lineage 2, Genshin Impact  

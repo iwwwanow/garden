@@ -1,4 +1,4 @@
-module github.com/iwwwanow/garden/apps/server
+module github.com/iwwwanow/garden/apps/server.cube
 
 go 1.26.2
 
