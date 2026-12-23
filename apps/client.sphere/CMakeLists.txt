@@ -8,6 +8,13 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Не сканировать C++-модули: флаги GCC (-fmodules-ts и др.) ломают clangd
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
+# Платформа клиента задаётся явно: native или web (см. CMakePresets.json)
+set(SPHERE_PLATFORM "" CACHE STRING "Client platform: native or web")
+set_property(CACHE SPHERE_PLATFORM PROPERTY STRINGS native web)
+if(NOT SPHERE_PLATFORM MATCHES "^(native|web)$")
+    message(FATAL_ERROR "SPHERE_PLATFORM must be 'native' or 'web' (use cmake --preset native|web)")
+endif()
+
 # Тип сборки по умолчанию — Debug, если не передан -DCMAKE_BUILD_TYPE=...
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug)
@@ -24,6 +31,8 @@ else()
 endif()
 option(SPHERE_DEBUG "Enable debug tools" ${SPHERE_DEBUG_DEFAULT})
 
+include(cmake/platform-${SPHERE_PLATFORM}.cmake)
+
 # Общие настройки цели: C++23 без GNU-расширений, предупреждения, санитайзеры
 function(sphere_configure_target target)
     target_compile_features(${target} PRIVATE cxx_std_23)
@@ -35,7 +44,7 @@ function(sphere_configure_target target)
         -Wpedantic
     )
 
-    if(SPHERE_SANITIZE AND NOT EMSCRIPTEN)
+    if(SPHERE_SANITIZE AND SPHERE_PLATFORM STREQUAL "native")
         target_compile_options(${target} PRIVATE
             -fsanitize=address,undefined
             -fno-omit-frame-pointer
@@ -47,31 +56,41 @@ function(sphere_configure_target target)
     endif()
 endfunction()
 
-# Системная raylib (Arch-пакет) с CMake config
+# Системная raylib (Arch-пакет) для native; для web — собранная в .cache/raylib-web-6.2
 find_package(raylib CONFIG REQUIRED)
 
-# Учебная CLI-утилита (в WASM не собирается)
-if(NOT EMSCRIPTEN)
+# Учебная CLI-утилита (только native)
+if(SPHERE_PLATFORM STREQUAL "native")
     add_executable(sphere_cli src/main.cpp)
     sphere_configure_target(sphere_cli)
 endif()
 
-# Игровой клиент на raylib
-add_executable(sphere_game src/game_main.cpp src/game/world.cpp src/orbit_camera.cpp src/raylib_input.cpp)
-sphere_configure_target(sphere_game)
+# Игровой клиент на raylib: sphere_native или sphere_web
+set(SPHERE_TARGET sphere_${SPHERE_PLATFORM})
+add_executable(${SPHERE_TARGET}
+    src/game_main.cpp
+    src/game/world.cpp
+    src/character_model.cpp
+    src/click_marker.cpp
+    src/orbit_camera.cpp
+    src/raylib_input.cpp
+    ${SPHERE_PLATFORM_SOURCE}
+)
+sphere_configure_target(${SPHERE_TARGET})
+target_compile_definitions(${SPHERE_TARGET} PRIVATE ${SPHERE_PLATFORM_DEFINITIONS})
 if(SPHERE_DEBUG)
-    target_compile_definitions(sphere_game PRIVATE SPHERE_DEBUG)
-    target_sources(sphere_game PRIVATE src/debug.cpp)
+    target_compile_definitions(${SPHERE_TARGET} PRIVATE SPHERE_DEBUG)
+    target_sources(${SPHERE_TARGET} PRIVATE src/debug.cpp)
 endif()
-target_include_directories(sphere_game PRIVATE src)
-target_link_libraries(sphere_game PRIVATE raylib)
-if(EMSCRIPTEN)
-    set_target_properties(sphere_game PROPERTIES
-        SUFFIX ".html"
-        LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
-    )
-    target_link_options(sphere_game PRIVATE
-        -sASYNCIFY
-        "--shell-file=${CMAKE_CURRENT_SOURCE_DIR}/web/shell.html"
-    )
+target_include_directories(${SPHERE_TARGET} PRIVATE src)
+target_link_libraries(${SPHERE_TARGET} PRIVATE raylib)
+
+if(DEFINED SPHERE_PLATFORM_SUFFIX)
+    set_target_properties(${SPHERE_TARGET} PROPERTIES SUFFIX "${SPHERE_PLATFORM_SUFFIX}")
+endif()
+if(DEFINED SPHERE_PLATFORM_LINK_DEPENDS)
+    set_target_properties(${SPHERE_TARGET} PROPERTIES LINK_DEPENDS "${SPHERE_PLATFORM_LINK_DEPENDS}")
+endif()
+if(DEFINED SPHERE_PLATFORM_LINK_OPTIONS)
+    target_link_options(${SPHERE_TARGET} PRIVATE ${SPHERE_PLATFORM_LINK_OPTIONS})
 endif()

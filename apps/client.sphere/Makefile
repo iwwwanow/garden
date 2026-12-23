@@ -1,30 +1,34 @@
-.PHONY: configure build run debug clean raylib-wasm wasm-configure wasm wasm-serve
+.PHONY: native-configure native native-run native-debug native-clean \
+	web-raylib web-configure web web-serve web-clean clean
 
-configure:
-	cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=g++
+native-configure:
+	cmake --preset native
 
-build: configure
-	cmake --build build
+native: native-configure
+	cmake --build build-native
 
-run: build
-	./build/sphere_game
+native-run: native
+	./build-native/sphere_native
 
-debug: build
-	gdb ./build/sphere_game
+native-debug: native
+	gdb ./build-native/sphere_native
 
-clean:
-	rm -rf build
+native-clean:
+	rm -rf build-native
 
-raylib-wasm:
-	./scripts/build-raylib-wasm.sh
+web-raylib:
+	./scripts/build-raylib-web.sh
 
-wasm-configure:
-	emcmake cmake -S . -B build-wasm -G Ninja -DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_PREFIX_PATH=$(CURDIR)/.cache/raylib-6.2/prefix \
-		-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=BOTH
+web-configure:
+	emcmake cmake --preset web
 
-wasm: wasm-configure
-	cmake --build build-wasm
+web: web-configure
+	cmake --build build-web
 
-wasm-serve:
-	python3 -m http.server 8080 --bind 0.0.0.0 --directory build-wasm
+web-serve:
+	python3 -m http.server 8080 --bind 0.0.0.0 --directory build-web
+
+web-clean:
+	rm -rf build-web
+
+clean: native-clean web-clean

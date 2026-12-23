@@ -1,0 +1,74 @@
+# sphere — инструкции для агентов
+
+3D-клиент `apps/client.sphere`: C++23 + raylib 6.2, native (Linux/OpenGL) и WASM (Emscripten/WebGL2).
+Требования к архитектуре: `src/game/` без raylib, raylib только в адаптерах `src/`.
+
+## Запуск
+
+Запускать сборку и игру через корневой `Makefile` (`make sphere`, `make -C apps/client.sphere ...` — только если
+цели нет в корне). Корневой запуск приоритетнее запуска через вложенный `apps/client.sphere/Makefile`.
+`make sphere` собирает и запускает native (`sphere_native`), `make sphere-web` — web-сборку (`sphere_web`).
+
+## Платформы native и web
+
+Платформа задаётся явно в `CMakePresets.json` (`SPHERE_PLATFORM=native|web`), а не через неявный `else`:
+`sphere_native` → `build-native/`, `sphere_web` → `build-web/` (`sphere_web.html/.js/.wasm/.data`).
+Платформенные defines и опции лежат в `cmake/platform-native.cmake` / `cmake/platform-web.cmake`
+(`SPHERE_PLATFORM_NATIVE` / `SPHERE_PLATFORM_WEB`); общий код не использует `__EMSCRIPTEN__` и
+`if(EMSCRIPTEN)`. Платформенно-зависимый код — в `src/infrastructure/platform/`: общий заголовок
+`asset_path.h` и отдельные реализации `*_native.cpp` / `*_web.cpp`; в общих адаптерах только вызовы
+интерфейса. Новые платформенные различия добавлять по той же схеме, а не `#ifdef` в общем коде.
+
+## Скрипты
+
+Если один и тот же ручной сценарий/скрипт используется часто — рекомендовать вынести его в отдельный скрипт
+в `scripts/`. Без согласования с владельцем новые скрипты не создавать.
+
+## Blender-скрипты
+
+Исходные модели лежат вне репозитория: `~/Projects/iwwwanow_garden_local/out/blend/*.blend` (подготовка
+blend — `~/Projects/iwwwanow_garden_local/scripts/prepare_blender.py`). Переиспользуемые скрипты
+лежат в `apps/client.sphere/scripts/blender/`; запуск — Blender 5.3.1 в headless-режиме:
+
+```sh
+# посмотреть actions и их диапазоны кадров в blend
+blender --background --python apps/client.sphere/scripts/blender/list_actions.py -- \
+  --blend /path/to/character.blend
+
+# экспортировать гнома: ровно 2 клипа idle/run, GLB со встроенными текстурами
+blender --background --python apps/client.sphere/scripts/blender/export_character_glb.py -- \
+  --blend ~/Projects/iwwwanow_garden_local/out/blend/dwarf.m.m000.blend \
+  --out apps/client.sphere/assets/models/gnome.glb \
+  --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf
+
+# проверить GLB повторным импортом (меши, анимации, bounds)
+blender --background --python apps/client.sphere/scripts/blender/inspect_glb.py -- \
+  --glb apps/client.sphere/assets/models/gnome.glb
+
+# собрать click_marker.blend из текстур эффекта клика L2 (local store)
+blender --background --python apps/client.sphere/scripts/blender/prepare_click_marker_blend.py -- \
+  --interlude ~/Projects/iwwwanow_garden_local/interlude \
+  --out ~/Projects/iwwwanow_garden_local/out/blend/click_marker.blend
+
+# экспортировать метку в GLB для игры
+blender --background --python apps/client.sphere/scripts/blender/export_click_marker_glb.py -- \
+  --blend ~/Projects/iwwwanow_garden_local/out/blend/click_marker.blend \
+  --out apps/client.sphere/assets/models/click_marker.glb
+```
+
+Метка точки назначения в L2 — спрайтовый эффект: наземные слои кольца/орба (`fx_m_t0152`, `fx_m_t0153`)
+и вертикальный билборд-указатель (`fx_m_t0154`), текстуры лежат в
+`interlude/systextures/LineageEffectsTextures.utx`. `prepare_click_marker_blend.py` извлекает
+текстуры через `umodel`, переводит в утверждённую серую палитру (`GRAY-44`, яркость → альфа,
+RGB предумножен на альфу для корректного blending в raylib), пакует в один атлас и собирает плоские
+quad-слои с общим материалом; экспортируется `click_marker.glb`. Статический меш `defense2` из
+`LineageEffectsStaticmeshes.usx` не используется (в blend выглядел как стопка колец). Клипов анимации
+в ассетах нет; поворот к камере и пульсация метки задаются в игре.
+
+Подход: в исходном blend десятки actions, поэтому экспорт отбрасывает все лишние actions, переименовывает
+выбранные в стабильные `idle`/`run` и экспортирует `export_animation_mode='ACTIONS'` — в GLB попадают
+ровно два клипа. Исходный blend не сохраняется. Ассеты в репозиторий — только `.glb` в
+`assets/models/`; из `interlude/` ничего не извлекается. Новые модели экспортируются тем же скриптом
+с другими `--blend/--out/--idle/--run`; имена actions не выдумываются, а сначала смотрятся
+`list_actions.py`. Путь к ассету для native задаётся в `cmake/platform-native.cmake` (`SPHERE_MODEL_PATH`
+в `*_native.cpp`), для web — preload в `assets/models/` (`*_web.cpp`).

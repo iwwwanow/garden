@@ -1,10 +1,14 @@
 #include <raylib.h>
+#include <rlgl.h>
 
 #include <algorithm>
 #include <print>
 
+#include "character_model.h"
+#include "click_marker.h"
 #include "debug.h"
 #include "game/world.h"
+#include "infrastructure/platform/asset_path.h"
 #include "orbit_camera.h"
 #include "raylib_input.h"
 
@@ -23,6 +27,16 @@ int main() {
   OrbitCamera orbit = CreateOrbitCamera();
   WorldState world = CreateWorld();
   RaylibInput input;
+
+  CharacterModel character;
+  if (!character.Load(ModelAssetPath())) {
+    std::println(stderr, "[model] using sphere fallback");
+  }
+
+  ClickMarker click_marker;
+  if (!click_marker.Load(ClickMarkerAssetPath())) {
+    std::println(stderr, "[marker] click marker disabled");
+  }
 
   while (!WindowShouldClose()) {
     const float dt = std::min(GetFrameTime(), 0.1F);
@@ -44,6 +58,9 @@ int main() {
     UpdateWorld(world, dt);
     DebugLogWorld(world);
 
+    character.Update(world, dt);
+    click_marker.Update(dt);
+
     const GroundPoint position = SpherePosition(world);
     orbit.focus.x = position.x;
     orbit.focus.z = position.z;
@@ -55,12 +72,23 @@ int main() {
     BeginMode3D(OrbitCameraToCamera3D(orbit));
     DrawPlane({0.0F, 0.0F, 0.0F}, {20.0F, 20.0F}, kFloor);
     DrawGrid(20, 1.0F);
-    DrawSphere({position.x, radius, position.z}, radius, kSphere);
+    // DrawPlane/DrawGrid копятся в render batch raylib, а DrawModelEx рисует
+    // сразу; без сброса batch пол окажется под моделями и в прозрачных
+    // пикселях метки будет виден фон вместо пола.
+    rlDrawRenderBatchActive();
+    click_marker.Draw(world, orbit.yaw);
+    if (character.IsLoaded()) {
+      character.Draw(world);
+    } else {
+      DrawSphere({position.x, radius, position.z}, radius, kSphere);
+    }
     EndMode3D();
 
     EndDrawing();
   }
 
+  click_marker.Unload();
+  character.Unload();
   CloseWindow();
   return 0;
 }

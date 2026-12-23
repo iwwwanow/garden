@@ -16,9 +16,9 @@ apps/client.circle/build/
 apps/client.circle/.env
 
 # sphere
-apps/client.sphere/build/
-apps/client.sphere/build-wasm/
-apps/client.sphere/.cache/raylib-6.2/
+apps/client.sphere/build-native/
+apps/client.sphere/build-web/
+apps/client.sphere/.cache/raylib-web-6.2/
 
 # Env
 .env

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CACHE_DIR="$APP_DIR/.cache/raylib-6.2"
+CACHE_DIR="$APP_DIR/.cache/raylib-web-6.2"
 SRC_DIR="$CACHE_DIR/src"
 BUILD_DIR="$CACHE_DIR/build"
 PREFIX_DIR="$CACHE_DIR/prefix"

@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "native",
+      "displayName": "Native (Linux OpenGL)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-native",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "g++",
+        "SPHERE_PLATFORM": "native"
+      }
+    },
+    {
+      "name": "web",
+      "displayName": "Web (Emscripten WebGL2)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-web",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SPHERE_PLATFORM": "web",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/.cache/raylib-web-6.2/prefix",
+        "CMAKE_FIND_ROOT_PATH_MODE_PACKAGE": "BOTH"
+      }
+    }
+  ]
+}

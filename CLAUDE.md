@@ -88,7 +88,7 @@ src/
 
 ## 3D Client (`apps/client.sphere/`)
 
-- C++23 + raylib 6.2 (системный пакет Arch), CMake/Ninja, `make -C apps/client.sphere build|run|debug`
+- C++23 + raylib 6.2 (системный пакет Arch), CMake/Ninja; цели `sphere_native` и `sphere_web`, `make -C apps/client.sphere native-run|web`
 - Игровая логика в `src/game/` без raylib; ввод, камера и рендер — raylib-адаптеры в `src/`
 - Desktop native; ранняя WASM-проверка — пункт 3 мастер-плана (`journal/plans/2026-12-20.master.sphere-raylib-game.md`)
 

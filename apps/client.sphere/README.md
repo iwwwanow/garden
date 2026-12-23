@@ -2,10 +2,11 @@
 
 3D-клиент Garden of the Goddess of Flowers на C++23 и raylib.
 
-В проекте две цели: учебная CLI-утилита `sphere_cli` и игровой клиент `sphere_game` на raylib (окно, пол, шар-заглушка, орбитальная камера).
+Платформы разделены явно: `sphere_native` (Linux/OpenGL, `build-native/`) и `sphere_web` (WASM/WebGL2, `build-web/`); плюс учебная CLI-утилита `sphere_cli` (только native).
 
 ```sh
-make -C apps/client.sphere build   # сборка
-make -C apps/client.sphere run     # сборка и запуск sphere_game
-make sphere                 # то же из корня репозитория
+make sphere                     # корень: сборка и запуск sphere_native
+make -C apps/client.sphere native-run
+make -C apps/client.sphere web  # сборка sphere_web
+make -C apps/client.sphere web-serve
 ```

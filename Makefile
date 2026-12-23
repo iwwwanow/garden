@@ -1,4 +1,4 @@
-.PHONY: dev dev-db server circle sphere migrate-up migrate-down
+.PHONY: dev dev-db server circle sphere sphere-web migrate-up migrate-down
 
 # Start full stack (postgres + server + circle)
 dev:
@@ -16,9 +16,13 @@ server:
 circle:
 	cd apps/client.circle && pnpm dev
 
-# Build and run 3D client (sphere)
+# Build and run 3D client (sphere, native)
 sphere:
-	$(MAKE) -C apps/client.sphere run
+	$(MAKE) -C apps/client.sphere native-run
+
+# Build 3D web client (sphere, WASM)
+sphere-web:
+	$(MAKE) -C apps/client.sphere web
 
 # DB migrations
 migrate-up:

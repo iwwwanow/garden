@@ -10,7 +10,7 @@ float ClampToFloor(float value) {
   return std::clamp(value, -limit, limit);
 }
 
-}  // namespace
+} // namespace
 
 WorldState CreateWorld() {
   WorldState world;
@@ -60,4 +60,10 @@ GroundPoint SpherePosition(const WorldState& world) {
 
 float SphereRadius() {
   return kSphereRadius;
+}
+
+bool IsMoving(const WorldState& world) {
+  const float dx = world.target.x - world.position.x;
+  const float dz = world.target.z - world.position.z;
+  return std::hypot(dx, dz) > kMoveEpsilon;
 }
