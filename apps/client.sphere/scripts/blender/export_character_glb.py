@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Export a character .blend to .glb with exactly two renamed animation clips.
+"""Export a character .blend to .glb with two or three renamed animation clips.
 
 The source .blend contains many actions (all L2 animations). This script keeps
-only the selected idle/run actions, renames them to stable names and exports a
-binary glTF with embedded textures. It never saves the source .blend.
+only the selected idle/run actions (and optional cast action), renames them to
+stable names and exports a binary glTF with embedded textures. It never saves
+the source .blend.
 
 Usage:
     blender --background --python scripts/blender/export_character_glb.py -- \
         --blend /path/to/character.blend \
         --out assets/models/character.glb \
-        --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf
+        --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf \
+        [--cast CastShort_MDwarf]
 """
 
 from __future__ import annotations
@@ -28,32 +30,36 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument('--out', required=True, type=Path, help='Output .glb file')
     parser.add_argument('--idle', required=True, help='Source action name for idle')
     parser.add_argument('--run', required=True, help='Source action name for run')
+    parser.add_argument('--cast', help='Optional source action name for cast')
     return parser.parse_args(argv)
 
 
 def main() -> None:
     args = parse_args()
-    if args.idle == args.run:
-        raise SystemExit('idle and run actions must be different')
+    selected = {'idle': args.idle, 'run': args.run}
+    if args.cast:
+        selected['cast'] = args.cast
+    if len(set(selected.values())) != len(selected):
+        raise SystemExit('idle, run and cast actions must be different')
 
     bpy.ops.wm.open_mainfile(filepath=str(args.blend))
 
     actions = bpy.data.actions
-    for name in (args.idle, args.run):
+    for name in selected.values():
         if name not in actions:
             raise SystemExit(f'Action not found: {name}')
 
-    idle = actions[args.idle]
-    run = actions[args.run]
+    chosen = [actions[name] for name in selected.values()]
 
-    # Keep only the two clips so the exporter (ACTIONS mode) writes exactly
-    # two animations named after their actions.
+    # Keep only the selected clips so the exporter (ACTIONS mode) writes
+    # exactly those animations named after their stable names.
     for action in list(actions):
-        if action not in (idle, run):
+        if action not in chosen:
             actions.remove(action)
 
-    idle.name = 'idle'
-    run.name = 'run'
+    for stable_name, source_name in selected.items():
+        actions[source_name].name = stable_name
+    idle = actions['idle']
 
     armatures = [obj for obj in bpy.context.scene.objects if obj.type == 'ARMATURE']
     if not armatures:

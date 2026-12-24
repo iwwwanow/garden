@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <vector>
 
 #include "game/commands.h"
@@ -17,6 +18,7 @@ struct WorldState {
   GroundPoint target;
   std::vector<Flower> flowers;
   std::vector<Obstacle> obstacles;
+  std::uint32_t water_actions = 0;
 };
 
 WorldState CreateWorld();

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include <raylib.h>
 
 #include "game/world.h"
@@ -23,8 +25,12 @@ private:
   int animation_count_ = 0;
   int idle_index_ = -1;
   int run_index_ = -1;
+  int cast_index_ = -1;
   int current_animation_ = -1;
   float animation_frame_ = 0.0F;
+  float cast_frame_ = 0.0F;
   float yaw_degrees_ = 0.0F;
+  bool cast_playing_ = false;
   bool loaded_ = false;
+  std::uint32_t last_water_actions_ = 0;
 };

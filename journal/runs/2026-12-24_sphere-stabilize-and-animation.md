@@ -1,9 +1,10 @@
 ---
-status: running
+status: done
 mode: force
 topics: [cpp, raylib, game, sphere, wasm, build, animation]
 started_at: 2026-12-24T19:04:00+03:00
 deadline: 2026-12-24T21:00:00+03:00
+finished_at: 2026-12-24T19:35:00+03:00
 ---
 # 2026-12-24 — запуск: стабилизация сборки и анимация полива Sphere (пункты 8 и 12)
 
@@ -41,8 +42,13 @@ deadline: 2026-12-24T21:00:00+03:00
 - 19:21 — собраны pinned raylib native/web (`native-raylib`, `web-raylib`), затем чистая пересборка `make clean native-raylib native web-raylib web` — зелёная; `raylib_DIR` в обоих кэшах указывает на `.cache/raylib-6.2/prefix-*`; `rg raylib|rlgl src/game` пуст.
 - 19:24 — smoke: web в headless Chromium (WebGL2) рисует сцену, приложение без ошибок (404 только favicon, SwiftShader warnings); native в headless sway + Xwayland (:99) с `timeout 6` — код 124, модели загружены, ошибок нет.
 - 19:25 — по просьбе владельца создана backlog-заметка `journal/backlog/2026-12-24_sphere-ui-platform.md` (выбор UI-платформы отложен, перечень инструментов сохранён), ссылка добавлена в конец мастер-плана; готовятся дневник и итоговая заметка пункта 8.
-- 19:27 — пункт 8: созданы дневник `journal/diary/2026-12-24_sphere-build-stabilization.md` и итоговая заметка `journal/backlog/2026-12-24_sphere-build-stabilization.md`, план пункта отмечен `done`, пункт 8 мастера отмечен `[x]`; локальный коммит пункта 8 (запись запуска остаётся `running` до завершения пункта 12).
+- 19:27 — пункт 8: созданы дневник `journal/diary/2026-12-24_sphere-build-stabilization.md` и итоговая заметка `journal/backlog/2026-12-24_sphere-build-stabilization.md`, план пункта отмечен `done`, пункт 8 мастера отмечен `[x]`; локальный коммит `20926e72` (запись запуска остаётся `running` до завершения пункта 12).
+- 19:28–19:31 — пункт 12: `export_character_glb.py` получил опциональный `--cast`, `gnome.glb` переэкспортирован (668 380 байт, SHA256 `2b3fb07c2308b405c0d4bdca634f1fc4c63cb7998ff803c157214d0ada60b545`: 6 мешей как в старом, POSITION-границы совпадают, клипы `idle` 0.625 с, `run` 0.4167 с, `cast` 1.0 с/61 keyframe); добавлены `water_actions` в `WorldState` и state machine `cast` в `CharacterModel` (stdout-логи); `make -C apps/client.sphere native web` зелёный, `sphere_web.data` 711 760 байт (668 380 + 43 380).
+- 19:32 — пункт 12 проверки: fallback на старом GLB (native headless с новым Xwayland на запуск) — `loaded clips: idle=38 run=26 cast=0`, warning «cast clip not found», без ошибок; новый GLB — `cast=61`, загрузка ок. Web smoke в headless Chromium: клик по неполитому цветку → `[model] cast start action=1` / `cast end`, цветок стал светлым, по скриншотам видно жест и возврат в idle; клики по политому/мёртвому/мимо — без `cast` (1→1); два успешных полива подряд во время жеста — `action=2`, `action=3` и один `cast end`; ошибок приложения нет (только favicon 404 и SwiftShader warnings). Запущен `code-reviewer` по diff пункта 12.
+- 19:34 — `code-reviewer`: серьёзных замечаний нет; известное ограничение сброса счётчика и косметические мелочи записаны в дневник. Созданы дневник `journal/diary/2026-12-24_sphere-watering-animation.md` и итоговая заметка `journal/backlog/2026-12-24_sphere-watering-animation-close.md`, план пункта 12 переведён в `done`, пункт 12 мастера отмечен `[x]`; локальный коммит пункта 12 без push, запись запуска закрыта.
 
 ## Итог
 
-- В работе.
+- Результат: пункты 8 и 12 мастер-плана закрыты. Итоговые заметки: `journal/backlog/2026-12-24_sphere-build-stabilization.md`, `journal/backlog/2026-12-24_sphere-watering-animation-close.md`; дневники: `journal/diary/2026-12-24_sphere-build-stabilization.md`, `journal/diary/2026-12-24_sphere-watering-animation.md`.
+- Причина остановки: согласованный объём выполнен; бюджет не исчерпан (затрачено ~31 мин из ~116 мин до дедлайна). Push не выполнялся.
+- Точка продолжения: пункты 9–11 мастер-плана `journal/plans/2026-12-20.master.sphere-raylib-game.md`; выбор UI-платформы отложен владельцем — `journal/backlog/2026-12-24_sphere-ui-platform.md` (решение позже, перед детализацией пунктов 10–11).

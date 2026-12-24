@@ -35,11 +35,11 @@ blend — `~/Projects/iwwwanow_garden_local/scripts/prepare_blender.py`). Пер
 blender --background --python apps/client.sphere/scripts/blender/list_actions.py -- \
   --blend /path/to/character.blend
 
-# экспортировать гнома: ровно 2 клипа idle/run, GLB со встроенными текстурами
+# экспортировать гнома: 2–3 клипа idle/run (+ опциональный cast), GLB со встроенными текстурами
 blender --background --python apps/client.sphere/scripts/blender/export_character_glb.py -- \
   --blend ~/Projects/iwwwanow_garden_local/out/blend/dwarf.m.m000.blend \
   --out apps/client.sphere/assets/models/gnome.glb \
-  --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf
+  --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf --cast CastShort_MDwarf
 
 # проверить GLB повторным импортом (меши, анимации, bounds)
 blender --background --python apps/client.sphere/scripts/blender/inspect_glb.py -- \
@@ -66,9 +66,9 @@ quad-слои с общим материалом; экспортируется `
 в ассетах нет; поворот к камере и пульсация метки задаются в игре.
 
 Подход: в исходном blend десятки actions, поэтому экспорт отбрасывает все лишние actions, переименовывает
-выбранные в стабильные `idle`/`run` и экспортирует `export_animation_mode='ACTIONS'` — в GLB попадают
-ровно два клипа. Исходный blend не сохраняется. Ассеты в репозиторий — только `.glb` в
+выбранные в стабильные `idle`/`run` (и опциональный `cast`) и экспортирует `export_animation_mode='ACTIONS'` —
+в GLB попадают два клипа idle/run или три с опциональным `cast`. Исходный blend не сохраняется. Ассеты в репозиторий — только `.glb` в
 `assets/models/`; из `interlude/` ничего не извлекается. Новые модели экспортируются тем же скриптом
-с другими `--blend/--out/--idle/--run`; имена actions не выдумываются, а сначала смотрятся
+с другими `--blend/--out/--idle/--run` (и при необходимости `--cast`); имена actions не выдумываются, а сначала смотрятся
 `list_actions.py`. Путь к ассету для native задаётся в `cmake/platform-native.cmake` (`SPHERE_MODEL_PATH`
 в `*_native.cpp`), для web — preload в `assets/models/` (`*_web.cpp`).

@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 topics: [cpp, raylib, game, sphere, animation, blender, gltf]
 ---
 # 2026-12-24 — Sphere: анимация полива гнома (пункт 12)
@@ -10,14 +10,14 @@ topics: [cpp, raylib, game, sphere, animation, blender, gltf]
 
 ## Порядок работ
 
-1. [ ] Научить экспортёр третьему опциональному клипу `cast` — `apps/client.sphere/scripts/blender/export_character_glb.py --cast CastShort_MDwarf`; приёмка: скрипт принимает `--cast`, имена клипов в GLB `idle`/`run`/`cast`
-2. [ ] Переэкспортировать гнома с клипом `cast` из локального blend — `blender --background --python apps/client.sphere/scripts/blender/export_character_glb.py -- --blend ~/Projects/iwwwanow_garden_local/out/blend/dwarf.m.m000.blend --out apps/client.sphere/assets/models/gnome.glb --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf --cast CastShort_MDwarf`; приёмка: `inspect_glb.py` показывает ровно 3 клипа `idle`/`run`/`cast` с диапазонами, размер/хеш зафиксированы
-3. [ ] Добавить в игровую логику событие успешного полива — `src/game/world.h/.cpp`; приёмка: счётчик увеличивается только при `WaterFlower` true (unwatered→watered), поведение цветов/ввода не меняется, `rg 'raylib|rlgl' src/game` пуст
-4. [ ] Научить `CharacterModel` проигрывать `cast` по событию полива и возвращаться к `idle`/`run` — `src/character_model.h/.cpp`; приёмка: одноразовый клип не сбивает `idle`/`run`, отсутствие клипа не ломает загрузку модели
-5. [ ] Собрать native и web с обновлённым GLB — `make -C apps/client.sphere native` и `make -C apps/client.sphere web`; приёмка: обе сборки зелёные, `sphere_web.data` обновлён (preload нового GLB), `src/game/` без raylib
-6. [ ] Проверить визуально полив в web — локальный сервер `python3 -m http.server 8080 --bind 127.0.0.1 --directory apps/client.sphere/build-web` и headless Chromium; приёмка: при клике по неполитому цветку гном проигрывает жест, затем возвращается в idle/run, цветок меняет состояние, в консоли нет `err:`/ошибок (информационные строки `[model]` в stdout допустимы)
-7. [ ] Обновить существующее описание Blender-скриптов в `apps/client.sphere/AGENTS.md` и бэклог-заметку — правка 2–3 фраз; приёмка: описание соответствует 3 клипам, бэклог закрыт
-8. [ ] Записать дневник, обновить план/мастер/запуск и закоммитить локально без push — новый `journal/diary/2026-12-24_sphere-watering-animation.md`, `git add` конкретными файлами, `git commit`; приёмка: дневник создан, пункт 12 мастера `[x]`, запись запуска закрыта (`status: done`, `finished_at`), коммит создан, push не выполнялся
+1. [x] Научить экспортёр третьему опциональному клипу `cast` — `apps/client.sphere/scripts/blender/export_character_glb.py --cast CastShort_MDwarf`; приёмка: скрипт принимает `--cast`, имена клипов в GLB `idle`/`run`/`cast`
+2. [x] Переэкспортировать гнома с клипом `cast` из локального blend — `blender --background --python apps/client.sphere/scripts/blender/export_character_glb.py -- --blend ~/Projects/iwwwanow_garden_local/out/blend/dwarf.m.m000.blend --out apps/client.sphere/assets/models/gnome.glb --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf --cast CastShort_MDwarf`; приёмка: `inspect_glb.py` показывает ровно 3 клипа `idle`/`run`/`cast` с диапазонами, размер/хеш зафиксированы
+3. [x] Добавить в игровую логику событие успешного полива — `src/game/world.h/.cpp`; приёмка: счётчик увеличивается только при `WaterFlower` true (unwatered→watered), поведение цветов/ввода не меняется, `rg 'raylib|rlgl' src/game` пуст
+4. [x] Научить `CharacterModel` проигрывать `cast` по событию полива и возвращаться к `idle`/`run` — `src/character_model.h/.cpp`; приёмка: одноразовый клип не сбивает `idle`/`run`, отсутствие клипа не ломает загрузку модели
+5. [x] Собрать native и web с обновлённым GLB — `make -C apps/client.sphere native` и `make -C apps/client.sphere web`; приёмка: обе сборки зелёные, `sphere_web.data` обновлён (preload нового GLB), `src/game/` без raylib
+6. [x] Проверить визуально полив в web — локальный сервер `python3 -m http.server 8080 --bind 127.0.0.1 --directory apps/client.sphere/build-web` и headless Chromium; приёмка: при клике по неполитому цветку гном проигрывает жест, затем возвращается в idle/run, цветок меняет состояние, в консоли нет `err:`/ошибок (информационные строки `[model]` в stdout допустимы)
+7. [x] Обновить существующее описание Blender-скриптов в `apps/client.sphere/AGENTS.md` и бэклог-заметку — правка 2–3 фраз; приёмка: описание соответствует 3 клипам, бэклог закрыт
+8. [x] Записать дневник, обновить план/мастер/запуск и закоммитить локально без push — новый `journal/diary/2026-12-24_sphere-watering-animation.md`, `git add` конкретными файлами, `git commit`; приёмка: дневник создан, пункт 12 мастера `[x]`, запись запуска закрыта (`status: done`, `finished_at`), коммит создан, push не выполнялся
 
 ## Цель и приёмка
 

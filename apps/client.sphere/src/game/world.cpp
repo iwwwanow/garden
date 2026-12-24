@@ -22,8 +22,8 @@ void ApplyCommand(WorldState& world, const GameCommand& command) {
   case CommandType::interact: {
     const std::optional<std::size_t> index =
         PickFlower(world.flowers, command.ray);
-    if (index.has_value()) {
-      WaterFlower(world.flowers[*index]);
+    if (index.has_value() && WaterFlower(world.flowers[*index])) {
+      ++world.water_actions;
     }
     break;
   }
