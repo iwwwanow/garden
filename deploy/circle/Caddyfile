@@ -1,0 +1,13 @@
+{
+	admin off
+}
+
+# Wildcard site address: outer Caddy keeps the original Host (circle.garden.iwwwanow.ru), so the inner
+# server must match any host; bind keeps it on loopback only.
+http://:{$CIRCLE_PORT:8099} {
+	bind 127.0.0.1
+	root * /srv
+	encode gzip zstd
+	try_files {path} /index.html
+	file_server
+}

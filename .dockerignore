@@ -1,7 +1,10 @@
 **/node_modules
 **/dist
-apps/client.circle/.vite
-apps/server.cube/data
+apps/circle/.vite
+apps/server/data
+apps/client.sphere/.cache
+apps/client.sphere/build-native
+apps/client.sphere/build-web
 **/.env
 !**/.env.example
 **/*.db

@@ -1,20 +1,32 @@
-.PHONY: dev dev-db server circle sphere sphere-web migrate-up migrate-down
+.PHONY: dev server circle typecheck lint test build sphere sphere-web image-test image-server image-circle image-sphere
 
-# Start full stack (postgres + server + circle)
+# Start dev stack (server + circle, SQLite in apps/server/data)
 dev:
 	docker compose up
 
-# Start only postgres (useful for local server dev)
-dev-db:
-	docker compose up postgres
-
 # Run Go server locally with hot-reload
 server:
-	cd apps/server.cube && air
+	cd apps/server && air
 
-# Run 2D client (circle) locally
+# Run React client (circle) locally
 circle:
-	cd apps/client.circle && pnpm dev
+	cd apps/circle && bun run dev
+
+# Client checks
+typecheck:
+	cd apps/circle && bun run typecheck
+
+lint:
+	cd apps/circle && bun run lint
+
+# Server + client tests
+test:
+	cd apps/server && go vet ./... && go test ./...
+	cd apps/circle && bun run typecheck && bun run lint && bun run test
+
+build:
+	cd apps/server && go build ./...
+	cd apps/circle && bun run build
 
 # Build and run 3D client (sphere, native)
 sphere:
@@ -24,9 +36,15 @@ sphere:
 sphere-web:
 	$(MAKE) -C apps/client.sphere web
 
-# DB migrations
-migrate-up:
-	cd apps/server.cube && goose -dir migrations postgres "$(DATABASE_URL)" up
+# Docker targets; NODE_AUTH_TOKEN is exported by the caller
+image-test:
+	docker build --secret id=npm_token,env=NODE_AUTH_TOKEN --target test .
 
-migrate-down:
-	cd apps/server.cube && goose -dir migrations postgres "$(DATABASE_URL)" down
+image-server:
+	docker build --secret id=npm_token,env=NODE_AUTH_TOKEN --target server-runtime -t garden-server .
+
+image-circle:
+	docker build --secret id=npm_token,env=NODE_AUTH_TOKEN --target circle-runtime -t garden-circle .
+
+image-sphere:
+	docker build --target sphere-runtime -t garden-sphere .

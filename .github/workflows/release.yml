@@ -1,0 +1,134 @@
+name: Release
+
+# any branch → test; master → test → release → docker images (docs/planning + xtc-toaster template)
+on:
+  push:
+    branches:
+      - "**"
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  packages: write
+  id-token: write
+
+jobs:
+  test:
+    name: Server & client checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26.2"
+          cache-dependency-path: apps/server/go.sum
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+
+      - name: Server vet & tests
+        working-directory: apps/server
+        env:
+          CGO_ENABLED: "0"
+        run: go vet ./... && go test ./...
+
+      - name: Client install
+        working-directory: apps/circle
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bun install --frozen-lockfile
+
+      - name: OpenAPI spec & generated types up to date
+        run: |
+          ./scripts/generate-openapi.sh
+          test -f docs/openapi.json
+          git ls-files --error-unmatch docs/openapi.json
+          git diff --exit-code -- docs/openapi.json
+          (cd apps/circle && bun run generate:api)
+          test -f apps/circle/src/infrastructure/generated/openapi.types.ts
+          git ls-files --error-unmatch apps/circle/src/infrastructure/generated/openapi.types.ts
+          git diff --exit-code -- apps/circle/src/infrastructure/generated/openapi.types.ts
+
+      - name: Client typecheck, lint, test & build
+        working-directory: apps/circle
+        run: bun run typecheck && bun run lint && bun run test && bun run build
+
+  release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/master'
+    outputs:
+      new_release_published: ${{ steps.release.outputs.new_release_published }}
+      new_release_version: ${{ steps.release.outputs.new_release_version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Release
+        id: release
+        uses: cycjimmy/semantic-release-action@v6
+        with:
+          extra_plugins: |
+            @semantic-release/commit-analyzer
+            @semantic-release/release-notes-generator
+            @semantic-release/github
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    name: Build & push server and circle images
+    runs-on: ubuntu-latest
+    needs: release
+    if: needs.release.outputs.new_release_published == 'true'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push garden-server
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: server-runtime
+          platforms: linux/amd64
+          push: true
+          secrets: |
+            npm_token=${{ secrets.GITHUB_TOKEN }}
+          build-args: |
+            APP_VERSION=${{ needs.release.outputs.new_release_version }}
+          tags: |
+            ghcr.io/iwwwanow/garden-server:${{ needs.release.outputs.new_release_version }}
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,scope=server,mode=max
+
+      - name: Build and push garden-circle
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: circle-runtime
+          platforms: linux/amd64
+          push: true
+          secrets: |
+            npm_token=${{ secrets.GITHUB_TOKEN }}
+          build-args: |
+            APP_VERSION=${{ needs.release.outputs.new_release_version }}
+          tags: |
+            ghcr.io/iwwwanow/garden-circle:${{ needs.release.outputs.new_release_version }}
+          cache-from: type=gha,scope=circle
+          cache-to: type=gha,scope=circle,mode=max

@@ -1,57 +1,42 @@
+# dev stack: sources are mounted, server restarts on change (air), circle is the vite dev server.
+# DB is SQLite in ./apps/server/data (bind mount); no Postgres service.
 services:
-  postgres:
-    image: postgres:17.9
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-garden}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-garden}
-      POSTGRES_DB: ${POSTGRES_DB:-garden}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-garden}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
   server:
     image: golang:1.26.2-bookworm
     working_dir: /app
     command: sh -c "go install github.com/air-verse/air@v1.62.0 && air"
     volumes:
-      - ./apps/server.cube:/app
+      - ./apps/server:/app
       - go_cache:/root/.cache/go-build
       - go_mod:/go/pkg/mod
     ports:
       - "8080:8080"
-    env_file:
-      - .env.example
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-garden}:${POSTGRES_PASSWORD:-garden}@postgres:5432/${POSTGRES_DB:-garden}?sslmode=disable
-    depends_on:
-      postgres:
-        condition: service_healthy
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DB_PATH: /data/garden.db
+      JWT_SECRET: ${JWT_SECRET:-change-me-for-local-development}
     restart: unless-stopped
 
   circle:
-    image: node:22.16.0-alpine3.22
+    image: oven/bun:1.4.2
     working_dir: /app
-    command: sh -c "corepack enable && pnpm install && pnpm dev --host 0.0.0.0"
+    command: sh -c "bun install --frozen-lockfile && bun run dev --host 0.0.0.0 --port 5173"
     volumes:
-      - ./apps/client.circle:/app
+      - ./apps/circle:/app
       - circle_nm:/app/node_modules
     ports:
       - "5173:5173"
     environment:
-      VITE_API_URL: http://server:8080
+      SERVER_HOST: server:8080
+      # @iwwwanow/eslint-config comes from GitHub Packages; export NODE_AUTH_TOKEN before `docker compose up`
+      NODE_AUTH_TOKEN: ${NODE_AUTH_TOKEN:-}
     depends_on:
       - server
     restart: unless-stopped
 
 volumes:
-  postgres_data:
   go_cache:
   go_mod:
   circle_nm:

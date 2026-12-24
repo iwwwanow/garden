@@ -1,19 +1,16 @@
+# Go
+apps/server/tmp/
+apps/server/bin/
+apps/server/data/
 
-
-# server
-apps/server.cube/tmp/
-apps/server.cube/bin/
-
-# Node / pnpm
+# Node / Bun
 node_modules/
-.pnpm-store/
-pnpm-lock.yaml
 .npmrc
+!apps/circle/.npmrc
 
-# circle
-apps/client.circle/.svelte-kit/
-apps/client.circle/build/
-apps/client.circle/.env
+# Vite (circle)
+apps/circle/dist/
+apps/circle/.env
 
 # sphere
 apps/client.sphere/build-native/

@@ -1,7 +1,7 @@
 ---
-status: open
-topics: [circle, ui, svelte]
+status: done
+topics: [circle, ui, react, kumo]
 ---
 # 2026-12-20 — UI-киты для circle
 
-Кандидаты UI-китов для `circle`: Konsta UI (Svelte) отмечен особенно — наиболее простой по виду и подходящий под TMA-эстетику; Frutiger.js интересен, но в Svelte пригодится только pure CSS-часть, нужно будет перебрать; 7.css прикольный (Windows 7/Vista-глянец, ближе всего к Aero), но для мобильного интерфейса неиспользуем; Kumo тоже неплох. Решение будет приниматься ближе к делу, сейчас только зафиксированы кандидаты. Контекст ревизии — `journal/backlog/2026-12-20_circle-server-revision.md`.
+Решение 2026-12-21: выбран `@cloudflare/kumo` (React + Base UI + Tailwind v4) вместе с переписыванием `circle` на React; Konsta/Frutiger/7.css не используются. Итог — `journal/backlog/2026-12-20_circle-react-kumo.md`, `journal/diary/2026-12-21_circle-react-kumo-deploy.md`.
