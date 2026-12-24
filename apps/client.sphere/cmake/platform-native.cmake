@@ -1,6 +1,7 @@
 set(SPHERE_PLATFORM_SOURCE
     src/infrastructure/platform/asset_path_native.cpp
     src/infrastructure/platform/touch_cancel_native.cpp
+    src/infrastructure/platform/window_config_native.cpp
 )
 set(SPHERE_PLATFORM_DEFINITIONS
     SPHERE_PLATFORM_NATIVE

@@ -6,7 +6,7 @@
     <title>Sphere</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-      canvas { display: block; width: 100vw; height: 100vh; background: #000; }
+      canvas { display: block; background: #000; }
       #output {
         position: fixed; left: 0; right: 0; bottom: 0;
         margin: 0; padding: 2px 6px;
@@ -21,6 +21,13 @@
     <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
     <pre id="output">loading...</pre>
     <script>
+      var canvasElement = document.getElementById('canvas');
+      function syncCanvasSize() {
+        canvasElement.style.width = window.innerWidth + 'px';
+        canvasElement.style.height = window.innerHeight + 'px';
+      }
+      window.addEventListener('resize', syncCanvasSize);
+      syncCanvasSize();
       var outputElement = document.getElementById('output');
       function appendOutput(text) {
         outputElement.textContent += '\n' + text;

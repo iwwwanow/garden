@@ -11,6 +11,7 @@
 #include "flower_renderer.h"
 #include "game/world.h"
 #include "infrastructure/platform/asset_path.h"
+#include "infrastructure/platform/window_config.h"
 #include "obstacle_renderer.h"
 #include "orbit_camera.h"
 
@@ -23,6 +24,7 @@ int main() {
   constexpr Color kFloor{224, 224, 224, 255};
   constexpr Color kSphere{83, 83, 83, 255};
 
+  ConfigurePlatformWindow();
   InitWindow(screen_width, screen_height, "Sphere");
   SetTargetFPS(60);
 
