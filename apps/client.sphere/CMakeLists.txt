@@ -56,8 +56,16 @@ function(sphere_configure_target target)
     endif()
 endfunction()
 
-# Системная raylib (Arch-пакет) для native; для web — собранная в .cache/raylib-web-6.2
+# raylib 6.2 из закреплённой сборки из исходников (см. scripts/build-raylib.sh)
 find_package(raylib CONFIG REQUIRED)
+set(SPHERE_PINNED_RAYLIB_PREFIX
+    "${CMAKE_CURRENT_SOURCE_DIR}/.cache/raylib-6.2/prefix-${SPHERE_PLATFORM}/")
+string(FIND "${raylib_DIR}" "${SPHERE_PINNED_RAYLIB_PREFIX}" _sphere_raylib_prefix_pos)
+if(NOT _sphere_raylib_prefix_pos EQUAL 0)
+    message(FATAL_ERROR
+        "raylib must come from the pinned source build in ${SPHERE_PINNED_RAYLIB_PREFIX} "
+        "(found ${raylib_DIR}). Run: make -C apps/client.sphere ${SPHERE_PLATFORM}-raylib")
+endif()
 
 # Учебная CLI-утилита (только native)
 if(SPHERE_PLATFORM STREQUAL "native")

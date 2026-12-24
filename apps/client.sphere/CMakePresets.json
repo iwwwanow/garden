@@ -9,7 +9,8 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "g++",
-        "SPHERE_PLATFORM": "native"
+        "SPHERE_PLATFORM": "native",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/.cache/raylib-6.2/prefix-native"
       }
     },
     {
@@ -20,7 +21,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "SPHERE_PLATFORM": "web",
-        "CMAKE_PREFIX_PATH": "${sourceDir}/.cache/raylib-web-6.2/prefix",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/.cache/raylib-6.2/prefix-web",
         "CMAKE_FIND_ROOT_PATH_MODE_PACKAGE": "BOTH"
       }
     }
