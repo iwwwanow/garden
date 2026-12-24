@@ -4,7 +4,7 @@ mode: default
 topics: [cpp, raylib, game, sphere, collisions]
 started_at: 2026-12-24T18:44:00+03:00
 deadline: 2026-12-24T20:14:00+03:00
-finished_at: 2026-12-24T18:53:00+03:00
+finished_at: 2026-12-24T18:55:15+03:00
 ---
 # 2026-12-24 — запуск: Sphere, мир, препятствия и коллизии (пункт 7)
 
@@ -38,6 +38,8 @@ finished_at: 2026-12-24T18:53:00+03:00
 - 18:51 — шаг 8: `git diff 7c16a661` — `commands.h` и `input/` без изменений, в `world.h` только `obstacle`-инклюд и поле `obstacles`; `kCollisionSubstep`/`kMaxResolveIterations` в `collision.h`.
 - 18:50–18:52 — по указанию владельца удалены упоминания `planning.md` из скиллов (`start-plan`, `log-backlog-note`, `audit-project-architecture`) и `references/docs-layout.md`; в репозитории обновлены `CLAUDE.md` и активный план, `journal/planning.md` удалён.
 - 18:53 — шаги 1–4, 6, 8 отмечены в плане; локальный коммит кода и документов выполнен (без push).
+- 18:54 — свежий `code-reviewer` проверил diff: существенных замечаний к коллизиям нет; находка про `DrawCylinder` отклонена проверкой по исходнику raylib 6.2 (`rmodels.c`, строки 588–612: основание на `position.y`, рисование вверх от `y=0`) — код рендера соответствует; низкие замечания про сходимость при перекрытиях и dt < 0.25 мс вне текущей раскладки/риска, raycast полива вне области пункта 7.
+- 18:55 — коммиты: `ebaf4de3` (docs: удаление `journal/planning.md` и чистка упоминаний), `383a804e` (feat(sphere): препятствия и коллизии, план, запуск, итоговая заметка); push не выполнялся.
 
 ## Итог
 
