@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Players water flowers daily, earn FD (Flowering Days) currency, collect seeds, and visit each other's gardens.
 
 Full game logic: `docs/game-logic.md`  
-Development plan: `journal/planning.md`
+Plans: `journal/plans/`
 
 ## Project Structure
 
@@ -17,7 +17,7 @@ apps/server.cube/     # Go REST API
 apps/client.circle/     # Svelte web app + Telegram Mini App (2D client)
 apps/client.sphere/     # 3D client (C++23 + raylib)
 docs/            # reference: game logic, plans
-journal/         # chronology: planning.md
+journal/         # chronology: plans, diary, backlog, runs
 ```
 
 ## Stack
