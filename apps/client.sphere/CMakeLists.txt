@@ -71,9 +71,12 @@ add_executable(${SPHERE_TARGET}
     src/game_main.cpp
     src/game/world.cpp
     src/game/flower.cpp
+    src/game/obstacle.cpp
+    src/game/collision.cpp
     src/character_model.cpp
     src/click_marker.cpp
     src/flower_renderer.cpp
+    src/obstacle_renderer.cpp
     src/orbit_camera.cpp
     src/game/input/input_mapper.cpp
     src/infrastructure/adapters/input/raylib_mouse_input.cpp

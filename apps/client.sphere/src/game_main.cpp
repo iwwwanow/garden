@@ -11,6 +11,7 @@
 #include "flower_renderer.h"
 #include "game/world.h"
 #include "infrastructure/platform/asset_path.h"
+#include "obstacle_renderer.h"
 #include "orbit_camera.h"
 
 int main() {
@@ -71,7 +72,9 @@ int main() {
     DrawPlane({0.0F, 0.0F, 0.0F}, {20.0F, 20.0F}, kFloor);
     DrawGrid(20, 1.0F);
     DrawFlowers(world);
-    // DrawPlane/DrawGrid/DrawFlowers копятся в render batch raylib, а DrawModelEx рисует
+    DrawBoundaryWalls();
+    DrawObstacles(world);
+    // DrawPlane/DrawGrid/DrawFlowers/DrawBoundaryWalls/DrawObstacles копятся в render batch raylib, а DrawModelEx рисует
     // сразу; без сброса batch пол окажется под моделями и в прозрачных
     // пикселях метки будет виден фон вместо пола.
     rlDrawRenderBatchActive();

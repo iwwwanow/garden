@@ -3,28 +3,21 @@
 #include <algorithm>
 #include <cmath>
 
-namespace {
-
-float ClampToFloor(float value) {
-  const float limit = kWorldHalfSize - kSphereRadius;
-  return std::clamp(value, -limit, limit);
-}
-
-} // namespace
+#include "game/collision.h"
 
 WorldState CreateWorld() {
   WorldState world;
   world.position = {0.0F, 0.0F};
   world.target = world.position;
   world.flowers = CreateInitialFlowers();
+  world.obstacles = CreateInitialObstacles();
   return world;
 }
 
 void ApplyCommand(WorldState& world, const GameCommand& command) {
   switch (command.type) {
   case CommandType::move_to:
-    world.target.x = ClampToFloor(command.point.x);
-    world.target.z = ClampToFloor(command.point.z);
+    world.target = ClampToWorldBounds(command.point, kSphereRadius);
     break;
   case CommandType::interact: {
     const std::optional<std::size_t> index =
@@ -45,16 +38,32 @@ void UpdateWorld(WorldState& world, float dt) {
   const float dz = world.target.z - world.position.z;
   const float distance = std::hypot(dx, dz);
   if (distance <= 0.0F) {
-    world.position = world.target;
+    ResolveCollisions(world.position, kSphereRadius, world.obstacles,
+                      world.flowers);
+    world.target = world.position;
     return;
   }
   const float step = kMoveSpeed * std::min(dt, kMaxStep);
-  if (step >= distance) {
-    world.position = world.target;
-    return;
+  const float move = std::min(step, distance);
+  const int substeps =
+      std::max(1, static_cast<int>(std::ceil(move / kCollisionSubstep)));
+  const float substep = move / static_cast<float>(substeps);
+  const GroundPoint start = world.position;
+  for (int i = 0; i < substeps; ++i) {
+    world.position.x += dx / distance * substep;
+    world.position.z += dz / distance * substep;
+    ResolveCollisions(world.position, kSphereRadius, world.obstacles,
+                      world.flowers);
   }
-  world.position.x += dx / distance * step;
-  world.position.z += dz / distance * step;
+  if (step >= distance &&
+      std::hypot(world.target.x - world.position.x,
+                 world.target.z - world.position.z) <= kMoveEpsilon) {
+    world.position = world.target;
+  }
+  if (std::hypot(world.position.x - start.x, world.position.z - start.z) <=
+      kMoveEpsilon) {
+    world.target = world.position;
+  }
 }
 
 GroundPoint SpherePosition(const WorldState& world) {

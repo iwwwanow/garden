@@ -4,6 +4,7 @@
 
 #include "game/commands.h"
 #include "game/flower.h"
+#include "game/obstacle.h"
 
 inline constexpr float kWorldHalfSize = 10.0F;
 inline constexpr float kSphereRadius = 0.5F;
@@ -15,6 +16,7 @@ struct WorldState {
   GroundPoint position;
   GroundPoint target;
   std::vector<Flower> flowers;
+  std::vector<Obstacle> obstacles;
 };
 
 WorldState CreateWorld();
