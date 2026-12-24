@@ -74,3 +74,44 @@ EXPOSE 8099
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget -q -O /dev/null "http://127.0.0.1:8099/" || exit 1
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+
+# Sphere WASM client: pinned Emscripten 7.0.5, pinned CMake/Ninja and raylib 6.2 source build.
+FROM emscripten/emsdk:7.0.5 AS sphere-build
+ARG CMAKE_VERSION=4.5.2
+ARG CMAKE_SHA256=0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a
+ARG NINJA_VERSION=1.13.2
+ARG NINJA_SHA256=5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6
+RUN set -eux; \
+    curl -fsSL -o /tmp/cmake.tar.gz "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"; \
+    echo "${CMAKE_SHA256}  /tmp/cmake.tar.gz" | sha256sum -c -; \
+    mkdir -p /opt/cmake; \
+    tar -xzf /tmp/cmake.tar.gz -C /opt/cmake --strip-components=1; \
+    ln -s /opt/cmake/bin/cmake /usr/local/bin/cmake; \
+    ln -s /opt/cmake/bin/ctest /usr/local/bin/ctest; \
+    ln -s /opt/cmake/bin/cpack /usr/local/bin/cpack; \
+    curl -fsSL -o /tmp/ninja.zip "https://github.com/ninja-build/ninja/releases/download/v${NINJA_VERSION}/ninja-linux.zip"; \
+    echo "${NINJA_SHA256}  /tmp/ninja.zip" | sha256sum -c -; \
+    unzip -q /tmp/ninja.zip -d /opt/ninja; \
+    ln -s /opt/ninja/ninja /usr/local/bin/ninja; \
+    rm -f /tmp/cmake.tar.gz /tmp/ninja.zip; \
+    cmake --version; \
+    ninja --version
+WORKDIR /src/apps/client.sphere
+COPY apps/client.sphere/scripts ./scripts
+RUN chmod +x scripts/build-raylib.sh && ./scripts/build-raylib.sh web
+COPY apps/client.sphere ./
+RUN emcmake cmake --preset web && cmake --build build-web
+
+FROM caddy:2.11.7-alpine AS sphere-runtime
+RUN setcap -r /usr/bin/caddy
+COPY --from=sphere-build /src/apps/client.sphere/build-web/sphere_web.html /src/apps/client.sphere/build-web/sphere_web.js /src/apps/client.sphere/build-web/sphere_web.wasm /src/apps/client.sphere/build-web/sphere_web.data /srv/
+COPY deploy/sphere/Caddyfile /etc/caddy/Caddyfile
+ENV SPHERE_PORT=8100 \
+    HOME=/tmp \
+    XDG_CONFIG_HOME=/tmp/caddy/config \
+    XDG_DATA_HOME=/tmp/caddy/data
+USER 65534:65534
+EXPOSE 8100
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${SPHERE_PORT}/" || exit 1
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

@@ -1,0 +1,14 @@
+{
+	admin off
+}
+
+# Static sphere WASM client; outer Caddy keeps the original Host, so match any host; bind keeps it on loopback only.
+http://:{$SPHERE_PORT:8100} {
+	bind 127.0.0.1
+	root * /srv
+	encode gzip zstd
+	@root path /
+	rewrite @root /sphere_web.html
+	try_files {path} /sphere_web.html
+	file_server
+}

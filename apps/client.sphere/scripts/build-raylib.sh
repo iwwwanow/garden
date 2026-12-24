@@ -15,7 +15,8 @@ PREFIX_DIR="$CACHE_DIR/prefix-$PLATFORM"
 
 RAYLIB_TAG="6.2"
 RAYLIB_COMMIT="02566453880e06bec97f5b8160fa6fe1e98397ca"
-EMSCRIPTEN_VERSION="7.0.5-git (8a4769663e53a3b44b1da03809cb079b45e032a4)"
+EMSCRIPTEN_VERSION="7.0.5"
+EMSCRIPTEN_COMMIT="8a4769663e53a3b44b1da03809cb079b45e032a4"
 
 mkdir -p "$CACHE_DIR"
 if [ ! -d "$SRC_DIR/.git" ]; then
@@ -35,14 +36,12 @@ if [ "$PLATFORM" = "web" ]; then
   fi
   command -v emcmake >/dev/null || { echo "emcmake not found" >&2; exit 1; }
   emcc_version="$(emcc --version)"
-  case "$emcc_version" in
-    *"$EMSCRIPTEN_VERSION"*) ;;
-    *)
-      echo "emscripten version mismatch: expected $EMSCRIPTEN_VERSION" >&2
-      printf '%s\n' "$emcc_version" >&2
-      exit 1
-      ;;
-  esac
+  emcc_first_line="$(printf '%s\n' "$emcc_version" | head -n 1)"
+  if [[ ! "$emcc_first_line" =~ [[:space:]]7\.0\.5(-git)?[[:space:]]\(${EMSCRIPTEN_COMMIT}\)$ ]]; then
+    echo "emscripten version mismatch: expected ${EMSCRIPTEN_VERSION} (${EMSCRIPTEN_COMMIT})" >&2
+    printf '%s\n' "$emcc_first_line" >&2
+    exit 1
+  fi
   emcmake cmake -S "$SRC_DIR" -B "$BUILD_DIR" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DPLATFORM=Web \
