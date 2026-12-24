@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 topics: [cpp, raylib, game, sphere, collisions]
 ---
 # 2026-12-24 — Итог запуска: препятствия и коллизии Sphere (пункт 7)
