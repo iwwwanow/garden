@@ -83,7 +83,7 @@ export function DevPanel() {
 
   return (
     <details
-      className="fixed bottom-[110px] left-2 z-40 max-w-[260px] rounded-lg border border-kumo-line bg-kumo-base p-2 text-xs text-kumo-default shadow-lg"
+      className="app-dev-panel"
       open={open}
       onToggle={(event) => setOpen((event.target as HTMLDetailsElement).open)}
     >
