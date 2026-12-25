@@ -26,19 +26,18 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-# uiu gray palette steps used for the flat faceted shading (GRAY-44..GRAY-85).
+# uiu gray palette steps used for the flat faceted shading (GRAY-58..GRAY-85).
 # Values are stored as palette sRGB bytes in the linear COLOR_0 channel: raylib
 # multiplies raw vertex colors in its default shader without an sRGB conversion,
 # so writing the palette byte as the linear value displays the exact palette tone.
 FLAT_PALETTE = (
-    ('GRAY-44', 83),
     ('GRAY-58', 122),
     ('GRAY-72', 164),
     ('GRAY-85', 206),
 )
 # Fixed light direction in Blender model space (upper front-left light).
 FLAT_LIGHT_DIRECTION = Vector((-0.35, -0.55, 0.75)).normalized()
-FLAT_TONE_THRESHOLDS = (0.35, 0.55, 0.75)
+FLAT_TONE_THRESHOLDS = (0.4, 0.68)
 
 
 def parse_args() -> argparse.Namespace:
