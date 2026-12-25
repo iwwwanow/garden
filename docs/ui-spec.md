@@ -301,7 +301,7 @@ Kumo объявляет семантические токены и в `@theme`, 
 | `seed` | `Plant` | нет |
 | `herbarium` | `Scroll` | нет |
 
-**Основа:** Kumo `LayerCard` + круглый бейдж-иконка; пропорция `aspect-ratio: 188 / 286` (ширина/высота, не фиксированные px), фон `--color-kumo-base`, граница `--color-kumo-line`, радиус `--app-radius-lg`, тень `--app-shadow-sm`; медиа-плашка `--app-botanical-bg`, изображение `max-width: 88%`, `max-height: 86%`, `object-fit: contain`, `mix-blend-mode: screen`; заголовок `text-kumo-subtle`; `highlighted` — брендовое кольцо (2px `--color-kumo-brand`), как в утверждённом прототипе; плейсхолдер без изображения — иконка `Flower` на плашке; кликабельная карточка (`RouterLink`, если передан `to`).
+**Основа:** Kumo `LayerCard` + круглый бейдж-иконка; пропорция `aspect-ratio: 188 / 286` (ширина/высота, не фиксированные px), фон `--color-kumo-base`, граница `--color-kumo-line`, радиус `--app-radius-lg`, тень `--app-shadow-sm`; медиа-плашка `--app-botanical-bg`, изображение `max-width: 88%`, `max-height: 86%`, `object-fit: contain`, `mix-blend-mode: screen`; заголовок `text-kumo-subtle`; `highlighted` — брендовое кольцо (2px inset `--color-kumo-brand`), как в утверждённом прототипе; плейсхолдер без изображения — иконка `Flower` на плашке; кликабельная карточка (`RouterLink`, если передан `to`).
 
 ---
 
@@ -316,7 +316,7 @@ Kumo объявляет семантические токены и в `@theme`, 
 | `secondary` | secondary (светлая с обводкой) | Посадить цветок в HeroBanner, второстепенные действия |
 | `muted` | secondary | Скрыть, неактивные действия |
 
-Ширина `100%` (без прежнего ограничения ширины), высота 48px, радиус `--app-radius-md` (14px), отступы 0 18px, типографика 15px/600, иконка в children 18px (`gap: 8px`); primary/confirm — сплошной UIU blue с hover UIU blue-dark (без градиентного дефолта Kumo), secondary — светлый фон, обводка `--app-line-strong`, hover `--color-kumo-fill-hover`. Кастомные CSS-классы и `!important` для кнопок не используются.
+Ширина `100%` (без прежнего ограничения ширины), высота 48px, радиус `--app-radius-md` (14px), отступы 0 18px, типографика 15px/600, иконка в children 18px (`gap: 8px`); primary/confirm — сплошной UIU blue с hover UIU blue-dark (без градиентного дефолта Kumo), secondary — светлый фон, обводка `--app-line-strong`, hover `--color-kumo-fill-hover`. Для кнопок используются классы `.app-action-button*` на токенах, без `!important`.
 
 ---
 
