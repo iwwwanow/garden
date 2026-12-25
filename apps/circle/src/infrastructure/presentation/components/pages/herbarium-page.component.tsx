@@ -3,6 +3,7 @@ import { Badge } from "@cloudflare/kumo/components/badge";
 import { Empty } from "@cloudflare/kumo/components/empty";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
+import { Scroll } from "@phosphor-icons/react";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { FlowerCard } from "../flower-card.component";
@@ -42,7 +43,9 @@ export function HerbariumPage() {
 
       {featured && featuredTemplate ? (
         <div className="relative mx-auto w-full max-w-[336px]">
-          <Badge variant="outline" className="absolute left-2 top-2 z-10">[H]</Badge>
+          <Badge variant="outline" className="absolute left-2 top-2 z-10">
+            <Scroll size={14} weight="regular" aria-hidden="true" />
+          </Badge>
           <RouterLink to={`/herbarium/${featured.id}`}>
             <img
               className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"

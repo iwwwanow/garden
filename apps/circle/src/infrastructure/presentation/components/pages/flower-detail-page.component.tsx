@@ -4,9 +4,11 @@ import { Badge } from "@cloudflare/kumo/components/badge";
 import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
+import { Bell, Drop, Flower } from "@phosphor-icons/react";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 import { formatDate } from "../../utils";
@@ -69,12 +71,14 @@ export function FlowerDetailPage() {
     <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
       <div className="px-5 py-4">
         owner:{" "}
-        <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="plain">
+        <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="inline">
           @{owner.username}
         </Link>
       </div>
       <div className="relative mx-auto w-full max-w-[336px]">
-        <Badge variant="outline" className="absolute left-2 top-2 z-10">✿</Badge>
+        <Badge variant="outline" className="absolute left-2 top-2 z-10">
+          <Flower size={14} weight="regular" aria-hidden="true" />
+        </Badge>
         <img
           className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"
           src={FlowerMapper.imageUrl(template.image_path)}
@@ -92,9 +96,7 @@ export function FlowerDetailPage() {
         {flower.is_dried ? (
           <div>
             Умер: {formatDate(flower.dried_at)} ·{" "}
-            <Link render={<RouterLink to={`/herbarium/${flower.id}`} />} variant="plain">
-              в гербарий →
-            </Link>
+            <ArrowLink to={`/herbarium/${flower.id}`}>в гербарий</ArrowLink>
           </div>
         ) : null}
       </div>
@@ -107,10 +109,12 @@ export function FlowerDetailPage() {
       {!flower.is_dried ? (
         <div className="flex w-full flex-col items-center gap-3 px-5">
           <ActionButton variant="confirm" onClick={water} loading={busy}>
-            [P] Полить
+            <Drop weight="fill" aria-hidden="true" />
+            Полить
           </ActionButton>
           <ActionButton variant="primary" onClick={requestWatering} loading={busy}>
-            [Z] Запросить полив
+            <Bell weight="regular" aria-hidden="true" />
+            Запросить полив
           </ActionButton>
         </div>
       ) : null}

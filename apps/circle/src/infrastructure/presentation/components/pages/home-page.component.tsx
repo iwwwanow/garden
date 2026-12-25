@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { Empty } from "@cloudflare/kumo/components/empty";
-import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
 import { FlowerMapper, GardenMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { HeroBanner } from "../hero-banner.component";
+import { ArrowLink } from "../arrow-link.component";
 import { FlowerCard } from "../flower-card.component";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
@@ -106,7 +106,7 @@ export function HomePage() {
           </div>
         )}
         <div className="px-5 py-4">
-          <Link render={<RouterLink to="/seeds" />} variant="plain">Смотреть все →</Link>
+          <ArrowLink to="/seeds">Смотреть все</ArrowLink>
         </div>
       </section>
 
@@ -133,7 +133,7 @@ export function HomePage() {
           </div>
         )}
         <div className="px-5 py-4">
-          <Link render={<RouterLink to="/herbarium" />} variant="plain">Смотреть все →</Link>
+          <ArrowLink to="/herbarium">Смотреть все</ArrowLink>
         </div>
       </section>
     </main>
