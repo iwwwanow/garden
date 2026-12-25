@@ -68,9 +68,9 @@
 
 **Цель:** нативный клиент для своей фермы.
 
-**Стек:** C++23 + raylib 6.2 (см. `journal/plans/2026-12-15_cpp-gpu-track.md`)
+**Стек:** C++23 + raylib 6.2; UI — RmlUi (RML/RCSS, C++17, MIT, адаптер `Rml::RenderInterface` → `rlgl`), решение 2026-12-24 — `journal/backlog/2026-12-24_sphere-ui-platform.md`
 
-- [ ] Tech validation → singleplayer → multiplayer по плану `journal/plans/2026-12-15_cpp-gpu-track.md`
+- [ ] Sphere: мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md`; пункты 1–12 закрыты, открыт 13 (native CI/CD, установщики и публикация — `journal/backlog/2026-12-24_sphere-native-cicd-installers.md`). Пункты 10–11: `journal/backlog/2026-12-24_sphere-context-menu-close.md`, `journal/backlog/2026-12-24_sphere-textures-lighting-close.md`
 
 ---
 
