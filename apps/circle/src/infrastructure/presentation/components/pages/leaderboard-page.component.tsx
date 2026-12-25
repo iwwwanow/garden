@@ -6,6 +6,7 @@ import { Text } from "@cloudflare/kumo/components/text";
 import type { LeaderboardTab } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { UserRow } from "../user-row.component";
+import { PageContainer } from "../../layouts";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 
@@ -30,11 +31,11 @@ export function LeaderboardPage() {
   const activeTab = TABS.find((item) => item.value === tab) ?? TABS[0];
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[150px]">
-      <div className="px-5 py-4">
-        <Text variant="heading" size="lg" as="h1">Рейтинг</Text>
+    <PageContainer className="app-screen--with-sticky">
+      <div className="app-page-head">
+        <h1 className="app-page-title">Рейтинг</h1>
       </div>
-      <div className="px-5 pt-2">
+      <div className="app-page-padding pt-2">
         <Tabs
           variant="underline"
           tabs={TABS.map((item) => ({ value: item.value, label: item.label }))}
@@ -43,12 +44,12 @@ export function LeaderboardPage() {
         />
       </div>
       {loading && !data ? (
-        <div className="flex items-center justify-center px-5 py-4">
+        <div className="app-state">
           <Loader aria-label="Загрузка" />
         </div>
       ) : null}
       {error ? (
-        <div className="px-5 py-4">
+        <div className="app-state app-state--error">
           <Text variant="error" size="sm">{errorText(error)}</Text>
         </div>
       ) : null}
@@ -70,13 +71,13 @@ export function LeaderboardPage() {
             const current = data.entries.find((entry) => entry.user_id === data.profile.user.id);
             if (!current) return null;
             return (
-              <div className="fixed inset-x-0 bottom-[101px] z-20 mx-auto max-w-[402px] border-t border-kumo-line bg-kumo-success-tint">
+              <div className="app-sticky-row">
                 <UserRow entry={current} unit={activeTab?.unit ?? ""} highlight={true} />
               </div>
             );
           })()}
         </>
       ) : null}
-    </main>
+    </PageContainer>
   );
 }

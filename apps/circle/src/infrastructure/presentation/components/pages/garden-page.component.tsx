@@ -8,6 +8,7 @@ import { errorText } from "circle/infrastructure";
 import { HeroBanner } from "../hero-banner.component";
 import { ArrowLink } from "../arrow-link.component";
 import { FlowerCard } from "../flower-card.component";
+import { PageContainer, PageSection, SectionHeader } from "../../layouts";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 import { isWateredToday, phraseCount } from "../../utils";
@@ -23,19 +24,29 @@ export function GardenPage() {
     [services, userId],
   );
 
-  if (!Number.isFinite(userId)) return <div className="mx-auto w-full max-w-[402px] px-5 py-4">Неверный пользователь</div>;
+  if (!Number.isFinite(userId)) {
+    return (
+      <PageContainer>
+        <div className="app-state app-state--error">Неверный пользователь</div>
+      </PageContainer>
+    );
+  }
   if (loading) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
-        <Loader aria-label="Загрузка" />
-      </div>
+      <PageContainer>
+        <div className="app-state">
+          <Loader aria-label="Загрузка" />
+        </div>
+      </PageContainer>
     );
   }
   if (error || !data) {
     return (
-      <div className="mx-auto w-full max-w-[402px] px-5 py-4">
-        <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
-      </div>
+      <PageContainer>
+        <div className="app-state app-state--error">
+          <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
+        </div>
+      </PageContainer>
     );
   }
 
@@ -66,7 +77,7 @@ export function GardenPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
+    <PageContainer>
       <HeroBanner
         username={owner.username}
         fdBalance={owner.fd_balance}
@@ -80,14 +91,12 @@ export function GardenPage() {
         status={status}
       />
 
-      <section>
-        <div className="px-5 py-4">
-          <Text variant="heading" size="lg" as="h2">гербарий</Text>
-        </div>
+      <PageSection>
+        <SectionHeader title="гербарий" action={<ArrowLink to="/home">Мой сад</ArrowLink>} />
         {split.publicHerbarium.length === 0 ? (
           <Empty size="sm" title="Публичный гербарий пуст." />
         ) : (
-          <div className="grid grid-cols-3 gap-2 px-5">
+          <div className="app-page-padding grid grid-cols-3 gap-2">
             {split.publicHerbarium.slice(0, 3).map((flower) => {
               const template = FlowerMapper.templateById(templates, flower.flower_id);
               return (
@@ -102,10 +111,7 @@ export function GardenPage() {
             })}
           </div>
         )}
-        <div className="px-5 py-4">
-          <ArrowLink to="/home">Мой сад</ArrowLink>
-        </div>
-      </section>
-    </main>
+      </PageSection>
+    </PageContainer>
   );
 }

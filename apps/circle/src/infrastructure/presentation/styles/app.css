@@ -800,3 +800,187 @@ a {
   color: var(--text-color-kumo-default);
   box-shadow: var(--app-shadow-md);
 }
+
+/* Page patterns */
+
+.app-page-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--app-space-2);
+  padding: var(--app-space-4) var(--app-page-padding);
+}
+
+.app-page-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--text-color-kumo-strong);
+}
+
+.app-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-3);
+  padding: var(--app-space-4) var(--app-page-padding);
+}
+
+.app-state--error {
+  flex: none;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.app-detail-media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 336px;
+  aspect-ratio: 336 / 446;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-botanical-bg);
+}
+
+.app-detail-media img {
+  display: block;
+  max-width: 88%;
+  max-height: 86%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+
+.app-detail-media-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.app-detail-badge {
+  position: absolute;
+  left: var(--app-space-2);
+  top: var(--app-space-2);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-kumo-hairline);
+  border-radius: 50%;
+  background-color: var(--color-kumo-base);
+  color: var(--app-brand-text);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.app-detail-badge svg {
+  width: 15px;
+  height: 15px;
+}
+
+.app-detail-fd {
+  position: absolute;
+  left: var(--app-space-3);
+  bottom: var(--app-space-3);
+  padding: 2px var(--app-space-2);
+  border-radius: var(--app-radius-md);
+  background-color: color-mix(in srgb, var(--color-kumo-base) 90%, transparent);
+  box-shadow: var(--app-shadow-sm);
+  color: var(--text-color-kumo-default);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.app-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-2);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--text-color-kumo-default);
+}
+
+.app-divider-label {
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  margin: var(--app-space-4) 0 var(--app-space-3);
+  padding-inline: var(--app-page-padding);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--text-color-kumo-default);
+}
+
+.app-divider-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-kumo-line);
+}
+
+.app-form-card {
+  margin: var(--app-space-3) var(--app-page-padding);
+  padding: var(--app-space-4);
+  border: 1px solid var(--color-kumo-line);
+  border-radius: var(--app-radius-lg);
+  background-color: var(--color-kumo-base);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.app-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-3);
+}
+
+.app-list-row {
+  padding: var(--app-space-3) var(--app-page-padding);
+  border-bottom: 1px solid var(--color-kumo-hairline);
+  background-color: var(--color-kumo-base);
+  font-weight: 400;
+}
+
+.app-list-row--unread {
+  background-color: var(--color-kumo-elevated);
+  font-weight: 600;
+}
+
+.app-list-row-date {
+  margin-top: var(--app-space-1);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--text-color-kumo-subtle);
+}
+
+.app-screen--bare {
+  padding-bottom: var(--app-space-6);
+}
+
+.app-screen--with-sticky {
+  padding-bottom: calc(var(--app-content-bottom) + 8px + 56px);
+}
+
+.app-sticky-row {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--app-nav-height) + var(--app-nav-offset) + var(--app-safe-bottom));
+  z-index: 20;
+  width: 100%;
+  max-width: var(--app-screen-max-width);
+  transform: translateX(-50%);
+  border-top: 1px solid var(--color-kumo-line);
+}
