@@ -1,14 +1,13 @@
 <rml>
 <head>
   <title>Sphere context menu</title>
+  <link type="text/rcss" href="theme.rcss"/>
   <link type="text/rcss" href="context_menu.rcss"/>
 </head>
 <body>
   <div id="menu">
-    <div id="title">Цветок</div>
-    <button id="water">Полить</button>
+    <a id="water">Полить</a>
     <div id="state"></div>
-    <button id="close">Закрыть</button>
   </div>
 </body>
 </rml>

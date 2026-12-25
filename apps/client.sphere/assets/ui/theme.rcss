@@ -1,0 +1,36 @@
+/* Sphere UI theme.
+ * Tokens are synced with iwwwanow_uiu (RCSS has no CSS variables, so values are literal here):
+ *   palette.css: GRAY-0 #000, GRAY-28 #292929, GRAY-44 #535353, GRAY-58 #7a7a7a,
+ *     GRAY-72 #a4a4a4, GRAY-85 #cecece, GRAY-91 #e0e0e0, GRAY-94 #ebebeb,
+ *     GRAY-96 #f2f2f2, GRAY-98 #f8f8f8, GRAY-100 #fff; BLUE #009bff; BLUE-DARK #0040ff
+ *   roles.css: surface-modal GRAY-100, border-modal GRAY-28, text GRAY-28,
+ *     text-muted GRAY-44, text-disabled GRAY-72, accent-interactive BLUE
+ *   owo.css: text 14px / line-height 16px, spacing 4px / 8px / 16px (GRID-GAP / 2 / 4)
+ */
+
+body {
+  font-family: "Roboto Condensed";
+  font-size: 14px;
+  line-height: 16px;
+  color: #292929;
+}
+
+/* All interactive elements are links. */
+a {
+  display: block;
+  padding: 8px;
+  color: #009bff;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+a.disabled {
+  color: #a4a4a4;
+}
+
+a.disabled:hover {
+  text-decoration: none;
+}

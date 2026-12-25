@@ -7,58 +7,21 @@ body {
 #menu {
   display: none;
   position: absolute;
-  width: 188px;
-  padding: 8px;
-  background-color: #ebebeb;
-  border-width: 2px;
-  border-color: #535353;
-  color: #000000;
-  font-family: "Liberation Sans";
-  font-size: 16px;
+  /* RmlUi does not shrink-to-fit an absolute block with inline text; 96px fits "Уже полит". */
+  width: 96px;
+  padding: 6px 8px;
+  background-color: #ffffff;
+  border-width: 1px;
+  border-color: #292929;
+  color: #292929;
 }
 
 #menu.open {
   display: block;
 }
 
-#title {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 14px;
-  color: #535353;
-}
-
-#water, #close {
-  display: block;
-  width: 172px;
-  padding: 8px 12px;
-  margin-top: 4px;
-  background-color: #e0e0e0;
-  border-width: 1px;
-  border-color: #535353;
-  color: #000000;
-  font-family: "Liberation Sans";
-  font-size: 16px;
-  text-align: left;
-}
-
-#water:hover, #close:hover {
-  background-color: #cecece;
-}
-
-#water:active, #close:active {
-  background-color: #a4a4a4;
-}
-
-#water:disabled {
-  background-color: #f2f2f2;
-  border-color: #a4a4a4;
-  color: #a4a4a4;
-}
-
 #state {
   display: block;
-  margin-top: 4px;
-  font-size: 13px;
+  padding: 0 8px;
   color: #535353;
 }

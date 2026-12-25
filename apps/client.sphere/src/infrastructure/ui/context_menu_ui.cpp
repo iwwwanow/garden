@@ -18,22 +18,43 @@
 namespace {
 
 constexpr float kMenuMargin = 8.0F;
-constexpr float kMenuFallbackWidth = 188.0F;
-constexpr float kMenuOuterInset = 20.0F;
+
+bool LoadContextMenuFonts() {
+  struct Face {
+    const char* file;
+    Rml::Style::FontStyle style;
+    Rml::Style::FontWeight weight;
+  };
+  const Face faces[] = {
+      {"RobotoCondensed-Regular.ttf", Rml::Style::FontStyle::Normal,
+       Rml::Style::FontWeight::Normal},
+      {"RobotoCondensed-Bold.ttf", Rml::Style::FontStyle::Normal,
+       Rml::Style::FontWeight::Bold},
+      {"RobotoCondensed-LightItalic.ttf", Rml::Style::FontStyle::Italic,
+       static_cast<Rml::Style::FontWeight>(300)},
+      {"RobotoCondensed-BoldItalic.ttf", Rml::Style::FontStyle::Italic,
+       Rml::Style::FontWeight::Bold},
+  };
+  for (const Face& face : faces) {
+    if (!Rml::LoadFontFace(face.file, "Roboto Condensed", face.style,
+                           face.weight)) {
+      std::println(stderr, "[ui] failed to load font: {}", face.file);
+      return false;
+    }
+  }
+  return true;
+}
 
 }  // namespace
 
 struct ContextMenuUi::Impl final : public Rml::EventListener {
-  enum class PendingAction { none, water, close };
-
   std::unique_ptr<RmlUiRenderInterface> render_interface;
   std::unique_ptr<RmlUiSystemInterface> system_interface;
   std::unique_ptr<RmlUiFileInterface> file_interface;
   Rml::Context* context = nullptr;
   Rml::ElementDocument* document = nullptr;
   Rml::Element* menu = nullptr;
-  Rml::Element* water_button = nullptr;
-  Rml::Element* close_button = nullptr;
+  Rml::Element* water_link = nullptr;
   Rml::Element* state_text = nullptr;
   bool available = false;
   bool initialized = false;
@@ -41,18 +62,16 @@ struct ContextMenuUi::Impl final : public Rml::EventListener {
   int screen_height = 0;
   bool left_down_sent = false;
   bool rmb_started_over_menu = false;
-  PendingAction pending = PendingAction::none;
+  bool water_enabled = false;
+  bool water_pending = false;
 
   void ProcessEvent(Rml::Event& event) override {
     Rml::Element* target = event.GetTargetElement();
     if (target == nullptr) {
       return;
     }
-    const Rml::String& id = target->GetId();
-    if (id == "water") {
-      pending = PendingAction::water;
-    } else if (id == "close") {
-      pending = PendingAction::close;
+    if (target->GetId() == "water" && water_enabled) {
+      water_pending = true;
     }
   }
 
@@ -75,13 +94,14 @@ struct ContextMenuUi::Impl final : public Rml::EventListener {
       return;
     }
     if (document != nullptr) {
-      water_button = nullptr;
-      close_button = nullptr;
+      water_link = nullptr;
       state_text = nullptr;
       menu = nullptr;
       document = nullptr;
     }
     context = nullptr;
+    water_enabled = false;
+    water_pending = false;
     Rml::Shutdown();
     initialized = false;
     available = false;
@@ -128,12 +148,9 @@ bool ContextMenuUi::Initialize() {
   }
   impl_->context->SetDensityIndependentPixelRatio(1.0F);
 
-  const char* font_path = "LiberationSans-Regular.ttf";
-  if (!Rml::LoadFontFace(font_path, "Liberation Sans",
-                         Rml::Style::FontStyle::Normal,
-                         Rml::Style::FontWeight::Normal)) {
-    std::println(stderr, "[ui] failed to load font: {}/{}", asset_dir != nullptr ? asset_dir : "",
-                 font_path);
+  if (!LoadContextMenuFonts()) {
+    std::println(stderr, "[ui] failed to load fonts from {}",
+                 asset_dir != nullptr ? asset_dir : "");
     impl_->Shutdown();
     return false;
   }
@@ -147,17 +164,15 @@ bool ContextMenuUi::Initialize() {
     return false;
   }
   impl_->menu = impl_->document->GetElementById("menu");
-  impl_->water_button = impl_->document->GetElementById("water");
-  impl_->close_button = impl_->document->GetElementById("close");
+  impl_->water_link = impl_->document->GetElementById("water");
   impl_->state_text = impl_->document->GetElementById("state");
-  if (impl_->menu == nullptr || impl_->water_button == nullptr ||
-      impl_->close_button == nullptr || impl_->state_text == nullptr) {
+  if (impl_->menu == nullptr || impl_->water_link == nullptr ||
+      impl_->state_text == nullptr) {
     std::println(stderr, "[ui] context menu elements are missing");
     impl_->Shutdown();
     return false;
   }
-  impl_->water_button->AddEventListener("click", impl_.get());
-  impl_->close_button->AddEventListener("click", impl_.get());
+  impl_->water_link->AddEventListener("click", impl_.get());
   impl_->document->Show();
   impl_->menu->SetClass("open", false);
   impl_->available = true;
@@ -238,12 +253,9 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
     ui.rmb_started_over_menu = false;
   }
 
-  if (ui.pending == Impl::PendingAction::water) {
+  if (ui.water_pending) {
     result.water_requested = true;
-    ui.pending = Impl::PendingAction::none;
-  } else if (ui.pending == Impl::PendingAction::close) {
-    result.close_requested = true;
-    ui.pending = Impl::PendingAction::none;
+    ui.water_pending = false;
   }
   if ((result.close_requested || result.water_requested) &&
       ui.left_down_sent) {
@@ -268,17 +280,13 @@ void ContextMenuUi::UpdateAndRender(const WorldState& world) {
   if (menu_open) {
     const Flower& flower =
         world.flowers[*world.context_menu.flower_index];
+    ui.water_enabled = flower.state == FlowerState::unwatered;
+    ui.water_link->SetClass("disabled", !ui.water_enabled);
     if (flower.state == FlowerState::unwatered) {
-      ui.water_button->RemoveAttribute("disabled");
-      ui.water_button->SetInnerRML("Полить");
       ui.state_text->SetInnerRML("");
     } else if (flower.state == FlowerState::watered) {
-      ui.water_button->SetAttribute("disabled", "");
-      ui.water_button->SetInnerRML("Полить");
       ui.state_text->SetInnerRML("Уже полит");
     } else {
-      ui.water_button->SetAttribute("disabled", "");
-      ui.water_button->SetInnerRML("Полить");
       ui.state_text->SetInnerRML("Мёртв");
     }
     ui.menu->SetClass("open", true);
@@ -290,16 +298,14 @@ void ContextMenuUi::UpdateAndRender(const WorldState& world) {
     ui.menu->SetProperty("top", top.c_str());
 
     ui.context->Update();
-    const float menu_width =
-        std::max(kMenuFallbackWidth, ui.menu->GetClientWidth()) +
-        kMenuOuterInset;
-    const float menu_height = ui.menu->GetClientHeight() + kMenuOuterInset;
+    const Rml::Vector2f menu_size =
+        ui.menu->GetBox().GetSize(Rml::BoxArea::Border);
     const float max_x =
-        std::max(kMenuMargin, static_cast<float>(ui.screen_width) - menu_width -
-                                  kMenuMargin);
+        std::max(kMenuMargin, static_cast<float>(ui.screen_width) -
+                                  menu_size.x - kMenuMargin);
     const float max_y =
         std::max(kMenuMargin, static_cast<float>(ui.screen_height) -
-                                  menu_height - kMenuMargin);
+                                  menu_size.y - kMenuMargin);
     const float clamped_x = std::clamp(anchor_x, kMenuMargin, max_x);
     const float clamped_y = std::clamp(anchor_y, kMenuMargin, max_y);
     if (clamped_x != anchor_x || clamped_y != anchor_y) {
@@ -307,8 +313,10 @@ void ContextMenuUi::UpdateAndRender(const WorldState& world) {
       const std::string clamped_top = std::format("{}px", clamped_y);
       ui.menu->SetProperty("left", clamped_left.c_str());
       ui.menu->SetProperty("top", clamped_top.c_str());
+      ui.context->Update();
     }
   } else {
+    ui.water_enabled = false;
     ui.menu->SetClass("open", false);
     ui.context->Update();
   }
