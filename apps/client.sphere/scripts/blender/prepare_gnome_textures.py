@@ -136,12 +136,24 @@ def convert_texture(source: Path, destination: Path) -> tuple[float, float, floa
 def main() -> None:
     args = parse_args()
     interlude = args.interlude.expanduser().resolve()
+    if not interlude.is_dir():
+        raise SystemExit(f'Interlude directory not found: {interlude}')
+    remove_work_dir = False
     if not args.work_dir:
         base = Path('/tmp/opencode') if Path('/tmp/opencode').is_dir() else None
         work_dir = Path(tempfile.mkdtemp(prefix='gnome-textures-', dir=base))
+        remove_work_dir = True
     else:
         work_dir = args.work_dir.resolve()
         work_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        export_gnome(args, interlude, work_dir)
+    finally:
+        if remove_work_dir:
+            shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def export_gnome(args: argparse.Namespace, interlude: Path, work_dir: Path) -> None:
 
     selected = {'idle': args.idle, 'run': args.run}
     if args.cast:

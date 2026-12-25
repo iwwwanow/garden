@@ -16,6 +16,7 @@
         color: #e8e8e8; background: rgba(0, 0, 0, 0.55);
         pointer-events: none;
       }
+      #output.visible { display: block; }
     </style>
   </head>
   <body>
@@ -30,11 +31,15 @@
       window.addEventListener('resize', syncCanvasSize);
       syncCanvasSize();
       var outputElement = document.getElementById('output');
+      if (new URLSearchParams(window.location.search).has('debug')) {
+        outputElement.classList.add('visible');
+      }
       function appendOutput(text) {
         outputElement.textContent += '\n' + text;
         outputElement.scrollTop = outputElement.scrollHeight;
       }
       window.onerror = function (message, source, lineno, colno) {
+        outputElement.classList.add('visible');
         appendOutput('error: ' + message + ' (' + source + ':' + lineno + ':' + colno + ')');
       };
       var Module = {
@@ -47,6 +52,7 @@
         printErr: function () {
           var text = Array.prototype.slice.call(arguments).join(' ');
           console.error(text);
+          outputElement.classList.add('visible');
           appendOutput('err: ' + text);
         }
       };

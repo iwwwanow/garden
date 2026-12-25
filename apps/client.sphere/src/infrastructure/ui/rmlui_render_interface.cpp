@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <filesystem>
 #include <print>
 
 namespace {
@@ -20,7 +21,18 @@ Rml::TextureHandle ToTextureHandle(unsigned int id) {
 
 }  // namespace
 
+RmlUiRenderInterface::RmlUiRenderInterface(std::string asset_dir)
+    : asset_dir_(std::move(asset_dir)) {}
+
 RmlUiRenderInterface::~RmlUiRenderInterface() = default;
+
+std::string RmlUiRenderInterface::Resolve(const Rml::String& source) const {
+  const std::filesystem::path file(source.c_str());
+  if (file.is_absolute()) {
+    return file.string();
+  }
+  return (std::filesystem::path(asset_dir_) / file).string();
+}
 
 Rml::CompiledGeometryHandle RmlUiRenderInterface::CompileGeometry(
     Rml::Span<const Rml::Vertex> vertices, Rml::Span<const int> indices) {
@@ -74,9 +86,10 @@ void RmlUiRenderInterface::ReleaseGeometry(Rml::CompiledGeometryHandle handle) {
 
 Rml::TextureHandle RmlUiRenderInterface::LoadTexture(
     Rml::Vector2i& texture_dimensions, const Rml::String& source) {
-  Image image = LoadImage(source.c_str());
+  const std::string path = Resolve(source);
+  Image image = LoadImage(path.c_str());
   if (image.data == nullptr) {
-    std::println(stderr, "[ui] failed to load image: {}", source.c_str());
+    std::println(stderr, "[ui] failed to load image: {}", path);
     return 0;
   }
   Texture2D texture = LoadTextureFromImage(image);

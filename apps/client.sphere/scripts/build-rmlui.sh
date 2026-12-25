@@ -26,6 +26,7 @@ fi
 actual_commit="$(git -C "$SRC_DIR" rev-parse HEAD)"
 if [ "$actual_commit" != "$RMLUI_COMMIT" ]; then
   echo "RmlUi commit mismatch: expected $RMLUI_COMMIT, got $actual_commit" >&2
+  echo "Remove the cached clone $SRC_DIR and retry." >&2
   exit 1
 fi
 

@@ -2,11 +2,12 @@
 
 #include <RmlUi/Core/RenderInterface.h>
 
+#include <string>
 #include <vector>
 
 class RmlUiRenderInterface final : public Rml::RenderInterface {
  public:
-  RmlUiRenderInterface() = default;
+  explicit RmlUiRenderInterface(std::string asset_dir);
   RmlUiRenderInterface(const RmlUiRenderInterface&) = delete;
   RmlUiRenderInterface& operator=(const RmlUiRenderInterface&) = delete;
   ~RmlUiRenderInterface() override;
@@ -35,5 +36,8 @@ class RmlUiRenderInterface final : public Rml::RenderInterface {
     std::vector<int> indices;
   };
 
+  std::string Resolve(const Rml::String& source) const;
+
+  std::string asset_dir_;
   bool scissor_enabled_ = false;
 };

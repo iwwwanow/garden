@@ -18,7 +18,8 @@
 namespace {
 
 constexpr float kMenuMargin = 8.0F;
-constexpr float kActionButtonWidth = 188.0F;
+constexpr float kMenuFallbackWidth = 188.0F;
+constexpr float kMenuOuterInset = 20.0F;
 
 }  // namespace
 
@@ -103,7 +104,8 @@ bool ContextMenuUi::Initialize() {
   impl_->file_interface =
       std::make_unique<RmlUiFileInterface>(asset_dir != nullptr ? asset_dir : "");
   impl_->system_interface = std::make_unique<RmlUiSystemInterface>();
-  impl_->render_interface = std::make_unique<RmlUiRenderInterface>();
+  impl_->render_interface = std::make_unique<RmlUiRenderInterface>(
+      asset_dir != nullptr ? asset_dir : "");
 
   Rml::SetFileInterface(impl_->file_interface.get());
   Rml::SetSystemInterface(impl_->system_interface.get());
@@ -201,7 +203,10 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
   const bool left_pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
   const bool left_released = IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
   if (!menu_open) {
-    ui.left_down_sent = false;
+    if (ui.left_down_sent) {
+      ui.context->ProcessMouseButtonUp(0, 0);
+      ui.left_down_sent = false;
+    }
   } else {
     if (left_pressed) {
       result.suppress_left = true;
@@ -239,6 +244,11 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
   } else if (ui.pending == Impl::PendingAction::close) {
     result.close_requested = true;
     ui.pending = Impl::PendingAction::none;
+  }
+  if ((result.close_requested || result.water_requested) &&
+      ui.left_down_sent) {
+    ui.context->ProcessMouseButtonUp(0, 0);
+    ui.left_down_sent = false;
   }
   return result;
 }
@@ -280,8 +290,10 @@ void ContextMenuUi::UpdateAndRender(const WorldState& world) {
     ui.menu->SetProperty("top", top.c_str());
 
     ui.context->Update();
-    const float menu_width = std::max(kActionButtonWidth, ui.menu->GetClientWidth());
-    const float menu_height = ui.menu->GetClientHeight();
+    const float menu_width =
+        std::max(kMenuFallbackWidth, ui.menu->GetClientWidth()) +
+        kMenuOuterInset;
+    const float menu_height = ui.menu->GetClientHeight() + kMenuOuterInset;
     const float max_x =
         std::max(kMenuMargin, static_cast<float>(ui.screen_width) - menu_width -
                                   kMenuMargin);
