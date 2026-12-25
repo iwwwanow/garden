@@ -43,10 +43,16 @@ blend — `~/Projects/iwwwanow_garden_local/scripts/prepare_blender.py`). Пер
 blender --background --python apps/client.sphere/scripts/blender/list_actions.py -- \
   --blend /path/to/character.blend
 
-# экспортировать гнома: 2–3 клипа idle/run (+ опциональный cast), GLB со встроенными текстурами
-blender --background --python apps/client.sphere/scripts/blender/export_character_glb.py -- \
+# экспортировать гнома с ЧБ-текстурами из local store (6 материалов/изображений, клипы idle/run/cast)
+blender --background --python apps/client.sphere/scripts/blender/prepare_gnome_textures.py -- \
   --blend ~/Projects/iwwwanow_garden_local/out/blend/dwarf.m.m000.blend \
   --out apps/client.sphere/assets/models/gnome.glb \
+  --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf --cast CastShort_MDwarf
+
+# экспортировать произвольного персонажа: 2–3 клипа idle/run (+ опциональный cast), GLB без текстур
+blender --background --python apps/client.sphere/scripts/blender/export_character_glb.py -- \
+  --blend ~/Projects/iwwwanow_garden_local/out/blend/dwarf.m.m000.blend \
+  --out apps/client.sphere/assets/models/character.glb \
   --idle Wait_Hand_MDwarf --run Run_Hand_MDwarf --cast CastShort_MDwarf
 
 # проверить GLB повторным импортом (меши, анимации, bounds)
@@ -75,8 +81,11 @@ quad-слои с общим материалом; экспортируется `
 
 Подход: в исходном blend десятки actions, поэтому экспорт отбрасывает все лишние actions, переименовывает
 выбранные в стабильные `idle`/`run` (и опциональный `cast`) и экспортирует `export_animation_mode='ACTIONS'` —
-в GLB попадают два клипа idle/run или три с опциональным `cast`. Исходный blend не сохраняется. Ассеты в репозиторий — только `.glb` в
-`assets/models/`; из `interlude/` ничего не извлекается. Новые модели экспортируются тем же скриптом
+в GLB попадают два клипа idle/run или три с опциональным `cast`. Исходный blend не сохраняется. Ассеты моделей в репозиторий — только `.glb` в
+`assets/models/` (UI-ассеты — в `assets/ui/`). `prepare_gnome_textures.py` извлекает готовые текстуры `MDwarf_m000_*` из
+`~/Projects/iwwwanow_garden_local/interlude/systextures/mdwarf.utx` через `umodel`, переводит их в непрозрачный ЧБ
+(диапазон 40..175, p2..p98, `R=G=B`) и встраивает 6 PNG в `gnome.glb` (по одному материалу на меш `b/f/g/l/u/m00_bh`);
+исходные и извлечённые из `interlude/` файлы в репозиторий не коммитятся. Новые модели экспортируются `export_character_glb.py`
 с другими `--blend/--out/--idle/--run` (и при необходимости `--cast`); имена actions не выдумываются, а сначала смотрятся
 `list_actions.py`. Путь к ассету для native задаётся в `cmake/platform-native.cmake` (`SPHERE_MODEL_PATH`
 в `*_native.cpp`), для web — preload в `assets/models/` (`*_web.cpp`).
