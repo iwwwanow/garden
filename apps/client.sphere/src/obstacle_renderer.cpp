@@ -4,9 +4,9 @@
 
 namespace {
 
-// Палитра uiu (theme/palette.css): GRAY-44, GRAY-72
+// Палитра uiu (theme/palette.css): 6 тонов сцены — GRAY-44/58/72/85/91/94.
 constexpr Color kObstacleColor{164, 164, 164, 255};
-constexpr Color kWallColor{83, 83, 83, 255};
+constexpr Color kWallColor{122, 122, 122, 255};
 constexpr float kWallThickness = 0.25F;
 constexpr float kWallHeight = 0.6F;
 constexpr float kWallLength = 2.0F * (kWorldHalfSize + kWallThickness);

@@ -4,11 +4,11 @@
 
 namespace {
 
-// Палитра uiu (theme/palette.css): GRAY-44, GRAY-94, GRAY-28
-// Мёртвый цветок — самый тёмный серый в сцене.
-constexpr Color kFlowerUnwatered{83, 83, 83, 255};
+// Палитра uiu (theme/palette.css): 6 тонов сцены — GRAY-44/58/72/85/91/94.
+// Мёртвый цветок — самый тёмный серый в сцене (GRAY-44).
+constexpr Color kFlowerUnwatered{122, 122, 122, 255};
 constexpr Color kFlowerWatered{235, 235, 235, 255};
-constexpr Color kFlowerDead{41, 41, 41, 255};
+constexpr Color kFlowerDead{83, 83, 83, 255};
 
 Color FlowerColor(FlowerState state) {
   switch (state) {
