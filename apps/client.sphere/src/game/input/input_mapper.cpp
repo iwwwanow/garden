@@ -52,7 +52,7 @@ InputMapper::InputMapper(MouseInputPort& mouse, const ScreenRayPort& screen_ray,
       touch_(touch),
       control_context_(control_context) {}
 
-FrameInput InputMapper::Poll(float dt) {
+FrameInput InputMapper::Poll(float dt, const UiInputState& ui) {
   const MouseInput mouse = mouse_.Poll();
   const TouchInput touch = touch_.Poll();
 
@@ -92,7 +92,7 @@ FrameInput InputMapper::Poll(float dt) {
       }
     }
     if (mouse.right_released) {
-      if (!rmb_dragging_) {
+      if (!rmb_dragging_ && !ui.suppress_right_click) {
         GroundPoint point;
         if (screen_ray_.FloorPointFromScreen(mouse.x, mouse.y, point)) {
           input.commands.push_back(GameCommand{CommandType::move_to, point, {}});
@@ -101,9 +101,14 @@ FrameInput InputMapper::Poll(float dt) {
       rmb_dragging_ = false;
     }
 
-    if (mouse.left_pressed) {
+    if (mouse.left_pressed && !ui.suppress_left) {
       const WorldRay ray = screen_ray_.RayFromScreen(mouse.x, mouse.y);
-      input.commands.push_back(GameCommand{CommandType::interact, {}, ray});
+      if (!ui.available) {
+        input.commands.push_back(GameCommand{CommandType::interact, {}, ray});
+      } else {
+        input.commands.push_back(GameCommand{
+            CommandType::open_context_menu, {}, ray, {mouse.x, mouse.y}});
+      }
     }
   }
 

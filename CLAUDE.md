@@ -53,8 +53,8 @@ make build                # go build ./... and circle bun run build
 make image-test           # docker build --target test (needs NODE_AUTH_TOKEN for GitHub Packages)
 make image-server         # server-runtime image
 make image-circle         # circle-runtime image
-make sphere               # build and run sphere_native (native raylib source build first: make -C apps/client.sphere native-raylib)
-make sphere-web           # build sphere_web WASM (web-raylib first: make -C apps/client.sphere web-raylib)
+make sphere               # build and run sphere_native (first: make -C apps/client.sphere native-raylib native-rmlui)
+make sphere-web           # build sphere_web WASM (first: make -C apps/client.sphere web-raylib web-rmlui)
 make image-sphere         # sphere-runtime image
 
 cd apps/server && go vet ./... && go test ./...

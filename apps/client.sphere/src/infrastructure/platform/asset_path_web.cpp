@@ -6,3 +6,4 @@
 
 const char* ModelAssetPath() { return "assets/models/gnome.glb"; }
 const char* ClickMarkerAssetPath() { return "assets/models/click_marker.glb"; }
+const char* UiAssetDir() { return "assets/ui"; }

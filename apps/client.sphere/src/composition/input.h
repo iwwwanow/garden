@@ -32,4 +32,5 @@ struct InputStack {
 
 InputStack CreateInputStack();
 FrameInput PollInput(InputStack& stack, const Camera3D& camera,
-                     const GroundPoint& player_position, float dt);
+                     const GroundPoint& player_position, float dt,
+                     const UiInputState& ui);

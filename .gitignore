@@ -16,6 +16,7 @@ apps/circle/.env
 apps/client.sphere/build-native/
 apps/client.sphere/build-web/
 apps/client.sphere/.cache/raylib-6.2/
+apps/client.sphere/.cache/rmlui-6.3/
 
 # Env
 .env

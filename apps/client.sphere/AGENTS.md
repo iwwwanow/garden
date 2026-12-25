@@ -19,6 +19,14 @@
 `asset_path.h` и отдельные реализации `*_native.cpp` / `*_web.cpp`; в общих адаптерах только вызовы
 интерфейса. Новые платформенные различия добавлять по той же схеме, а не `#ifdef` в общем коде.
 
+## UI
+
+UI-платформа sphere — RmlUi 6.3 (MIT, pinned-сборка из исходников `scripts/build-rmlui.sh native|web` в `.cache/rmlui-6.3/`).
+UI-ассеты (RML/RCSS, шрифты и лицензии) лежат в `assets/ui/`; рендер и ввод — в `src/infrastructure/ui/`; `src/game/` не знает
+RmlUi и raylib. Для native путь к UI-ассетам задаётся `SPHERE_UI_PATH`/`UiAssetDir()` в `cmake/platform-native.cmake`,
+для web UI-файлы перечислены в `--preload-file` и `LINK_DEPENDS` в `cmake/platform-web.cmake` (обновлять списки при
+добавлении файлов).
+
 ## Скрипты
 
 Если один и тот же ручной сценарий/скрипт используется часто — рекомендовать вынести его в отдельный скрипт

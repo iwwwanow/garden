@@ -1,11 +1,14 @@
-.PHONY: native-configure native-raylib native native-run native-debug native-clean \
-	web-raylib web-configure web web-serve web-clean clean
+.PHONY: native-configure native-raylib native-rmlui native native-run native-debug native-clean \
+	web-raylib web-rmlui web-configure web web-serve web-clean clean
 
 native-configure:
 	cmake --preset native
 
 native-raylib:
 	./scripts/build-raylib.sh native
+
+native-rmlui:
+	./scripts/build-rmlui.sh native
 
 native: native-configure
 	cmake --build build-native
@@ -22,6 +25,9 @@ native-clean:
 web-raylib:
 	./scripts/build-raylib.sh web
 
+web-rmlui:
+	./scripts/build-rmlui.sh web
+
 web-configure:
 	. /etc/profile.d/emscripten.sh && emcmake cmake --preset web
 
@@ -35,4 +41,5 @@ web-clean:
 	rm -rf build-web
 
 clean: native-clean web-clean
-	rm -rf .cache/raylib-6.2/build-* .cache/raylib-6.2/prefix-*
+	rm -rf .cache/raylib-6.2/build-* .cache/raylib-6.2/prefix-* \
+		.cache/rmlui-6.3/build-* .cache/rmlui-6.3/prefix-*

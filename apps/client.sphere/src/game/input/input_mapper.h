@@ -16,7 +16,7 @@ class InputMapper {
               KeyboardInputPort& keyboard, GamepadInputPort& gamepad,
               TouchInputPort& touch, ControlContextPort& control_context);
 
-  FrameInput Poll(float dt);
+  FrameInput Poll(float dt, const UiInputState& ui);
 
  private:
   MouseInputPort& mouse_;

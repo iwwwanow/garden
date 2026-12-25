@@ -12,6 +12,7 @@
 #include "game/world.h"
 #include "infrastructure/platform/asset_path.h"
 #include "infrastructure/platform/window_config.h"
+#include "infrastructure/ui/context_menu_ui.h"
 #include "obstacle_renderer.h"
 #include "orbit_camera.h"
 
@@ -37,6 +38,11 @@ int main() {
     std::println(stderr, "[model] using sphere fallback");
   }
 
+  ContextMenuUi context_menu;
+  if (!context_menu.Initialize()) {
+    std::println(stderr, "[ui] context menu unavailable, using direct LMB interact");
+  }
+
   ClickMarker click_marker;
   if (!click_marker.Load(ClickMarkerAssetPath())) {
     std::println(stderr, "[marker] click marker disabled");
@@ -44,9 +50,20 @@ int main() {
 
   while (!WindowShouldClose()) {
     const float dt = std::min(GetFrameTime(), 0.1F);
+    const UiFrameResult ui = context_menu.ProcessInput(world);
+    const UiInputState ui_input{ui.available, ui.suppress_left,
+                                ui.suppress_right_click};
     const Camera3D camera = OrbitCameraToCamera3D(orbit);
-    const FrameInput frame_input =
-        PollInput(input, camera, SpherePosition(world), dt);
+    FrameInput frame_input =
+        PollInput(input, camera, SpherePosition(world), dt, ui_input);
+    if (ui.water_requested) {
+      frame_input.commands.push_back(
+          GameCommand{CommandType::context_menu_water, {}, {}, {}});
+    }
+    if (ui.close_requested) {
+      frame_input.commands.push_back(
+          GameCommand{CommandType::close_context_menu, {}, {}, {}});
+    }
 
     UpdateOrbitCamera(orbit, frame_input.yaw_delta, frame_input.pitch_delta,
                       frame_input.zoom_delta);
@@ -92,9 +109,12 @@ int main() {
     click_marker.Draw(world, orbit.yaw);
     EndMode3D();
 
+    context_menu.UpdateAndRender(world);
+
     EndDrawing();
   }
 
+  context_menu.Shutdown();
   click_marker.Unload();
   character.Unload();
   CloseWindow();

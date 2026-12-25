@@ -67,6 +67,22 @@ if(NOT _sphere_raylib_prefix_pos EQUAL 0)
         "(found ${raylib_DIR}). Run: make -C apps/client.sphere ${SPHERE_PLATFORM}-raylib")
 endif()
 
+# RmlUi 6.3 из закреплённой сборки из исходников (см. scripts/build-rmlui.sh)
+if(SPHERE_PLATFORM STREQUAL "web" AND NOT TARGET Freetype::Freetype)
+    add_library(Freetype::Freetype INTERFACE IMPORTED)
+    target_compile_options(Freetype::Freetype INTERFACE -sUSE_FREETYPE=1)
+    target_link_libraries(Freetype::Freetype INTERFACE -sUSE_FREETYPE=1)
+endif()
+find_package(RmlUi CONFIG REQUIRED)
+set(SPHERE_PINNED_RMLUI_PREFIX
+    "${CMAKE_CURRENT_SOURCE_DIR}/.cache/rmlui-6.3/prefix-${SPHERE_PLATFORM}/")
+string(FIND "${RmlUi_DIR}" "${SPHERE_PINNED_RMLUI_PREFIX}" _sphere_rmlui_prefix_pos)
+if(NOT _sphere_rmlui_prefix_pos EQUAL 0)
+    message(FATAL_ERROR
+        "RmlUi must come from the pinned source build in ${SPHERE_PINNED_RMLUI_PREFIX} "
+        "(found ${RmlUi_DIR}). Run: make -C apps/client.sphere ${SPHERE_PLATFORM}-rmlui")
+endif()
+
 # Учебная CLI-утилита (только native)
 if(SPHERE_PLATFORM STREQUAL "native")
     add_executable(sphere_cli src/main.cpp)
@@ -87,6 +103,10 @@ add_executable(${SPHERE_TARGET}
     src/obstacle_renderer.cpp
     src/orbit_camera.cpp
     src/game/input/input_mapper.cpp
+    src/infrastructure/ui/context_menu_ui.cpp
+    src/infrastructure/ui/rmlui_render_interface.cpp
+    src/infrastructure/ui/rmlui_system_interface.cpp
+    src/infrastructure/ui/rmlui_file_interface.cpp
     src/infrastructure/adapters/input/raylib_mouse_input.cpp
     src/infrastructure/adapters/input/raylib_keyboard_input.cpp
     src/infrastructure/adapters/input/raylib_gamepad_input.cpp
@@ -103,7 +123,7 @@ if(SPHERE_DEBUG)
     target_sources(${SPHERE_TARGET} PRIVATE src/debug.cpp)
 endif()
 target_include_directories(${SPHERE_TARGET} PRIVATE src)
-target_link_libraries(${SPHERE_TARGET} PRIVATE raylib)
+target_link_libraries(${SPHERE_TARGET} PRIVATE raylib RmlUi::RmlUi)
 
 if(DEFINED SPHERE_PLATFORM_SUFFIX)
     set_target_properties(${SPHERE_TARGET} PROPERTIES SUFFIX "${SPHERE_PLATFORM_SUFFIX}")

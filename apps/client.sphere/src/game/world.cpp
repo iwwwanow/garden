@@ -27,6 +27,35 @@ void ApplyCommand(WorldState& world, const GameCommand& command) {
     }
     break;
   }
+  case CommandType::open_context_menu: {
+    const std::optional<std::size_t> index =
+        PickFlower(world.flowers, command.ray);
+    if (index.has_value()) {
+      world.context_menu.open = true;
+      world.context_menu.flower_index = *index;
+      world.context_menu.screen = command.screen;
+    } else {
+      world.context_menu = ContextMenuState{};
+    }
+    break;
+  }
+  case CommandType::context_menu_water: {
+    if (!world.context_menu.open ||
+        !world.context_menu.flower_index.has_value() ||
+        *world.context_menu.flower_index >= world.flowers.size()) {
+      world.context_menu = ContextMenuState{};
+      break;
+    }
+    Flower& flower = world.flowers[*world.context_menu.flower_index];
+    if (WaterFlower(flower)) {
+      ++world.water_actions;
+      world.context_menu = ContextMenuState{};
+    }
+    break;
+  }
+  case CommandType::close_context_menu:
+    world.context_menu = ContextMenuState{};
+    break;
   }
 }
 
