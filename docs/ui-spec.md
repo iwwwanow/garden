@@ -84,7 +84,7 @@ Kumo объявляет семантические токены и в `@theme`, 
 | Выставить / скрыть | `Eye` / `EyeSlash` | Regular |
 | Поделиться | `ShareNetwork` | Regular |
 | Готово | `Check` | Regular |
-| Уведомления | `Bell` | Regular |
+| Уведомления / запросить полив | `Bell` | Regular |
 
 > Все иконки — SVG-компоненты `@phosphor-icons/react`; размер 20–22px (в бейджах/ссылках — 14–15px), `aria-hidden` у декоративных, подпись у иконочных кнопок через `aria-label`.
 
