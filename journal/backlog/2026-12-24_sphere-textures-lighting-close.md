@@ -4,6 +4,8 @@ topics: [sphere, cpp, raylib, textures, lighting, grayscale, wasm]
 ---
 # 2026-12-24 — Итог пункта 11: текстуры и освещение гнома
 
+Обновление 2026-12-25: растровые текстуры заменены плоскими гранями гнома и общей 6-тоновой палитрой uiu (подтверждена и согласована владельцем 2026-12-25) — `journal/diary/2026-12-25_sphere-gnome-flat-palette.md`.
+
 Пункт 11 мастер-плана `journal/plans/2026-12-20.master.sphere-raylib-game.md` выполнен по плану `journal/plans/2026-12-24_sphere-textures-lighting.md` в запуске `journal/runs/2026-12-24_sphere-context-menu-and-textures.md`. Решение владельца 2026-12-24 (ответ на форму запуска): динамические тени не утверждены; самый простой вариант — готовые запечённые текстуры с тенью на модельке из local-репозитория; цветные привести в ЧБ, контраст согласовать с другими объектами сцены, чтобы модель не выделялась. Бэклог теней `journal/backlog/2026-12-23_sphere-model-shadows.md` переведён в `done`.
 
 Готовые L2-текстуры `~/Projects/iwwwanow_garden_local/interlude/systextures/mdwarf.utx` приведены в ЧБ (нормализация по перцентилям p2..p98 в диапазон `TONE_LOW=40.0`..`TONE_HIGH=175.0`, opaque PNG `R=G=B`), 6 материалов/6 встроенных PNG — в новом `apps/client.sphere/assets/models/gnome.glb` (968 188 байт, SHA256 `2bc0e8a1c7a577454fe214a3d899b258bf85013df6d542d228295d0f40d318de`). Скрипт `apps/client.sphere/scripts/blender/prepare_gnome_textures.py` (Blender 5.3.1 headless): извлечение через `umodel -game=l2 -path=<interlude> -export -png -out=<tmp>/gnome-textures-XXXX -obj=<имя> systextures/mdwarf.utx`, luminance 0.2126R+0.7152G+0.0722B, 6 материалов `gnome_b/f/g/l/bh/u`. Подробности — `journal/diary/2026-12-24_sphere-textures-lighting.md`.

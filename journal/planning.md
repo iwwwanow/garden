@@ -70,7 +70,7 @@
 
 **Стек:** C++23 + raylib 6.2; UI — RmlUi (RML/RCSS, C++17, MIT, адаптер `Rml::RenderInterface` → `rlgl`), решение 2026-12-24 — `journal/backlog/2026-12-24_sphere-ui-platform.md`
 
-- [ ] Sphere: мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md`; пункты 1–12 закрыты, открыт 13 (native CI/CD, установщики и публикация — `journal/backlog/2026-12-24_sphere-native-cicd-installers.md`). Пункты 10–11: `journal/backlog/2026-12-24_sphere-context-menu-close.md`, `journal/backlog/2026-12-24_sphere-textures-lighting-close.md`
+- [ ] Sphere: мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md`; пункты 1–12 закрыты, открыт 13 (native CI/CD, установщики и публикация — `journal/backlog/2026-12-24_sphere-native-cicd-installers.md`). Пункты 10–11: `journal/backlog/2026-12-24_sphere-context-menu-close.md`, `journal/backlog/2026-12-24_sphere-textures-lighting-close.md`; 2026-12-25 растровые текстуры заменены плоскими гранями и общей 6-тоновой палитрой uiu (подтверждена и согласована владельцем) — `journal/diary/2026-12-25_sphere-gnome-flat-palette.md`
 
 ---
 
