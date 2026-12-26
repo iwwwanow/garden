@@ -70,7 +70,7 @@
 
 **Стек:** C++23 + raylib 6.2; UI — RmlUi (RML/RCSS, C++17, MIT, адаптер `Rml::RenderInterface` → `rlgl`), решение 2026-12-24 — `journal/backlog/2026-12-24_sphere-ui-platform.md`
 
-- [ ] Sphere: мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md`; пункты 1–12 закрыты, открыт 13 (native CI/CD, установщики и публикация — `journal/backlog/2026-12-24_sphere-native-cicd-installers.md`). Пункты 10–11: `journal/backlog/2026-12-24_sphere-context-menu-close.md`, `journal/backlog/2026-12-24_sphere-textures-lighting-close.md`; 2026-12-25 растровые текстуры заменены плоскими гранями и общей 6-тоновой палитрой uiu (подтверждена и согласована владельцем) — `journal/diary/2026-12-25_sphere-gnome-flat-palette.md`
+- [x] Sphere: мастер-план `journal/plans/2026-12-20.master.sphere-raylib-game.md` — пункты 1–12 закрыты, мастер-план выполнен; пункт 13 (native CI/CD, установщики и публикация) перенесён в бэклог решением владельца 2026-12-25 (`journal/backlog/2026-12-24_sphere-native-cicd-installers.md`). Пункты 10–11: `journal/backlog/2026-12-24_sphere-context-menu-close.md`, `journal/backlog/2026-12-24_sphere-textures-lighting-close.md`; 2026-12-25 растровые текстуры заменены плоскими гранями и общей 6-тоновой палитрой uiu (подтверждена и согласована владельцем) — `journal/diary/2026-12-25_sphere-gnome-flat-palette.md`
 
 ---
 
@@ -87,6 +87,8 @@
 ---
 
 ## Текущий приоритет
+
+- [ ] Серверный мультиплеер и WebSocket (WS-основа, единый общий сад, минимальные клиенты circle и sphere, логика подключения и просадки FPS) — мастер-план: `journal/plans/2026-12-25.master.server-multiplayer.md` (4 пункта; решения владельца 2026-12-25 влиты); пункт 1: `journal/plans/2026-12-25_server-multiplayer-ws.md`
 
 ```
 ✅ Фаза 0 → ✅ Фаза 1 (Go-сервер, SQLite) → ✅ Фаза 2 (React + Kumo SPA) → 🔄 Фаза 3 (3D, отдельный трек)
