@@ -13,11 +13,12 @@ const (
 )
 
 type Config struct {
-	Host      string
-	Port      string
-	AppEnv    string
-	DBPath    string
-	JWTSecret string
+	Host        string
+	Port        string
+	AppEnv      string
+	DBPath      string
+	WorldDBPath string
+	JWTSecret   string
 }
 
 // Load reads and validates configuration from env. It is called once on startup.
@@ -27,11 +28,12 @@ func Load(env func(string) string) (Config, error) {
 	}
 
 	cfg := Config{
-		Host:      strings.TrimSpace(env("HOST")),
-		Port:      strings.TrimSpace(env("PORT")),
-		AppEnv:    strings.TrimSpace(env("APP_ENV")),
-		DBPath:    strings.TrimSpace(env("DB_PATH")),
-		JWTSecret: env("JWT_SECRET"),
+		Host:        strings.TrimSpace(env("HOST")),
+		Port:        strings.TrimSpace(env("PORT")),
+		AppEnv:      strings.TrimSpace(env("APP_ENV")),
+		DBPath:      strings.TrimSpace(env("DB_PATH")),
+		WorldDBPath: strings.TrimSpace(env("WORLD_DB_PATH")),
+		JWTSecret:   env("JWT_SECRET"),
 	}
 
 	if cfg.Host == "" {
@@ -58,6 +60,13 @@ func Load(env func(string) string) (Config, error) {
 			cfg.DBPath = "/data/garden.db"
 		} else {
 			cfg.DBPath = "./data/garden.db"
+		}
+	}
+	if cfg.WorldDBPath == "" {
+		if cfg.AppEnv == EnvProduction {
+			cfg.WorldDBPath = "/data/world.db"
+		} else {
+			cfg.WorldDBPath = "./data/world.db"
 		}
 	}
 

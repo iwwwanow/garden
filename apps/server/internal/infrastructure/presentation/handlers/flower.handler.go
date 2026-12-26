@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -19,6 +20,7 @@ type FlowerHandler struct {
 	water        *usecases.WaterUseCase
 	plant        *usecases.PlantUseCase
 	requestWater *usecases.RequestWateringUseCase
+	coordinator  *usecases.WorldCoordinator
 }
 
 func NewFlowerHandler(
@@ -28,8 +30,9 @@ func NewFlowerHandler(
 	water *usecases.WaterUseCase,
 	plant *usecases.PlantUseCase,
 	requestWater *usecases.RequestWateringUseCase,
+	coordinator *usecases.WorldCoordinator,
 ) *FlowerHandler {
-	return &FlowerHandler{list: list, get: get, userFlowers: userFlowers, water: water, plant: plant, requestWater: requestWater}
+	return &FlowerHandler{list: list, get: get, userFlowers: userFlowers, water: water, plant: plant, requestWater: requestWater, coordinator: coordinator}
 }
 
 // List godoc
@@ -127,7 +130,10 @@ func (h *FlowerHandler) Water(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	callerID := utils.UserIDFromCtx(r.Context())
-	if err := h.water.Execute(r.Context(), userFlowerID, callerID); err != nil {
+	err = h.coordinator.Mutate(r.Context(), func(ctx context.Context) error {
+		return h.water.Execute(ctx, userFlowerID, callerID)
+	})
+	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrNotFound):
 			writeError(w, http.StatusNotFound, err.Error())
@@ -201,7 +207,12 @@ func (h *FlowerHandler) Plant(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	userID := utils.UserIDFromCtx(r.Context())
-	uf, err := h.plant.Execute(r.Context(), userID, req.FlowerID)
+	var uf *domain.UserFlower
+	err := h.coordinator.Mutate(r.Context(), func(ctx context.Context) error {
+		var err error
+		uf, err = h.plant.Execute(ctx, userID, req.FlowerID)
+		return err
+	})
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrNotFound):

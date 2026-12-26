@@ -11,12 +11,14 @@ import (
 	apprepos "github.com/iwwwanow/garden/apps/server/internal/application/repositories"
 	"github.com/iwwwanow/garden/apps/server/internal/infrastructure/adapters"
 	"github.com/iwwwanow/garden/apps/server/internal/infrastructure/db"
+	"github.com/iwwwanow/garden/apps/server/internal/infrastructure/realtime"
 	sqlrepos "github.com/iwwwanow/garden/apps/server/internal/infrastructure/repositories"
 	"github.com/iwwwanow/garden/apps/server/internal/infrastructure/shared"
 )
 
 type infrastructureModule struct {
 	db            *sql.DB
+	worldDB       *sql.DB
 	users         apprepos.UserRepository
 	flowers       apprepos.FlowerRepository
 	userFlowers   apprepos.UserFlowerRepository
@@ -27,6 +29,7 @@ type infrastructureModule struct {
 	ticks         apprepos.TickRepository
 	transactor    apprepos.Transactor
 	maintenance   apprepos.MaintenanceRepository
+	world         apprepos.WorldRepository
 
 	clock    ports.Clock
 	ids      ports.IDGenerator
@@ -35,12 +38,18 @@ type infrastructureModule struct {
 	logger   ports.Logger
 	redactor *shared.Redactor
 
+	hub          *realtime.Hub
 	flowerAssets fs.FS
 }
 
 func buildInfrastructure(cfg config.Config) (*infrastructureModule, error) {
 	sqlDB, err := db.OpenAndMigrate(context.Background(), cfg.DBPath)
 	if err != nil {
+		return nil, err
+	}
+	worldDB, err := db.OpenWorldAndMigrate(context.Background(), cfg.WorldDBPath)
+	if err != nil {
+		_ = sqlDB.Close()
 		return nil, err
 	}
 
@@ -54,12 +63,14 @@ func buildInfrastructure(cfg config.Config) (*infrastructureModule, error) {
 
 	flowerAssets, err := fs.Sub(assets.Flowers, "flowers")
 	if err != nil {
+		_ = worldDB.Close()
 		_ = sqlDB.Close()
 		return nil, err
 	}
 
 	return &infrastructureModule{
 		db:            sqlDB,
+		worldDB:       worldDB,
 		users:         sqlrepos.NewUserRepository(sqlDB),
 		flowers:       sqlrepos.NewFlowerRepository(sqlDB),
 		userFlowers:   sqlrepos.NewUserFlowerRepository(sqlDB),
@@ -70,12 +81,14 @@ func buildInfrastructure(cfg config.Config) (*infrastructureModule, error) {
 		ticks:         sqlrepos.NewTickRepository(sqlDB),
 		transactor:    sqlrepos.NewTransactor(sqlDB),
 		maintenance:   sqlrepos.NewMaintenanceRepository(sqlDB),
+		world:         sqlrepos.NewWorldRepository(worldDB),
 		clock:         clock,
 		ids:           ids,
 		hasher:        adapters.NewBcryptHasher(),
 		tokens:        tokens,
 		logger:        logger,
 		redactor:      redactor,
+		hub:           realtime.NewHub(logger),
 		flowerAssets:  flowerAssets,
 	}, nil
 }

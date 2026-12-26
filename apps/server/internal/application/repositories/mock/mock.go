@@ -505,6 +505,48 @@ func (r *MaintenanceRepo) ResetUserData(_ context.Context) error {
 	return nil
 }
 
+func (r *MaintenanceRepo) ResetUserGarden(_ context.Context, userID int) error {
+	if r.Flowers != nil {
+		removed := make(map[int]bool)
+		kept := make([]*domain.UserFlower, 0, len(r.Flowers.Flowers))
+		for _, uf := range r.Flowers.Flowers {
+			if uf.UserID == userID {
+				removed[uf.ID] = true
+				continue
+			}
+			kept = append(kept, uf)
+		}
+		r.Flowers.Flowers = kept
+		if r.Waterings != nil {
+			keptW := r.Waterings.Records[:0]
+			for _, w := range r.Waterings.Records {
+				if !removed[w.UserFlowerID] {
+					keptW = append(keptW, w)
+				}
+			}
+			r.Waterings.Records = keptW
+		}
+	}
+	if r.Seeds != nil {
+		for k, s := range r.Seeds.Seeds {
+			if s.UserID == userID {
+				delete(r.Seeds.Seeds, k)
+			}
+		}
+	}
+	if r.Notifications != nil {
+		kept := make([]*domain.Notification, 0, len(r.Notifications.Notifications))
+		for _, n := range r.Notifications.Notifications {
+			if n.UserID == userID {
+				continue
+			}
+			kept = append(kept, n)
+		}
+		r.Notifications.Notifications = kept
+	}
+	return nil
+}
+
 type WateringRequestRepo struct {
 	Requests map[string]bool
 }

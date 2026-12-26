@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -11,11 +12,12 @@ import (
 )
 
 type DevHandler struct {
-	tick      *usecases.DevTickUseCase
-	users     *usecases.ListUsersUseCase
-	giveSeeds *usecases.GiveSeedsUseCase
-	token     *usecases.DevTokenUseCase
-	reset     *usecases.ResetDevDataUseCase
+	tick        *usecases.DevTickUseCase
+	users       *usecases.ListUsersUseCase
+	giveSeeds   *usecases.GiveSeedsUseCase
+	token       *usecases.DevTokenUseCase
+	reset       *usecases.ResetDevDataUseCase
+	coordinator *usecases.WorldCoordinator
 }
 
 func NewDevHandler(
@@ -24,12 +26,15 @@ func NewDevHandler(
 	giveSeeds *usecases.GiveSeedsUseCase,
 	token *usecases.DevTokenUseCase,
 	reset *usecases.ResetDevDataUseCase,
+	coordinator *usecases.WorldCoordinator,
 ) *DevHandler {
-	return &DevHandler{tick: tick, users: users, giveSeeds: giveSeeds, token: token, reset: reset}
+	return &DevHandler{tick: tick, users: users, giveSeeds: giveSeeds, token: token, reset: reset, coordinator: coordinator}
 }
 
 func (h *DevHandler) Tick(w http.ResponseWriter, r *http.Request) {
-	if err := h.tick.Execute(r.Context()); err != nil {
+	if err := h.coordinator.Mutate(r.Context(), func(ctx context.Context) error {
+		return h.tick.Execute(ctx)
+	}); err != nil {
 		writeError(w, http.StatusInternalServerError, "tick failed")
 		return
 	}

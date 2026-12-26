@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -13,12 +14,13 @@ import (
 )
 
 type HerbariumHandler struct {
-	get        *usecases.GetHerbariumFlowerUseCase
-	visibility *usecases.UpdateHerbariumVisibilityUseCase
+	get         *usecases.GetHerbariumFlowerUseCase
+	visibility  *usecases.UpdateHerbariumVisibilityUseCase
+	coordinator *usecases.WorldCoordinator
 }
 
-func NewHerbariumHandler(get *usecases.GetHerbariumFlowerUseCase, visibility *usecases.UpdateHerbariumVisibilityUseCase) *HerbariumHandler {
-	return &HerbariumHandler{get: get, visibility: visibility}
+func NewHerbariumHandler(get *usecases.GetHerbariumFlowerUseCase, visibility *usecases.UpdateHerbariumVisibilityUseCase, coordinator *usecases.WorldCoordinator) *HerbariumHandler {
+	return &HerbariumHandler{get: get, visibility: visibility, coordinator: coordinator}
 }
 
 // Get godoc
@@ -80,7 +82,12 @@ func (h *HerbariumHandler) UpdateVisibility(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	userID := utils.UserIDFromCtx(r.Context())
-	uf, err := h.visibility.Execute(r.Context(), userID, id, req.Hidden)
+	var uf *domain.UserFlower
+	err = h.coordinator.Mutate(r.Context(), func(ctx context.Context) error {
+		var err error
+		uf, err = h.visibility.Execute(ctx, userID, id, req.Hidden)
+		return err
+	})
 	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrNotFound):

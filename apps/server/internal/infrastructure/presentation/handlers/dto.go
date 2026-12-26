@@ -110,3 +110,8 @@ type MeResponse struct {
 	Flowers []UserFlowerResponse `json:"flowers"`
 	Seeds   []SeedResponse       `json:"seeds"`
 }
+
+type WorldResetResponse struct {
+	Status   string `json:"status" example:"ok"`
+	Revision int64  `json:"revision" example:"1"`
+}
