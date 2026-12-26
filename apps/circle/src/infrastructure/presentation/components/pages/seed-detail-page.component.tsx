@@ -1,15 +1,16 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link as RouterLink, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { Badge } from "@cloudflare/kumo/components/badge";
 import { Input } from "@cloudflare/kumo/components/input";
 import { LayerCard } from "@cloudflare/kumo/components/layer-card";
-import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
+import { Plant } from "@phosphor-icons/react";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 
@@ -48,7 +49,7 @@ export function SeedDetailPage() {
       <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
         <div className="px-5 py-4">
           <p>Семя не найдено.</p>
-          <Link render={<RouterLink to="/seeds" />} variant="plain">← Все семена</Link>
+          <ArrowLink to="/seeds" direction="left">Все семена</ArrowLink>
         </div>
       </main>
     );
@@ -87,10 +88,12 @@ export function SeedDetailPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
       <div className="px-5 py-4">
-        <Link render={<RouterLink to="/seeds" />} variant="plain">← Все семена</Link>
+        <ArrowLink to="/seeds" direction="left">Все семена</ArrowLink>
       </div>
       <div className="relative mx-auto w-full max-w-[336px]">
-        <Badge variant="outline" className="absolute left-2 top-2 z-10">[S]</Badge>
+        <Badge variant="outline" className="absolute left-2 top-2 z-10">
+          <Plant size={14} weight="regular" aria-hidden="true" />
+        </Badge>
         <img
           className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"
           src={FlowerMapper.imageUrl(template.image_path)}

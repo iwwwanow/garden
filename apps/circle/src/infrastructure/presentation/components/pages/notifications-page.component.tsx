@@ -1,10 +1,9 @@
-import { Link as RouterLink } from "react-router";
 import { Empty } from "@cloudflare/kumo/components/empty";
-import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
 import { errorText, notificationText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 import { formatDate } from "../../utils";
@@ -24,7 +23,7 @@ export function NotificationsPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
       <div className="px-5 py-4">
-        <Link render={<RouterLink to="/home" />} variant="plain">← Сад</Link>
+        <ArrowLink to="/home" direction="left">Сад</ArrowLink>
         <div className="mt-2">
           <Text variant="heading" size="lg" as="h1">Уведомления</Text>
         </div>

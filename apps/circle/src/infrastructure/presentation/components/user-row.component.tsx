@@ -6,16 +6,16 @@ export function UserRow(props: { entry: LeaderboardEntry; highlight: boolean; un
   return (
     <Link
       to={`/garden/${entry.user_id}`}
-      className={`grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-b border-kumo-hairline px-5 py-3 text-inherit no-underline transition-colors ${
-        highlight ? "bg-kumo-success-tint" : "hover:bg-kumo-tint"
-      }`}
+      className={`app-user-row${highlight ? " app-user-row--highlight" : ""}`}
     >
-      <span className="text-lg font-bold text-kumo-strong">{entry.rank}</span>
-      <span>
+      <span className="app-user-row-rank">{entry.rank}</span>
+      <span className="app-user-row-name">
         {entry.username}
-        {entry.first_name ? <small className="text-kumo-subtle"> ({entry.first_name})</small> : null}
+        {entry.first_name ? (
+          <small className="app-user-row-first"> ({entry.first_name})</small>
+        ) : null}
       </span>
-      <span className="text-lg font-semibold text-kumo-strong">{entry.score} {unit}</span>
+      <span className="app-user-row-score">{entry.score} {unit}</span>
     </Link>
   );
 }

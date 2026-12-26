@@ -5,8 +5,10 @@ import { Input } from "@cloudflare/kumo/components/input";
 import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
+import { PencilSimple } from "@phosphor-icons/react";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
 import { useAsyncData } from "../../hooks";
 import { useServices, useSession } from "../../state";
 
@@ -70,7 +72,7 @@ export function ProfilePage() {
           <div>FD баланс: {data.user.fd_balance}</div>
           <div>Цветков: {data.flowers.length}</div>
         </div>
-        <Link render={<RouterLink to="/notifications" />} variant="plain">Уведомления →</Link>
+        <ArrowLink to="/notifications">Уведомления</ArrowLink>
       </div>
 
       <form className="flex flex-col gap-3 px-5 py-4" onSubmit={save}>
@@ -87,7 +89,8 @@ export function ProfilePage() {
         {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
         <div className="flex w-full flex-col items-center gap-3">
           <ActionButton variant="primary" type="submit" loading={busy}>
-            [PE] Сохранить имя
+            <PencilSimple weight="regular" aria-hidden="true" />
+            Сохранить имя
           </ActionButton>
           <ActionButton variant="muted" onClick={onLogout}>
             Выйти
@@ -99,7 +102,7 @@ export function ProfilePage() {
         <Text variant="secondary" size="sm">Версия: {config.appVersion}</Text>
         <div className="text-sm text-kumo-subtle">
           Ссылка на свой сад:{" "}
-          <Link render={<RouterLink to="/home" />} variant="plain">/home</Link>
+          <Link render={<RouterLink to="/home" />} variant="inline">/home</Link>
         </div>
       </div>
     </main>
