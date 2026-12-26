@@ -1,0 +1,11 @@
+---
+status: done
+topics: [garden, circle, ui, design, kumo]
+---
+# 2026-12-24 — Итог запуска: circle, дизайн-фундамент (пункт 1, подготовка к утверждению)
+
+Запуск `journal/runs/2026-12-24_circle-design-polish.md` по мастер-плану `journal/plans/2026-12-24.master.circle-design-polish.md` (пункт 1) и плану `journal/plans/2026-12-24_circle-design-foundation.md`: создан дочерний план, подготовлен комплект визуального направления «Ботанический сад» в `/tmp/opencode/circle-design-direction/` (`styleguide.html`, `home.html`, `home-dark.html`, скриншоты `styleguide.png`, `home.png`, `home-dark.png`, `home-full.png`, README), обновлены ссылка на план в пункте 1 мастера, раздел «Отложенные вопросы» и `journal/planning.md`; вопрос владельцу Q1 — `journal/backlog/2026-12-24_circle-design-direction.md`.
+
+Проверки: скриншоты `styleguide.png`, `home.png`, `home-dark.png`, `home-full.png` сняты headless Chromium; `home.html?mode=dark` и `home-dark.html` воспроизводят тёмную схему; относительные ссылки в плане, мастере, запуске и заметках проверены и существуют. Ревью плана: раунд 1 — «готов с правками», замечания внесены; раунд 2 не проведён (субагент упал на лимите API-ключа `daily limit exceeded`), поэтому план не считать проверенным после правок раунда 2. Код `apps/circle`, `docs/ui-spec.md`, сервер и OpenAPI не изменялись; проверки `typecheck`/`lint`/`test`/`build` в этом запуске не выполнялись.
+
+Остановка на паузе: нужен ответ владельца на Q1/Q2 — утвердить палитру/тему (светлая и тёмная для Telegram), типографику и self-host Inter, сетку/отступы, иконки и замену стрелок, макет BottomNav и `viewport-fit=cover` для safe-area, правила кнопок/переходов, показ флоральных PNG с чёрным фоном; при замечаниях — не более 2 раундов правок. До утверждения код и спеку не менять, стенд не поднимать (разрешён после утверждения), нагрузку не запускать, push не выполнять. Запуск завершён после истечения бюджета; локальные коммиты журнала в `master` сделаны без push; в основном checkout остался untracked `journal/plans/2026-12-24.master.circle-design-polish.md` (его не трогали). Точка продолжения: `$start-plan master resume journal/plans/2026-12-24.master.circle-design-polish.md` после ответа владельца.

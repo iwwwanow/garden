@@ -5,6 +5,7 @@ import { Button } from "@cloudflare/kumo/components/button";
 import { Input } from "@cloudflare/kumo/components/input";
 import { Text } from "@cloudflare/kumo/components/text";
 import { ActionButton } from "../action-button.component";
+import { PageContainer } from "../../layouts";
 import { useSession } from "../../state";
 import { errorText } from "circle/infrastructure";
 
@@ -39,11 +40,11 @@ export function AuthPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-6">
-      <div className="px-5 py-4">
-        <Text variant="heading" size="lg" as="h1">Garden of the Goddess of Flowers</Text>
+    <PageContainer className="app-screen--bare">
+      <div className="app-page-head">
+        <h1 className="app-page-title">Garden of the Goddess of Flowers</h1>
       </div>
-      <form className="flex flex-col gap-3 px-5 py-4" onSubmit={onSubmit}>
+      <form className="app-form-stack app-page-padding mt-2" onSubmit={onSubmit}>
         <Input
           label="Логин"
           id="username"
@@ -95,6 +96,6 @@ export function AuthPage() {
           </Button>
         </div>
       </form>
-    </main>
+    </PageContainer>
   );
 }

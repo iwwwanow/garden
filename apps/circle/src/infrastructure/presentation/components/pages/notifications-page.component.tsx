@@ -1,10 +1,10 @@
-import { Link as RouterLink } from "react-router";
 import { Empty } from "@cloudflare/kumo/components/empty";
-import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
 import { errorText, notificationText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
+import { PageContainer } from "../../layouts";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 import { formatDate } from "../../utils";
@@ -22,20 +22,18 @@ export function NotificationsPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
-      <div className="px-5 py-4">
-        <Link render={<RouterLink to="/home" />} variant="plain">← Сад</Link>
-        <div className="mt-2">
-          <Text variant="heading" size="lg" as="h1">Уведомления</Text>
-        </div>
+    <PageContainer>
+      <div className="app-page-head">
+        <ArrowLink to="/home" direction="left">Сад</ArrowLink>
+        <h1 className="app-page-title">Уведомления</h1>
       </div>
       {loading && !data ? (
-        <div className="flex items-center justify-center px-5 py-4">
+        <div className="app-state">
           <Loader aria-label="Загрузка" />
         </div>
       ) : null}
       {error ? (
-        <div className="px-5 py-4">
+        <div className="app-state app-state--error">
           <Text variant="error" size="sm">{errorText(error)}</Text>
         </div>
       ) : null}
@@ -47,19 +45,15 @@ export function NotificationsPage() {
             data.map((notification) => (
               <div
                 key={notification.id}
-                className={`flex items-center gap-2.5 border-b border-kumo-hairline px-4 py-3 ${
-                  notification.is_read ? "bg-kumo-base font-normal" : "bg-kumo-elevated font-semibold"
-                }`}
+                className={`app-list-row${notification.is_read ? "" : " app-list-row--unread"}`}
               >
-                <div className="flex-1">
-                  <div>{notificationText(notification.type, notification.payload)}</div>
-                  <div className="text-sm text-kumo-subtle">{formatDate(notification.created_at)}</div>
-                </div>
+                <div>{notificationText(notification.type, notification.payload)}</div>
+                <div className="app-list-row-date">{formatDate(notification.created_at)}</div>
               </div>
             ))
           )}
           {data.length > 0 ? (
-            <div className="mt-4 flex w-full flex-col items-center gap-3 px-5">
+            <div className="app-page-padding mt-4 flex w-full flex-col items-center gap-3">
               <ActionButton variant="primary" onClick={markAllRead}>
                 Отметить все прочитанными
               </ActionButton>
@@ -67,6 +61,6 @@ export function NotificationsPage() {
           ) : null}
         </>
       ) : null}
-    </main>
+    </PageContainer>
   );
 }

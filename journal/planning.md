@@ -61,6 +61,7 @@
 - [ ] TMA SDK, SSR, Playwright e2e, Feed — отложено (`journal/backlog/2026-12-21_circle-deferred-items.md`)
 - [ ] Support React/Go в `@iwwwanow/eslint-config`/плейбуке — заметка в `iwwwanow_architecture/docs/backlog/2026-12-22_react-go-lint-support.md`
 - [ ] Circle: переезд на Kumo (`kumo-ui.com`, дефолты Kumo), Telegram SDK и новая авторизация (passkey-first + Telegram) — мастер-план: `journal/plans/2026-12-22.master.circle-kumo-telegram-auth.md` (3 крупных пункта; решения владельца 2026-12-22 влиты; план пункта 1: `journal/plans/2026-12-22_circle-kumo-migration.md`; сервер — отдельный трек; план пункта 2: journal/plans/2026-12-22_circle-telegram-sdk.md)
+- [x] Circle: дизайн-полировка UI (палитра/тема, типографика, сетка и отступы, иконки Phosphor, BottomNav, правила кнопок/переходов) — мастер-план: `journal/plans/2026-12-24.master.circle-design-polish.md` (2 крупных пункта; пункт 1 — дизайн-фундамент с утверждением владельцем; пункт 2 — миграция 11 страниц; выполнено 2026-12-25: `journal/backlog/2026-12-25_circle-design-foundation-run.md`, `journal/backlog/2026-12-25_circle-design-pages-run.md`)
 
 ---
 

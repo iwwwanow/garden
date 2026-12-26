@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link as RouterLink, useParams } from "react-router";
-import { Badge } from "@cloudflare/kumo/components/badge";
 import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
+import { Eye, EyeSlash, Scroll } from "@phosphor-icons/react";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
+import { PageContainer } from "../../layouts";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 import { formatDate } from "../../utils";
@@ -27,21 +29,21 @@ export function HerbariumDetailPage() {
 
   if (loading && !data) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
-        <Loader aria-label="Загрузка" />
-      </div>
+      <PageContainer>
+        <div className="app-state">
+          <Loader aria-label="Загрузка" />
+        </div>
+      </PageContainer>
     );
   }
   if (error || !data) {
     return (
-      <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
-        <div className="px-5 py-4">
+      <PageContainer>
+        <div className="app-page-head">
           <Text variant="error" size="sm">{errorText(error ?? "Не найдено")}</Text>
+          <ArrowLink to="/herbarium" direction="left">Гербарий</ArrowLink>
         </div>
-        <div className="px-5 py-4">
-          <Link render={<RouterLink to="/herbarium" />} variant="plain">← Гербарий</Link>
-        </div>
-      </main>
+      </PageContainer>
     );
   }
 
@@ -64,23 +66,26 @@ export function HerbariumDetailPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
-      <div className="px-5 py-4">
-        owner:{" "}
-        <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="plain">
-          @{owner.username}
-        </Link>
+    <PageContainer>
+      <div className="app-page-head">
+        <span>
+          owner:{" "}
+          <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="inline">
+            @{owner.username}
+          </Link>
+        </span>
       </div>
-      <div className="relative mx-auto w-full max-w-[336px]">
-        <Badge variant="outline" className="absolute left-2 top-2 z-10">[H]</Badge>
+      <div className="app-detail-media">
+        <span className="app-detail-badge" aria-hidden="true">
+          <Scroll weight="regular" />
+        </span>
         <img
-          className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"
           src={FlowerMapper.imageUrl(template.image_path)}
           alt={FlowerMapper.displayName(template.image_path)}
         />
       </div>
 
-      <div className="mx-5 my-3 flex flex-col gap-1.5 text-base">
+      <div className="app-meta-list app-page-padding mt-3 mb-3">
         <div>Принес за все время: {flower.total_fd} FD</div>
         <div>Посажен: {formatDate(flower.created_at)}</div>
         <div>Умер: {formatDate(flower.dried_at)}</div>
@@ -88,23 +93,25 @@ export function HerbariumDetailPage() {
       </div>
 
       {status ? (
-        <div className="px-5 py-4">
+        <div className="app-page-padding mt-3">
           <Text variant="secondary" size="sm">{status}</Text>
         </div>
       ) : null}
       {isOwner && flower.is_dried ? (
-        <div className="flex w-full flex-col items-center gap-3 px-5">
+        <div className="app-page-padding mt-3 flex w-full flex-col items-center gap-3">
           {flower.is_hidden ? (
             <ActionButton variant="primary" onClick={toggleVisibility} loading={busy}>
-              [E] Выставить
+              <Eye weight="regular" aria-hidden="true" />
+              Выставить
             </ActionButton>
           ) : (
             <ActionButton variant="muted" onClick={toggleVisibility} loading={busy}>
+              <EyeSlash weight="regular" aria-hidden="true" />
               Скрыть
             </ActionButton>
           )}
         </div>
       ) : null}
-    </main>
+    </PageContainer>
   );
 }

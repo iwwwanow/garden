@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link as RouterLink, useParams } from "react-router";
-import { Badge } from "@cloudflare/kumo/components/badge";
 import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
+import { Bell, Drop, Flower } from "@phosphor-icons/react";
 import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
+import { ArrowLink } from "../arrow-link.component";
+import { PageContainer } from "../../layouts";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 import { formatDate } from "../../utils";
@@ -24,16 +26,20 @@ export function FlowerDetailPage() {
 
   if (loading && !data) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
-        <Loader aria-label="Загрузка" />
-      </div>
+      <PageContainer>
+        <div className="app-state">
+          <Loader aria-label="Загрузка" />
+        </div>
+      </PageContainer>
     );
   }
   if (error || !data) {
     return (
-      <div className="mx-auto w-full max-w-[402px] px-5 py-4">
-        <Text variant="error" size="sm">{errorText(error ?? "Цветок не найден")}</Text>
-      </div>
+      <PageContainer>
+        <div className="app-state app-state--error">
+          <Text variant="error" size="sm">{errorText(error ?? "Цветок не найден")}</Text>
+        </div>
+      </PageContainer>
     );
   }
   const { flower, owner, template } = data;
@@ -66,54 +72,55 @@ export function FlowerDetailPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
-      <div className="px-5 py-4">
-        owner:{" "}
-        <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="plain">
-          @{owner.username}
-        </Link>
+    <PageContainer>
+      <div className="app-page-head">
+        <span>
+          owner:{" "}
+          <Link render={<RouterLink to={`/garden/${owner.id}`} />} variant="inline">
+            @{owner.username}
+          </Link>
+        </span>
       </div>
-      <div className="relative mx-auto w-full max-w-[336px]">
-        <Badge variant="outline" className="absolute left-2 top-2 z-10">✿</Badge>
+      <div className="app-detail-media">
+        <span className="app-detail-badge" aria-hidden="true">
+          <Flower weight="regular" />
+        </span>
         <img
-          className="block aspect-[336/446] w-full rounded-lg bg-kumo-elevated object-contain"
           src={FlowerMapper.imageUrl(template.image_path)}
           alt={FlowerMapper.displayName(template.image_path)}
         />
-        <div className="absolute bottom-3 left-3 rounded-md bg-kumo-base/90 px-1.5 py-0.5 font-semibold text-kumo-default shadow-sm">
-          {flower.total_fd} FD
-        </div>
+        <div className="app-detail-fd">{flower.total_fd} FD</div>
       </div>
 
-      <div className="mx-5 my-3 flex flex-col gap-1.5 text-base">
+      <div className="app-meta-list app-page-padding mt-3 mb-3">
         <div>Посажен: {formatDate(flower.created_at)}</div>
         <div>Принес за все время: {flower.total_fd} FD</div>
         <div>День роста: {flower.day}</div>
         {flower.is_dried ? (
           <div>
             Умер: {formatDate(flower.dried_at)} ·{" "}
-            <Link render={<RouterLink to={`/herbarium/${flower.id}`} />} variant="plain">
-              в гербарий →
-            </Link>
+            <ArrowLink to={`/herbarium/${flower.id}`}>в гербарий</ArrowLink>
           </div>
         ) : null}
       </div>
 
       {status ? (
-        <div className="px-5 py-4">
+        <div className="app-page-padding mt-3">
           <Text variant="secondary" size="sm">{status}</Text>
         </div>
       ) : null}
       {!flower.is_dried ? (
-        <div className="flex w-full flex-col items-center gap-3 px-5">
+        <div className="app-page-padding mt-3 flex w-full flex-col items-center gap-3">
           <ActionButton variant="confirm" onClick={water} loading={busy}>
-            [P] Полить
+            <Drop weight="fill" aria-hidden="true" />
+            Полить
           </ActionButton>
           <ActionButton variant="primary" onClick={requestWatering} loading={busy}>
-            [Z] Запросить полив
+            <Bell weight="regular" aria-hidden="true" />
+            Запросить полив
           </ActionButton>
         </div>
       ) : null}
-    </main>
+    </PageContainer>
   );
 }

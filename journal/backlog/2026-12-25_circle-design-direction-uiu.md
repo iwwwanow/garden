@@ -1,0 +1,7 @@
+---
+status: done
+topics: [garden, circle, ui, design, kumo, uiu]
+---
+# 2026-12-25 — circle: правки владельца к дизайн-направлению (UIU)
+
+Обратная связь владельца 2026-12-25 по прототипу «Ботанический сад»: палитру взять из `iwwwanow_uiu` — синий акцент (`--BLUE #009bff`, `--BLUE-DARK #0040ff`), остальное светло-серые (`#fff`, `#e0e0e0`, `#a4a4a4`, `#535353`, `#000` из `owo.css`), другие цвета только по необходимости и с обоснованием; шрифты — из UIU (Roboto Condensed, в UIU подключён через Google Fonts; в `owo.css` — Roboto Condensed 400/700 и italic 300/700, также импортируется Roboto); пропорция карточек — как в UIU `188/286` (речь о пропорции, не о размерах). Тёмная схема: предложенный тёмный вариант владельцу нравится; включать её в браузере, если палитра UIU хорошо ляжет на тёмную тему, иначе ограничиться Telegram-dark; проверить на обновлённом макете. Вопрос self-host Inter снят заменой шрифта; способ подключения Roboto Condensed (как в UIU через Google Fonts или self-host) уточнить отдельно. Это правки к вопросу Q1 (`2026-12-24_circle-design-direction.md`) и шагу 1 плана `../plans/2026-12-24_circle-design-foundation.md` (мастер `../plans/2026-12-24.master.circle-design-polish.md`, запуск `../runs/2026-12-24_circle-design-polish.md`). 2026-12-25 владелец утвердил направление v2 и выбрал self-host Roboto Condensed — см. `2026-12-25_circle-design-direction-approved.md`; правки внесены в план и прототип v2, код и `docs/ui-spec.md` не менялись.

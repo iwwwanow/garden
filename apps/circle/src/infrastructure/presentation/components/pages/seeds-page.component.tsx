@@ -10,6 +10,7 @@ import { FlowerMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
 import { FlowerCard } from "../flower-card.component";
+import { PageContainer } from "../../layouts";
 import { useAsyncData } from "../../hooks";
 import { useServices } from "../../state";
 
@@ -26,16 +27,20 @@ export function SeedsPage() {
 
   if (loading && !data) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] items-center justify-center px-5">
-        <Loader aria-label="Загрузка" />
-      </div>
+      <PageContainer>
+        <div className="app-state">
+          <Loader aria-label="Загрузка" />
+        </div>
+      </PageContainer>
     );
   }
   if (error || !data) {
     return (
-      <div className="mx-auto w-full max-w-[402px] px-5 py-4">
-        <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
-      </div>
+      <PageContainer>
+        <div className="app-state app-state--error">
+          <Text variant="error" size="sm">{errorText(error ?? "Ошибка загрузки")}</Text>
+        </div>
+      </PageContainer>
     );
   }
   const { seeds, templates } = data;
@@ -57,9 +62,9 @@ export function SeedsPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col pb-[125px]">
-      <div className="px-5 py-4">
-        <Text variant="heading" size="lg" as="h1">семена</Text>
+    <PageContainer>
+      <div className="app-page-head">
+        <h1 className="app-page-title">семена</h1>
       </div>
 
       {seeds.length === 0 ? (
@@ -68,7 +73,7 @@ export function SeedsPage() {
           title="У вас пока нет семян. Каждые 7 дней живой цветок даёт новое семя — поливайте цветы, чтобы получать семена."
         />
       ) : (
-        <div className="grid grid-cols-2 gap-3 px-5">
+        <div className="app-page-padding grid grid-cols-2 gap-3">
           {seeds.map((seed) => {
             const template = FlowerMapper.templateById(templates, seed.flower_id);
             const title = template
@@ -87,38 +92,40 @@ export function SeedsPage() {
         </div>
       )}
 
-      <LayerCard className="mx-5 my-3 p-4">
-        <Text variant="heading" as="h2">Запросить семена</Text>
-        <form className="mt-3 flex flex-col gap-3" onSubmit={requestSeeds}>
-          <Input
-            label="У кого просить (username)"
-            id="target_username"
-            name="target_username"
-            autoComplete="off"
-            spellCheck={false}
-            value={targetUsername}
-            onChange={(event) => setTargetUsername(event.target.value)}
-            placeholder="username"
-            required={true}
-          />
-          <Select
-            label="Цветок"
-            className="w-full"
-            items={templates.map((template) => ({
-              value: template.id,
-              label: FlowerMapper.displayName(template.image_path),
-            }))}
-            value={flowerId}
-            onValueChange={(value) => {
-              if (value != null) setFlowerId(Number(value));
-            }}
-          />
-          {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
-          <ActionButton variant="primary" type="submit" loading={busy}>
-            Запросить семена
-          </ActionButton>
-        </form>
+      <LayerCard className="app-form-card">
+        <div className="app-form-stack">
+          <Text variant="heading" as="h2">Запросить семена</Text>
+          <form className="app-form-stack" onSubmit={requestSeeds}>
+            <Input
+              label="У кого просить (username)"
+              id="target_username"
+              name="target_username"
+              autoComplete="off"
+              spellCheck={false}
+              value={targetUsername}
+              onChange={(event) => setTargetUsername(event.target.value)}
+              placeholder="username"
+              required={true}
+            />
+            <Select
+              label="Цветок"
+              className="w-full"
+              items={templates.map((template) => ({
+                value: template.id,
+                label: FlowerMapper.displayName(template.image_path),
+              }))}
+              value={flowerId}
+              onValueChange={(value) => {
+                if (value != null) setFlowerId(Number(value));
+              }}
+            />
+            {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
+            <ActionButton variant="primary" type="submit" loading={busy}>
+              Запросить семена
+            </ActionButton>
+          </form>
+        </div>
       </LayerCard>
-    </main>
+    </PageContainer>
   );
 }

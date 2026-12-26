@@ -1,0 +1,7 @@
+---
+status: open
+topics: [garden, circle, ui, design, kumo]
+---
+# 2026-12-24 — Визуальное направление circle: утверждение владельцем
+
+Вопрос Q1 пункта 1 мастер-плана `../plans/2026-12-24.master.circle-design-polish.md` и активного плана `../plans/2026-12-24_circle-design-foundation.md`: владелец должен утвердить визуальное направление circle до кодовых правок по шагам 1–11 плана. Предложение — «Ботанический сад»: тёплая бумажная основа, глубокий зелёный бренд, терракотовый акцент, Inter, сетка 4/20/28, мягкие радиусы, Phosphor Regular/Fill, плавающая BottomNav 64px с safe-area и `viewport-fit=cover` в `index.html`, действие — кнопка, переход — `ArrowLink`/карточка/`Link variant="inline"`, `plain`-ссылки не используются, тёмная схема — для Telegram (`data-mode="dark"`), флоральные PNG с чёрным фоном — на тёмно-зелёной «ботанической плашке» через `mix-blend-mode: screen`. Комплект для просмотра: `/tmp/opencode/circle-design-direction/` (`styleguide.png`, `home.png`, `home-dark.png`, `home-full.png`, `styleguide.html`, `home.html`, `home-dark.html`). Связанные вопросы Q2: self-host Inter и тёмная схема в браузере — не блокируют прототип; при замечаниях к направлению — не более 2 раундов правок, затем остановка с вопросом владельцу. Ссылки: мастер-план `../plans/2026-12-24.master.circle-design-polish.md`, дочерний план `../plans/2026-12-24_circle-design-foundation.md`, запуск `../runs/2026-12-24_circle-design-polish.md`, итог запуска `2026-12-24_circle-design-polish-run.md`. Решение владельца: не получено, статус open.

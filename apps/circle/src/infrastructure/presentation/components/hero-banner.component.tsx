@@ -1,8 +1,8 @@
 import { Button } from "@cloudflare/kumo/components/button";
 import { Link } from "@cloudflare/kumo/components/link";
-import { Text } from "@cloudflare/kumo/components/text";
+import { Drop, Flower, PencilSimple, Plant } from "@phosphor-icons/react";
 import { Link as RouterLink } from "react-router";
-import type { Flower, UserFlower } from "circle/application";
+import type { Flower as FlowerTemplate, UserFlower } from "circle/application";
 import { FlowerMapper } from "circle/application";
 import { ActionButton } from "./action-button.component";
 import { isWateredToday } from "../utils";
@@ -12,7 +12,7 @@ type HeroBannerProps = {
   fdBalance: number;
   metrics: string[];
   heroFlower: UserFlower | null;
-  heroTemplate: Flower | null;
+  heroTemplate: FlowerTemplate | null;
   isOwn: boolean;
   ownerId: number;
   onPlant?: () => void;
@@ -31,77 +31,85 @@ export function HeroBanner(props: HeroBannerProps) {
   const needsWatering = heroFlower ? !isWateredToday(heroFlower.last_watered_at) : false;
 
   return (
-    <section className="relative flex min-h-dvh flex-col justify-between gap-4 px-5 pb-[130px] pt-5">
-      <header className="flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <Text variant="heading" size="lg" as="h1">{username}</Text>
+    <section className="app-hero">
+      <div>
+        <header className="app-hero-header">
+          <div>
+            <h1 className="app-hero-username">{username}</h1>
+            <div className="app-hero-balance-row">
+              <span className="app-hero-balance">{fdBalance}</span>
+              <span className="app-hero-balance-unit">FD</span>
+            </div>
+            <div className="app-hero-balance-label">FD баланс</div>
+          </div>
           {isOwn ? (
             <Button
               type="button"
               variant="secondary"
               size="sm"
+              className="app-icon-button"
               onClick={onEdit}
               aria-label="Редактировать профиль"
             >
-              [PE]
+              <PencilSimple weight="regular" aria-hidden="true" />
             </Button>
           ) : null}
-        </div>
-        <div className="text-6xl font-bold leading-none text-kumo-strong">{fdBalance}</div>
-        <Text variant="secondary">FD баланс</Text>
-        <div className="flex flex-wrap gap-3.5 text-sm text-kumo-subtle">
+        </header>
+        <div className="app-hero-metrics">
           {metrics.map((metric) => (
-            <span key={metric}>{metric}</span>
+            <span key={metric} className="app-hero-metric">{metric}</span>
           ))}
         </div>
         {!isOwn ? (
-          <div className="text-base">
+          <div className="app-hero-owner">
             owner:{" "}
-            <Link render={<RouterLink to={`/garden/${ownerId}`} />} variant="plain">
+            <Link render={<RouterLink to={`/garden/${ownerId}`} />} variant="inline">
               @{username}
             </Link>
           </div>
         ) : null}
-      </header>
+      </div>
 
-      <div className="flex min-h-[280px] w-full flex-1 flex-col items-center justify-center gap-3">
-        {heroFlower ? (
-          <>
-            {imageSrc ? (
-              <img className="max-h-[46vh] max-w-full object-contain" src={imageSrc} alt={username} />
-            ) : (
-              <div
-                className="flex h-[260px] w-[220px] items-center justify-center rounded-lg bg-kumo-elevated text-4xl text-kumo-subtle"
-                aria-hidden="true"
-              >
-                ✿
-              </div>
-            )}
-            <div className="text-lg font-semibold text-kumo-strong">{heroFlower.total_fd} FD</div>
-            <div className="flex flex-wrap justify-center gap-3.5 text-sm text-kumo-subtle">
-              <span>день роста: {heroFlower.day}</span>
-              {needsWatering ? <span>нуждается в поливе [P]</span> : <span>полит сегодня</span>}
-            </div>
-          </>
+      <div className="app-hero-flower">
+        <div className="app-hero-halo" aria-hidden="true" />
+        {heroFlower && imageSrc ? (
+          <img className="app-hero-flower-image" src={imageSrc} alt={username} />
         ) : (
-          <div
-            className="flex h-[260px] w-[220px] items-center justify-center rounded-lg bg-kumo-elevated text-4xl text-kumo-subtle"
-            aria-hidden="true"
-          >
-            ✿
+          <div className="app-hero-flower-placeholder" aria-hidden="true">
+            <Flower weight="regular" />
           </div>
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-2.5 pb-3">
-        {status ? <Text variant="secondary" size="sm">{status}</Text> : null}
+      {heroFlower ? (
+        <div className="app-hero-caption">
+          <div className="app-hero-flower-fd">{heroFlower.total_fd} FD</div>
+          <div className="app-hero-flower-meta">
+            <span>день роста: {heroFlower.day}</span>
+            <span className="app-hero-dot" aria-hidden="true" />
+            {needsWatering ? (
+              <span className="app-hero-need">
+                <Drop weight="fill" aria-hidden="true" />
+                нуждается в поливе
+              </span>
+            ) : (
+              <span>полит сегодня</span>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="app-hero-actions">
+        {status ? <p className="app-hero-status">{status}</p> : null}
         {heroFlower && needsWatering ? (
           <ActionButton variant="confirm" onClick={onWater} loading={busy}>
-            [P] Полить
+            <Drop weight="fill" aria-hidden="true" />
+            Полить
           </ActionButton>
         ) : null}
         {isOwn ? (
-          <ActionButton variant="confirm" onClick={onPlant}>
+          <ActionButton variant="secondary" onClick={onPlant}>
+            <Plant weight="regular" aria-hidden="true" />
             Посадить цветок
           </ActionButton>
         ) : null}
