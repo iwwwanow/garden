@@ -9,6 +9,7 @@ import (
 type WateringRepository interface {
 	Record(ctx context.Context, userFlowerID, wateredByUserID int, date time.Time) error
 	AnyOnDate(ctx context.Context, userFlowerID int, date time.Time) (bool, error)
+	WateredIDsOnDate(ctx context.Context, date time.Time) (map[int]bool, error)
 	DeleteOnDate(ctx context.Context, date time.Time) error
 }
 
@@ -38,6 +39,28 @@ func (r *wateringRepository) AnyOnDate(ctx context.Context, userFlowerID int, da
 		return false, mapError(err)
 	}
 	return exists != 0, nil
+}
+
+func (r *wateringRepository) WateredIDsOnDate(ctx context.Context, date time.Time) (map[int]bool, error) {
+	rows, err := queryer(ctx, r.db).QueryContext(ctx,
+		`SELECT user_flower_id FROM waterings WHERE watered_date = ?`, dateString(date),
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+	defer rows.Close()
+	ids := make(map[int]bool)
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return nil, mapError(err)
+		}
+		ids[id] = true
+	}
+	if err := rows.Err(); err != nil {
+		return nil, mapError(err)
+	}
+	return ids, nil
 }
 
 func (r *wateringRepository) DeleteOnDate(ctx context.Context, date time.Time) error {

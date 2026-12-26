@@ -1467,6 +1467,37 @@
                 }
             }
         },
+        "/api/world/reset": {
+            "post": {
+                "description": "Resets the shared world and the test-user garden to the initial six-flower state. Accounts and tick runs are preserved.",
+                "tags": [
+                    "world"
+                ],
+                "summary": "Reset the shared world",
+                "responses": {
+                    "200": {
+                        "description": "World reset",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.WorldResetResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to reset world",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/handlers.ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "tags": [
@@ -1890,6 +1921,23 @@
                     },
                     "username": {
                         "type": "string"
+                    }
+                }
+            },
+            "handlers.WorldResetResponse": {
+                "type": "object",
+                "required": [
+                    "revision",
+                    "status"
+                ],
+                "properties": {
+                    "revision": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "ok"
                     }
                 }
             }

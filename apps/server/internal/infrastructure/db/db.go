@@ -44,6 +44,7 @@ func Open(path string) (*sql.DB, error) {
 }
 
 // Migrate applies embedded goose migrations. Safe to call on every startup.
+// NOTE: goose package settings are global; keep garden and world migrations sequential.
 func Migrate(sqlDB *sql.DB) error {
 	goose.SetLogger(goose.NopLogger())
 	if err := goose.SetDialect("sqlite3"); err != nil {

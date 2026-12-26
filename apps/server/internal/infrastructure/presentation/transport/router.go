@@ -23,14 +23,16 @@ type Deps struct {
 	Notification *handlers.NotificationHandler
 	Leaderboard  *handlers.LeaderboardHandler
 	User         *handlers.UserHandler
+	World        *handlers.WorldHandler
+	WS           *handlers.WorldWSHandler
 	Dev          *handlers.DevHandler
 }
 
 func NewRouter(deps Deps) http.Handler {
 	r := chi.NewRouter()
 	r.Use(chimw.RequestID)
-	r.Use(Recoverer(deps.Logger))
 	r.Use(Logging(deps.Logger))
+	r.Use(Recoverer(deps.Logger))
 
 	r.Get("/health", handlers.Health)
 	r.Get("/healthz", handlers.Health)
@@ -42,6 +44,13 @@ func NewRouter(deps Deps) http.Handler {
 
 	r.Post("/api/auth/register", deps.Auth.Register)
 	r.Post("/api/auth/login", deps.Auth.Login)
+
+	if deps.World != nil {
+		r.Post("/api/world/reset", deps.World.Reset)
+	}
+	if deps.WS != nil {
+		r.Get("/api/ws", deps.WS.ServeWS)
+	}
 
 	r.Group(func(r chi.Router) {
 		r.Use(Auth(deps.Tokens))

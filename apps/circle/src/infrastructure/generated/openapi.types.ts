@@ -1461,6 +1461,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/world/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset the shared world
+         * @description Resets the shared world and the test-user garden to the initial six-flower state. Accounts and tick runs are preserved.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description World reset */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["handlers.WorldResetResponse"];
+                    };
+                };
+                /** @description Failed to reset world */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["handlers.ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1644,6 +1692,12 @@ export interface components {
             id: number;
             telegram_id?: string;
             username: string;
+        };
+        "handlers.WorldResetResponse": {
+            /** @example 1 */
+            revision: number;
+            /** @example ok */
+            status: string;
         };
     };
     responses: never;

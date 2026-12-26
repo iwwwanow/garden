@@ -1,0 +1,167 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Garden World WebSocket API",
+    "version": "v1",
+    "description": "WebSocket protocol for real-time Garden World state. After the connection upgrade the client sends an auth message within 5 seconds and then may send water messages; the server sends snapshots and errors."
+  },
+  "servers": {
+    "production": {
+      "host": "circle.garden.iwwwanow.ru",
+      "protocol": "wss",
+      "pathname": "/api/ws"
+    },
+    "development": {
+      "host": "localhost:8080",
+      "protocol": "ws",
+      "pathname": "/api/ws"
+    }
+  },
+  "channels": {
+    "garden": {
+      "address": "/api/ws",
+      "description": "Bidirectional WebSocket channel for authentication, watering requests, snapshots and errors.",
+      "messages": {
+        "Auth": {"$ref": "#/components/messages/Auth"},
+        "Water": {"$ref": "#/components/messages/Water"},
+        "Snapshot": {"$ref": "#/components/messages/Snapshot"},
+        "Error": {"$ref": "#/components/messages/Error"}
+      }
+    }
+  },
+  "operations": {
+    "receiveAuth": {
+      "action": "receive",
+      "summary": "Authenticate the connection",
+      "description": "The client sends the existing JWT as the first message after upgrade, within 5 seconds.",
+      "channel": {"$ref": "#/channels/garden"},
+      "messages": [{"$ref": "#/channels/garden/messages/Auth"}]
+    },
+    "receiveWater": {
+      "action": "receive",
+      "summary": "Water a flower",
+      "channel": {"$ref": "#/channels/garden"},
+      "messages": [{"$ref": "#/channels/garden/messages/Water"}]
+    },
+    "sendSnapshot": {
+      "action": "send",
+      "summary": "Send garden snapshot",
+      "channel": {"$ref": "#/channels/garden"},
+      "messages": [{"$ref": "#/channels/garden/messages/Snapshot"}]
+    },
+    "sendError": {
+      "action": "send",
+      "summary": "Send protocol error",
+      "channel": {"$ref": "#/channels/garden"},
+      "messages": [{"$ref": "#/channels/garden/messages/Error"}]
+    }
+  },
+  "components": {
+    "messages": {
+      "Auth": {
+        "name": "auth",
+        "title": "Auth",
+        "summary": "Client authentication message.",
+        "payload": {"$ref": "#/components/schemas/AuthPayload"}
+      },
+      "Water": {
+        "name": "water",
+        "title": "Water",
+        "summary": "Client watering request message.",
+        "payload": {"$ref": "#/components/schemas/WaterPayload"}
+      },
+      "Snapshot": {
+        "name": "snapshot",
+        "title": "Snapshot",
+        "summary": "Server garden state snapshot message.",
+        "payload": {"$ref": "#/components/schemas/SnapshotPayload"}
+      },
+      "Error": {
+        "name": "error",
+        "title": "Error",
+        "summary": "Server protocol error message.",
+        "payload": {"$ref": "#/components/schemas/ErrorPayload"}
+      }
+    },
+    "schemas": {
+      "AuthPayload": {
+        "type": "object",
+        "required": ["type", "token"],
+        "properties": {
+          "type": {"const": "auth"},
+          "token": {"type": "string"}
+        }
+      },
+      "WaterPayload": {
+        "type": "object",
+        "required": ["type", "user_flower_id"],
+        "properties": {
+          "type": {"const": "water"},
+          "user_flower_id": {"type": "integer", "minimum": 1}
+        }
+      },
+      "SnapshotPayload": {
+        "type": "object",
+        "required": ["type", "revision", "owner", "flowers"],
+        "properties": {
+          "type": {"const": "snapshot"},
+          "revision": {"type": "integer", "minimum": 0},
+          "owner": {"type": "string"},
+          "flowers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "user_flower_id",
+                "flower_id",
+                "image_path",
+                "day",
+                "state",
+                "is_dried",
+                "dried_at",
+                "last_watered_at",
+                "total_fd",
+                "position_x",
+                "position_z"
+              ],
+              "properties": {
+                "user_flower_id": {"type": "integer", "minimum": 1},
+                "flower_id": {"type": "integer", "minimum": 1},
+                "image_path": {"type": "string"},
+                "day": {"type": "integer", "minimum": 1},
+                "state": {"type": "string", "enum": ["unwatered", "watered", "dead"]},
+                "is_dried": {"type": "boolean"},
+                "dried_at": {"type": ["string", "null"]},
+                "last_watered_at": {"type": ["string", "null"]},
+                "total_fd": {"type": "integer", "minimum": 0},
+                "position_x": {"type": "number"},
+                "position_z": {"type": "number"}
+              }
+            }
+          }
+        }
+      },
+      "ErrorPayload": {
+        "type": "object",
+        "required": ["type", "code", "message"],
+        "properties": {
+          "type": {"const": "error"},
+          "code": {
+            "type": "string",
+            "enum": [
+              "invalid_message",
+              "invalid_flower_id",
+              "not_found",
+              "flower_dried",
+              "already_watered",
+              "unauthorized",
+              "auth_timeout",
+              "internal"
+            ]
+          },
+          "message": {"type": "string"}
+        }
+      }
+    }
+  }
+}

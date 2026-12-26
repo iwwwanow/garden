@@ -18,7 +18,7 @@ func TestLoad_DevelopmentDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if cfg.Host != "127.0.0.1" || cfg.Port != "8080" || cfg.DBPath != "./data/garden.db" {
+	if cfg.Host != "127.0.0.1" || cfg.Port != "8080" || cfg.DBPath != "./data/garden.db" || cfg.WorldDBPath != "./data/world.db" {
 		t.Fatalf("unexpected defaults: %+v", cfg)
 	}
 }
@@ -33,6 +33,9 @@ func TestLoad_ProductionDefaults(t *testing.T) {
 	}
 	if cfg.DBPath != "/data/garden.db" {
 		t.Fatalf("db path: got %q", cfg.DBPath)
+	}
+	if cfg.WorldDBPath != "/data/world.db" {
+		t.Fatalf("world db path: got %q", cfg.WorldDBPath)
 	}
 }
 

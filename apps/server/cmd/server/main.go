@@ -42,6 +42,7 @@ func main() {
 		os.Stderr.WriteString("startup error: " + err.Error() + "\n")
 		os.Exit(1)
 	}
+	defer app.WorldDB.Close()
 	defer app.DB.Close()
 
 	app.Logger.Info("server starting", "version", version, "host", cfg.Host, "port", cfg.Port, "app_env", cfg.AppEnv)
@@ -87,15 +88,24 @@ func main() {
 		app.Logger.Error("shutdown error", "error", err.Error())
 		os.Exit(1)
 	}
+	if err := app.Shutdown(shutdownCtx); err != nil {
+		app.Logger.Error("websocket shutdown error", "error", err.Error())
+	}
 	app.Logger.Info("stopped")
 }
 
 func runDailyTick(ctx context.Context, app *composition.App) {
+	runTick := func(checkDate time.Time) {
+		if err := app.Coordinator.Mutate(ctx, func(mctx context.Context) error {
+			return app.RunTick.Execute(mctx, checkDate)
+		}); err != nil {
+			app.Logger.Error("daily tick error", "error", err.Error())
+		}
+	}
+
 	// Catch up any missed day (idempotent if already processed).
 	yesterday := app.Clock.Today().AddDate(0, 0, -1)
-	if err := app.RunTick.Execute(ctx, yesterday); err != nil {
-		app.Logger.Error("daily tick error", "error", err.Error())
-	}
+	runTick(yesterday)
 
 	for {
 		now := app.Clock.Now()
@@ -107,9 +117,7 @@ func runDailyTick(ctx context.Context, app *composition.App) {
 			return
 		case <-timer.C:
 			checkDate := app.Clock.Today().AddDate(0, 0, -1)
-			if err := app.RunTick.Execute(ctx, checkDate); err != nil {
-				app.Logger.Error("daily tick error", "error", err.Error())
-			}
+			runTick(checkDate)
 		}
 	}
 }

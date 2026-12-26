@@ -2,6 +2,7 @@ package tests_test
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/iwwwanow/garden/apps/server/config"
 	"github.com/iwwwanow/garden/apps/server/internal/composition"
@@ -16,12 +18,14 @@ import (
 
 func startApp(t *testing.T, appEnv string) (*httptest.Server, *composition.App) {
 	t.Helper()
+	dir := t.TempDir()
 	cfg := config.Config{
-		Host:      "127.0.0.1",
-		Port:      "8080",
-		AppEnv:    appEnv,
-		DBPath:    filepath.Join(t.TempDir(), "garden.db"),
-		JWTSecret: "01234567890123456789012345678901",
+		Host:        "127.0.0.1",
+		Port:        "8080",
+		AppEnv:      appEnv,
+		DBPath:      filepath.Join(dir, "garden.db"),
+		WorldDBPath: filepath.Join(dir, "world.db"),
+		JWTSecret:   "01234567890123456789012345678901",
 	}
 	app, err := composition.ComposeApp(cfg)
 	if err != nil {
@@ -30,6 +34,10 @@ func startApp(t *testing.T, appEnv string) (*httptest.Server, *composition.App) 
 	srv := httptest.NewServer(app.Handler)
 	t.Cleanup(func() {
 		srv.Close()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = app.Shutdown(shutdownCtx)
+		_ = app.WorldDB.Close()
 		_ = app.DB.Close()
 	})
 	return srv, app
@@ -175,11 +183,17 @@ func TestEmptyListsReturnArrays(t *testing.T) {
 		t.Fatalf("me: got %d %s", resp.StatusCode, data)
 	}
 	var me struct {
+		User struct {
+			ID int `json:"id"`
+		} `json:"user"`
 		Flowers json.RawMessage `json:"flowers"`
 		Seeds   json.RawMessage `json:"seeds"`
 	}
 	if err := json.Unmarshal(data, &me); err != nil {
 		t.Fatalf("me json: %v %s", err, data)
+	}
+	if me.User.ID <= 1 {
+		t.Fatalf("emptyuser must be registered after test-user, got id %d", me.User.ID)
 	}
 	assertJSONArray(t, "me.flowers", me.Flowers)
 	if !bytes.Equal(bytes.TrimSpace(me.Flowers), []byte("[]")) {
@@ -187,7 +201,7 @@ func TestEmptyListsReturnArrays(t *testing.T) {
 	}
 	assertJSONArray(t, "me.seeds", me.Seeds)
 
-	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", token, nil)
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/"+itoa(me.User.ID), token, nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("user flowers: got %d %s", resp.StatusCode, data)
 	}
@@ -234,12 +248,19 @@ func TestEmptyListsReturnArrays(t *testing.T) {
 func TestDevelopmentFlowAndDevPanel(t *testing.T) {
 	srv, _ := startApp(t, config.EnvDevelopment)
 
-	// register alice (id 1) and bob via API
-	resp, _ := doJSON(t, http.MethodPost, srv.URL+"/api/auth/register", "", map[string]any{
+	// register alice and bob via API (test-user is seeded as id 1)
+	resp, data := doJSON(t, http.MethodPost, srv.URL+"/api/auth/register", "", map[string]any{
 		"username": "alice", "password": "secret1", "first_name": "Alice",
 	})
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("register alice: %d", resp.StatusCode)
+	}
+	var aliceUser struct {
+		ID int `json:"id"`
+	}
+	_ = json.Unmarshal(data, &aliceUser)
+	if aliceUser.ID == 0 {
+		t.Fatalf("alice id missing: %s", data)
 	}
 	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/auth/register", "", map[string]any{
 		"username": "bob", "password": "secret1", "first_name": "Bob",
@@ -247,7 +268,7 @@ func TestDevelopmentFlowAndDevPanel(t *testing.T) {
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("register bob: %d", resp.StatusCode)
 	}
-	resp, data := doJSON(t, http.MethodPost, srv.URL+"/api/auth/login", "", map[string]any{
+	resp, data = doJSON(t, http.MethodPost, srv.URL+"/api/auth/login", "", map[string]any{
 		"username": "bob", "password": "secret1",
 	})
 	if resp.StatusCode != http.StatusOK {
@@ -259,8 +280,8 @@ func TestDevelopmentFlowAndDevPanel(t *testing.T) {
 	_ = json.Unmarshal(data, &login)
 	bobToken := login.Token
 
-	// dev token issues a token for user id 1
-	resp, data = doJSON(t, http.MethodPost, srv.URL+"/api/dev/token", "", map[string]any{"user_id": 1})
+	// dev token issues a token for alice
+	resp, data = doJSON(t, http.MethodPost, srv.URL+"/api/dev/token", "", map[string]any{"user_id": aliceUser.ID})
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("dev token: got %d %s", resp.StatusCode, data)
 	}
@@ -361,12 +382,22 @@ func itoa(n int) string {
 
 func registerAndLogin(t *testing.T, baseURL, username string) string {
 	t.Helper()
+	token, _ := registerAndLoginWithID(t, baseURL, username)
+	return token
+}
+
+func registerAndLoginWithID(t *testing.T, baseURL, username string) (string, int) {
+	t.Helper()
 	resp, data := doJSON(t, http.MethodPost, baseURL+"/api/auth/register", "", map[string]any{
 		"username": username, "password": "secret1", "first_name": username,
 	})
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("register %s: %d %s", username, resp.StatusCode, data)
 	}
+	var registered struct {
+		ID int `json:"id"`
+	}
+	_ = json.Unmarshal(data, &registered)
 	resp, data = doJSON(t, http.MethodPost, baseURL+"/api/auth/login", "", map[string]any{
 		"username": username, "password": "secret1",
 	})
@@ -375,19 +406,26 @@ func registerAndLogin(t *testing.T, baseURL, username string) string {
 	}
 	var login struct {
 		Token string `json:"token"`
+		User  struct {
+			ID int `json:"id"`
+		} `json:"user"`
 	}
 	_ = json.Unmarshal(data, &login)
-	return login.Token
+	id := registered.ID
+	if id == 0 {
+		id = login.User.ID
+	}
+	return login.Token, id
 }
 
 func TestPhase3Endpoints(t *testing.T) {
 	srv, _ := startApp(t, config.EnvDevelopment)
-	aliceToken := registerAndLogin(t, srv.URL, "alice")
+	aliceToken, aliceID := registerAndLoginWithID(t, srv.URL, "alice")
 	bobToken := registerAndLogin(t, srv.URL, "bob")
 	_ = registerAndLogin(t, srv.URL, "charlie")
 
-	// dev token for alice (id 1) to give seeds
-	resp, data := doJSON(t, http.MethodPost, srv.URL+"/api/dev/token", "", map[string]any{"user_id": 1})
+	// dev token for alice to give seeds
+	resp, data := doJSON(t, http.MethodPost, srv.URL+"/api/dev/token", "", map[string]any{"user_id": aliceID})
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("dev token: %d", resp.StatusCode)
 	}
@@ -404,13 +442,21 @@ func TestPhase3Endpoints(t *testing.T) {
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("plant: %d %s", resp.StatusCode, data)
 	}
+	var planted struct {
+		ID int `json:"id"`
+	}
+	_ = json.Unmarshal(data, &planted)
+	if planted.ID == 0 {
+		t.Fatalf("planted flower id missing: %s", data)
+	}
+	flowerPath := itoa(planted.ID)
 
 	// request watering: anti-spam and notifications
-	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/1/request-watering", bobToken, nil)
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/"+flowerPath+"/request-watering", bobToken, nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("request watering: %d", resp.StatusCode)
 	}
-	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/1/request-watering", bobToken, nil)
+	resp, _ = doJSON(t, http.MethodPost, srv.URL+"/api/flowers/"+flowerPath+"/request-watering", bobToken, nil)
 	if resp.StatusCode != http.StatusConflict {
 		t.Fatalf("repeat request watering: %d, want 409", resp.StatusCode)
 	}
@@ -442,7 +488,7 @@ func TestPhase3Endpoints(t *testing.T) {
 	}
 
 	// active flower cannot be hidden
-	resp, _ = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/1/visibility", aliceToken, map[string]any{"hidden": true})
+	resp, _ = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/"+flowerPath+"/visibility", aliceToken, map[string]any{"hidden": true})
 	if resp.StatusCode != http.StatusUnprocessableEntity {
 		t.Fatalf("hide active flower: %d, want 422", resp.StatusCode)
 	}
@@ -452,7 +498,7 @@ func TestPhase3Endpoints(t *testing.T) {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("dev tick: %d", resp.StatusCode)
 	}
-	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/1", aliceToken, nil)
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/"+flowerPath, aliceToken, nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("get herbarium owner: %d %s", resp.StatusCode, data)
 	}
@@ -468,27 +514,27 @@ func TestPhase3Endpoints(t *testing.T) {
 	}
 
 	// visibility: non-owner 403, owner hides, other cannot see
-	resp, _ = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/1/visibility", bobToken, map[string]any{"hidden": true})
+	resp, _ = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/"+flowerPath+"/visibility", bobToken, map[string]any{"hidden": true})
 	if resp.StatusCode != http.StatusForbidden {
 		t.Fatalf("non-owner hide: %d, want 403", resp.StatusCode)
 	}
-	resp, data = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/1/visibility", aliceToken, map[string]any{"hidden": true})
+	resp, data = doJSON(t, http.MethodPatch, srv.URL+"/api/herbarium/"+flowerPath+"/visibility", aliceToken, map[string]any{"hidden": true})
 	if resp.StatusCode != http.StatusOK || !strings.Contains(string(data), `"is_hidden":true`) {
 		t.Fatalf("owner hide: %d %s", resp.StatusCode, data)
 	}
-	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/1", bobToken, nil)
+	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/"+flowerPath, bobToken, nil)
 	if resp.StatusCode != http.StatusNotFound {
 		t.Fatalf("hidden herbarium for bob: %d, want 404", resp.StatusCode)
 	}
-	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/1", aliceToken, nil)
+	resp, _ = doJSON(t, http.MethodGet, srv.URL+"/api/herbarium/"+flowerPath, aliceToken, nil)
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("hidden herbarium for owner: %d", resp.StatusCode)
 	}
-	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", bobToken, nil)
-	if strings.Contains(string(data), `"id":1`) {
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/"+itoa(aliceID), bobToken, nil)
+	if strings.Contains(string(data), `"id":`+flowerPath) {
 		t.Fatalf("hidden flower leaked to bob: %s", data)
 	}
-	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", aliceToken, nil)
+	resp, data = doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/"+itoa(aliceID), aliceToken, nil)
 	if !strings.Contains(string(data), `"is_hidden":true`) || !strings.Contains(string(data), `"total_fd":1`) {
 		t.Fatalf("owner flower list: %s", data)
 	}

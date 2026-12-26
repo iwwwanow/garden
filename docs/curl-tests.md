@@ -7,13 +7,16 @@
 
 ```bash
 cd apps/server
-APP_ENV=development DB_PATH=./data/garden.db JWT_SECRET=local-dev-secret go run ./cmd/server
+APP_ENV=development DB_PATH=./data/garden.db WORLD_DB_PATH=./data/world.db JWT_SECRET=local-dev-secret go run ./cmd/server
 # или hot-reload: air
 ```
 
-Для чистого старта удалите файл БД (`apps/server/data/garden.db*`) или вызовите
-`POST /api/dev/reset` (в development; пользовательские данные и `tick_runs` очищаются,
-шаблоны цветков остаются).
+На старте создаётся `test-user` (id 1, временный пароль `test-user`) и начальный мир из
+6 цветков; регистрации Alice/Bob получают id 2/3. Для чистого старта удалите файлы БД
+(`apps/server/data/garden.db*`, `apps/server/data/world.db*`) или вызовите
+`POST /api/dev/reset` (в development; очищает пользователей и `tick_runs`, шаблоны цветков
+остаются, но `world.db` и `watering_requests` не трогает — стартовая сверка чинит `world.db`
+после рестарта). Вызывайте `/api/dev/reset` до сценария с `request-watering`.
 
 ---
 
@@ -28,12 +31,17 @@ BASE=http://localhost:8080
 ## 1. Регистрация и логин
 
 ```bash
-# Alice (id 1)
+# test-user уже создан на старте (id 1), временный пароль до настоящей авторизации
+curl -s -X POST $BASE/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"test-user","password":"test-user"}' | jq .
+
+# Alice (в свежей БД id 2 — берите id из ответа)
 curl -s -X POST $BASE/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"alice","password":"pass123","first_name":"Alice"}' | jq .
 
-# Bob (id 2)
+# Bob (в свежей БД id 3)
 curl -s -X POST $BASE/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username":"bob","password":"pass456","first_name":"Bob"}' | jq .
@@ -149,17 +157,17 @@ curl -s -X POST $BASE/api/flowers/$FLOWER_ID/request-watering \
 ```bash
 curl -s $BASE/api/seeds -H "Authorization: Bearer $TOKEN" | jq .
 
-# Alice делится с Bob (to_user_id=2)
+# Alice делится с Bob (в свежей БД to_user_id=3 — id из регистрации Bob)
 curl -s -X POST $BASE/api/seeds/share \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"to_user_id":2,"flower_id":1,"quantity":1}' | jq .
+  -d '{"to_user_id":3,"flower_id":1,"quantity":1}' | jq .
 
 # Недостаточно семян → 422
 curl -s -X POST $BASE/api/seeds/share \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"to_user_id":2,"flower_id":1,"quantity":9999}' | jq .
+  -d '{"to_user_id":3,"flower_id":1,"quantity":9999}' | jq .
 
 # Bob просит семена у Alice → уведомление seeds_requested y Alice
 curl -s -X POST $BASE/api/seeds/request \
@@ -236,7 +244,7 @@ curl -s $BASE/api/notifications \
 ## 9. Публичные профили
 
 ```bash
-curl -s $BASE/api/users/2 -H "Authorization: Bearer $TOKEN" | jq .
+curl -s $BASE/api/users/3 -H "Authorization: Bearer $TOKEN" | jq .      # Bob (id из регистрации)
 curl -s $BASE/api/users/by-username/bob -H "Authorization: Bearer $TOKEN" | jq .
 curl -s $BASE/api/users/999 -H "Authorization: Bearer $TOKEN" | jq .   # 404
 ```
@@ -263,7 +271,7 @@ curl -s "$BASE/api/leaderboard?tab=unknown" -H "Authorization: Bearer $TOKEN" | 
 ## 11. Dev — служебные (только development)
 
 ```bash
-# Токен для любого user_id без пароля
+# Токен для любого user_id без пароля (например, alice id 2 в свежей БД)
 curl -s -X POST $BASE/api/dev/token \
   -H "Content-Type: application/json" \
   -d '{"user_id":2}' | jq .
@@ -279,3 +287,57 @@ curl -s -X POST $BASE/api/dev/reset -H "Authorization: Bearer $TOKEN" | jq .
 ```
 
 В `APP_ENV=production` все `/api/dev/*` возвращают 404.
+
+---
+
+## 12. WebSocket общего мира и сброс
+
+WebSocket: `GET /api/ws`; первое сообщение — `{"type":"auth","token":"<JWT>"}` (в течение 5 с),
+затем сервер присылает `snapshot` и рассылает его после каждого изменения. Полив:
+`{"type":"water","user_flower_id":N}`. Контракт — `docs/asyncapi.json`.
+
+```bash
+# Токен test-user
+TEST_TOKEN=$(curl -s -X POST $BASE/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"test-user","password":"test-user"}' | jq -r '.token')
+
+# WS smoke: auth → snapshot → полив → snapshot; затем открытый сброс мира
+cat > /tmp/ws-smoke.mjs <<'EOF'
+const base = process.env.BASE;
+const login = await (await fetch(base + "/api/auth/login", {
+  method: "POST", headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({username: "test-user", password: "test-user"}),
+})).json();
+const ws = new WebSocket(base.replace(/^http/, "ws") + "/api/ws");
+const queue = [], waiters = [];
+ws.onmessage = (e) => {
+  const msg = JSON.parse(e.data);
+  console.log(msg.type, msg.type === "snapshot" ? `revision=${msg.revision} flowers=${msg.flowers.length}` : msg.code);
+  waiters.length ? waiters.shift()(msg) : queue.push(msg);
+};
+const next = () => queue.length ? Promise.resolve(queue.shift()) : new Promise((res) => waiters.push(res));
+await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+ws.send(JSON.stringify({type: "auth", token: login.token}));
+const snap = await next();
+const target = snap.flowers.find((f) => f.state === "unwatered");
+ws.send(JSON.stringify({type: "water", user_flower_id: target.user_flower_id}));
+await next();
+const reset = await (await fetch(base + "/api/world/reset", {method: "POST"})).json();
+console.log("reset", reset);
+await next();
+ws.close();
+EOF
+BASE=$BASE bun /tmp/ws-smoke.mjs
+
+# Сброс мира без auth; повтор идемпотентен (revision растёт)
+curl -s -X POST $BASE/api/world/reset | jq .
+curl -s -X POST $BASE/api/world/reset | jq .
+
+# Существующий dev-сброс не изменился
+curl -s -X POST $BASE/api/dev/reset -H "Authorization: Bearer $TEST_TOKEN" | jq .
+```
+
+Сброс удаляет цветы/поливы/запросы полива/семена/уведомления `test-user` и пересоздаёт
+начальные 6 цветков в обоих файлах, сохраняя аккаунты, данные других пользователей и
+`tick_runs`; подключённые клиенты получают снапшот.
