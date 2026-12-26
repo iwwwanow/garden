@@ -63,6 +63,10 @@ func (uc *GetWorldSnapshotUseCase) Execute(ctx context.Context, viewerUserID int
 		return nil, err
 	}
 	today := uc.clock.Today()
+	wateredToday, err := uc.waterings.WateredIDsOnDate(ctx, today)
+	if err != nil {
+		return nil, err
+	}
 
 	flowers := make([]domain.WorldSnapshotFlower, 0, len(ownerFlowers))
 	for _, uf := range ownerFlowers {
@@ -78,14 +82,8 @@ func (uc *GetWorldSnapshotUseCase) Execute(ctx context.Context, viewerUserID int
 		state := domain.WorldFlowerStateUnwatered
 		if uf.IsDried {
 			state = domain.WorldFlowerStateDead
-		} else {
-			watered, err := uc.waterings.AnyOnDate(ctx, uf.ID, today)
-			if err != nil {
-				return nil, err
-			}
-			if watered {
-				state = domain.WorldFlowerStateWatered
-			}
+		} else if wateredToday[uf.ID] {
+			state = domain.WorldFlowerStateWatered
 		}
 		flowers = append(flowers, domain.WorldSnapshotFlower{
 			UserFlowerID:  uf.ID,

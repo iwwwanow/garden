@@ -30,6 +30,7 @@ func OpenWorldAndMigrate(ctx context.Context, path string) (*sql.DB, error) {
 }
 
 // MigrateWorld applies embedded goose migrations to the world database.
+// NOTE: goose package settings are global; keep garden and world migrations sequential.
 func MigrateWorld(sqlDB *sql.DB) error {
 	goose.SetLogger(goose.NopLogger())
 	if err := goose.SetDialect("sqlite3"); err != nil {

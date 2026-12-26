@@ -113,7 +113,7 @@ func TestWorldWSAuthOriginAndLimits(t *testing.T) {
 	token := loginUser(t, srv.URL, "test-user", "test-user")
 
 	// Allowed battle origins and absent Origin (native clients).
-	for _, origin := range []string{"", "https://circle.garden.iwwwanow.ru", "https://sphere.garden.iwwwanow.ru"} {
+	for _, origin := range []string{"", "https://circle.garden.iwwwanow.ru", "https://sphere.garden.iwwwanow.ru", "https://circle.garden.iwwwanow.ru:443"} {
 		conn, raw, snap := connectWS(t, srv.URL, token, origin)
 		validateAgainstContract(t, schemas, "SnapshotPayload", raw)
 		if len(snap.Flowers) != 6 {

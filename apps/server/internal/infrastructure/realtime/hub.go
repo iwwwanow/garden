@@ -12,10 +12,11 @@ const MaxConnections = 64
 
 // Client is one authenticated WebSocket connection with a latest-wins snapshot channel.
 type Client struct {
-	userID    int
-	conn      *websocket.Conn
-	snapshots chan []byte
-	mu        sync.Mutex
+	userID       int
+	conn         *websocket.Conn
+	snapshots    chan []byte
+	mu           sync.Mutex
+	lastRevision int64
 }
 
 func NewClient(conn *websocket.Conn, userID int) *Client {
@@ -31,9 +32,15 @@ func (c *Client) UserID() int { return c.userID }
 func (c *Client) Snapshots() <-chan []byte { return c.snapshots }
 
 // OfferSnapshot replaces any pending snapshot so slow readers skip stale states.
-func (c *Client) OfferSnapshot(data []byte) {
+// Snapshots with an older revision are ignored, so an initial snapshot cannot
+// overwrite a newer broadcast delivered concurrently.
+func (c *Client) OfferSnapshot(revision int64, data []byte) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if revision < c.lastRevision {
+		return
+	}
+	c.lastRevision = revision
 	select {
 	case <-c.snapshots:
 	default:
@@ -134,7 +141,7 @@ func (h *Hub) ViewerIDs() []int {
 	return ids
 }
 
-func (h *Hub) PublishSnapshots(_ context.Context, snapshots map[int][]byte) {
+func (h *Hub) PublishSnapshots(_ context.Context, revision int64, snapshots map[int][]byte) {
 	h.mu.Lock()
 	clients := make([]*Client, 0, len(h.clients))
 	for c := range h.clients {
@@ -147,7 +154,7 @@ func (h *Hub) PublishSnapshots(_ context.Context, snapshots map[int][]byte) {
 		if !ok {
 			continue
 		}
-		c.OfferSnapshot(data)
+		c.OfferSnapshot(revision, data)
 	}
 }
 

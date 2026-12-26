@@ -207,6 +207,10 @@ func TestWorldResetRaceWithWaterAndTick(t *testing.T) {
 	defer stopApp(srv, app)
 	aliceToken := registerAndLogin(t, srv.URL, "alice")
 	testUserToken := loginUser(t, srv.URL, "test-user", "test-user")
+	var testUserID int
+	if err := app.DB.QueryRow(`SELECT id FROM users WHERE username = 'test-user'`).Scan(&testUserID); err != nil {
+		t.Fatalf("lookup test-user id: %v", err)
+	}
 
 	client := &http.Client{Timeout: 5 * time.Second}
 	type flowerItem struct {
@@ -221,7 +225,7 @@ func TestWorldResetRaceWithWaterAndTick(t *testing.T) {
 	}
 
 	for i := 0; i < 10; i++ {
-		resp, data := doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/1", aliceToken, nil)
+		resp, data := doJSON(t, http.MethodGet, srv.URL+"/api/flowers/user/"+itoa(testUserID), aliceToken, nil)
 		requireStatus(t, resp, http.StatusOK, data)
 		var flowers []flowerItem
 		if err := json.Unmarshal(data, &flowers); err != nil || len(flowers) == 0 {

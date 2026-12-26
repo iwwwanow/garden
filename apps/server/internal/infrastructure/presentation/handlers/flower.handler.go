@@ -170,7 +170,10 @@ func (h *FlowerHandler) RequestWatering(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	callerID := utils.UserIDFromCtx(r.Context())
-	if err := h.requestWater.Execute(r.Context(), userFlowerID, callerID); err != nil {
+	err = h.coordinator.Exclusive(r.Context(), func(ctx context.Context) error {
+		return h.requestWater.Execute(ctx, userFlowerID, callerID)
+	})
+	if err != nil {
 		switch {
 		case errors.Is(err, domain.ErrNotFound):
 			writeError(w, http.StatusNotFound, "flower not found")

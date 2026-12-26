@@ -48,7 +48,7 @@ func buildApplication(infra *infrastructureModule) *applicationModule {
 		infra.users, infra.userFlowers, infra.flowers, infra.world, infra.waterings, infra.clock,
 	)
 	coordinator := usecases.NewWorldCoordinator(
-		infra.world, infra.users, infra.userFlowers, snapshot, infra.hub,
+		infra.world, infra.users, infra.userFlowers, snapshot, infra.hub, infra.logger,
 	)
 	worldInitializer := usecases.NewWorldInitializer(ensureTestUser, infra.userFlowers, infra.world, resetWorld)
 	return &applicationModule{

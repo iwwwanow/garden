@@ -336,6 +336,17 @@ func (r *WateringRepo) AnyOnDate(_ context.Context, userFlowerID int, date time.
 	return false, nil
 }
 
+func (r *WateringRepo) WateredIDsOnDate(_ context.Context, date time.Time) (map[int]bool, error) {
+	d := date.UTC().Truncate(24 * time.Hour)
+	ids := make(map[int]bool)
+	for _, w := range r.Records {
+		if w.Date.Equal(d) {
+			ids[w.UserFlowerID] = true
+		}
+	}
+	return ids, nil
+}
+
 func (r *WateringRepo) DeleteOnDate(_ context.Context, date time.Time) error {
 	d := date.UTC().Truncate(24 * time.Hour)
 	kept := r.Records[:0]

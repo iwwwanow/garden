@@ -127,17 +127,19 @@ func (h *WorldWSHandler) originAllowed(r *http.Request) bool {
 	if origin == "" {
 		return true
 	}
-	switch origin {
-	case "https://circle.garden.iwwwanow.ru", "https://sphere.garden.iwwwanow.ru":
+	u, err := url.Parse(origin)
+	if err != nil || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
+		return false
+	}
+	host := u.Hostname()
+	port := u.Port()
+	if u.Scheme == "https" && (port == "" || port == "443") &&
+		(host == "circle.garden.iwwwanow.ru" || host == "sphere.garden.iwwwanow.ru") {
 		return true
 	}
-	if h.appEnv == config.EnvDevelopment {
-		u, err := url.Parse(origin)
-		if err == nil && (u.Scheme == "http" || u.Scheme == "https") {
-			host := u.Hostname()
-			if host == "localhost" || host == "127.0.0.1" || host == "::1" {
-				return true
-			}
+	if h.appEnv == config.EnvDevelopment && (u.Scheme == "http" || u.Scheme == "https") {
+		if host == "localhost" || host == "127.0.0.1" || host == "::1" {
+			return true
 		}
 	}
 	return false
@@ -192,12 +194,12 @@ func (h *WorldWSHandler) ServeWS(w http.ResponseWriter, r *http.Request) {
 	}
 	defer h.hub.RemoveClient(client)
 
-	initial, err := h.coordinator.CurrentSnapshot(ctx, userID)
+	revision, initial, err := h.coordinator.CurrentSnapshot(ctx, userID)
 	if err != nil {
 		_ = writer.writeJSON(ctx, wsErrorMessage{Type: "error", Code: wsErrorInternal, Message: "failed to build snapshot"})
 		return
 	}
-	client.OfferSnapshot(initial)
+	client.OfferSnapshot(revision, initial)
 
 	var writeWG sync.WaitGroup
 	writeWG.Add(1)

@@ -5,5 +5,5 @@ import "context"
 // WorldNotifier delivers serialized world snapshots to connected WebSocket clients.
 type WorldNotifier interface {
 	ViewerIDs() []int
-	PublishSnapshots(ctx context.Context, snapshots map[int][]byte)
+	PublishSnapshots(ctx context.Context, revision int64, snapshots map[int][]byte)
 }

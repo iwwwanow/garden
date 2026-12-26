@@ -7,9 +7,11 @@ import (
 
 func TestClientLatestWinsSnapshot(t *testing.T) {
 	c := NewClient(nil, 7)
-	c.OfferSnapshot([]byte("one"))
-	c.OfferSnapshot([]byte("two"))
-	c.OfferSnapshot([]byte("three"))
+	c.OfferSnapshot(1, []byte("one"))
+	c.OfferSnapshot(2, []byte("two"))
+	c.OfferSnapshot(3, []byte("three"))
+	// A stale initial snapshot arriving after a newer broadcast must be ignored.
+	c.OfferSnapshot(2, []byte("stale"))
 
 	select {
 	case got := <-c.Snapshots():
@@ -52,7 +54,7 @@ func TestHubViewerDedupAndPublish(t *testing.T) {
 		t.Fatalf("ViewerIDs = %v, want 2 unique viewers", ids)
 	}
 
-	h.PublishSnapshots(context.Background(), map[int][]byte{
+	h.PublishSnapshots(context.Background(), 1, map[int][]byte{
 		1: []byte("snap-1"),
 		2: []byte("snap-2"),
 	})

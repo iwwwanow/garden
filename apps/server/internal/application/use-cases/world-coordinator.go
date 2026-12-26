@@ -19,6 +19,7 @@ type WorldCoordinator struct {
 	userFlowers repositories.UserFlowerRepository
 	snapshot    *GetWorldSnapshotUseCase
 	notifier    ports.WorldNotifier
+	logger      ports.Logger
 }
 
 func NewWorldCoordinator(
@@ -27,44 +28,42 @@ func NewWorldCoordinator(
 	userFlowers repositories.UserFlowerRepository,
 	snapshot *GetWorldSnapshotUseCase,
 	notifier ports.WorldNotifier,
+	logger ports.Logger,
 ) *WorldCoordinator {
 	return &WorldCoordinator{
 		world: world, users: users, userFlowers: userFlowers,
-		snapshot: snapshot, notifier: notifier,
+		snapshot: snapshot, notifier: notifier, logger: logger,
 	}
 }
 
 // Mutate runs fn under the coordinator lock, reconciles layout, bumps the
 // revision and broadcasts a fresh snapshot after garden.db committed.
+// Failures after fn committed are logged but not returned as mutation errors.
 func (c *WorldCoordinator) Mutate(ctx context.Context, fn func(context.Context) error) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if err := fn(ctx); err != nil {
 		return err
 	}
-	owner, err := c.users.GetByUsername(ctx, domain.WorldOwnerUsername)
-	if err != nil {
-		return err
+	if err := c.syncAndBumpLocked(ctx); err != nil {
+		c.logError("world sync after mutation failed", "error", err.Error())
 	}
-	flowers, err := c.userFlowers.ListByUserID(ctx, owner.ID)
-	if err != nil {
-		return err
+	if err := c.broadcastLocked(ctx); err != nil {
+		c.logError("world broadcast failed", "error", err.Error())
 	}
-	err = c.world.WithinTx(ctx, func(txCtx context.Context) error {
-		if _, err := syncWorldLayoutInTx(txCtx, c.world, owner.ID, flowers); err != nil {
-			return err
-		}
-		_, err := c.world.IncrementRevision(txCtx)
-		return err
-	})
-	if err != nil {
-		return err
-	}
-	return c.broadcastLocked(ctx)
+	return nil
+}
+
+// Exclusive serializes a garden mutation that does not change the shared world.
+func (c *WorldCoordinator) Exclusive(ctx context.Context, fn func(context.Context) error) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return fn(ctx)
 }
 
 // Reset runs a reset function that already updates world meta and revision in
 // its own world transaction, then broadcasts the resulting snapshot.
+// A broadcast failure is logged without turning a committed reset into an error.
 func (c *WorldCoordinator) Reset(ctx context.Context, fn func(context.Context) (int64, error)) (int64, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -73,24 +72,42 @@ func (c *WorldCoordinator) Reset(ctx context.Context, fn func(context.Context) (
 		return 0, err
 	}
 	if err := c.broadcastLocked(ctx); err != nil {
-		return revision, err
+		c.logError("world broadcast after reset failed", "error", err.Error())
 	}
 	return revision, nil
 }
 
-// CurrentSnapshot returns the current snapshot serialized for a viewer.
-func (c *WorldCoordinator) CurrentSnapshot(ctx context.Context, viewerUserID int) ([]byte, error) {
+// CurrentSnapshot returns the current revision and serialized snapshot for a viewer.
+func (c *WorldCoordinator) CurrentSnapshot(ctx context.Context, viewerUserID int) (int64, []byte, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.snapshotJSONLocked(ctx, viewerUserID)
-}
-
-func (c *WorldCoordinator) snapshotJSONLocked(ctx context.Context, viewerUserID int) ([]byte, error) {
 	snap, err := c.snapshot.Execute(ctx, viewerUserID)
 	if err != nil {
-		return nil, err
+		return 0, nil, err
 	}
-	return json.Marshal(snap)
+	data, err := json.Marshal(snap)
+	if err != nil {
+		return 0, nil, err
+	}
+	return snap.Revision, data, nil
+}
+
+func (c *WorldCoordinator) syncAndBumpLocked(ctx context.Context) error {
+	owner, err := c.users.GetByUsername(ctx, domain.WorldOwnerUsername)
+	if err != nil {
+		return err
+	}
+	flowers, err := c.userFlowers.ListByUserID(ctx, owner.ID)
+	if err != nil {
+		return err
+	}
+	return c.world.WithinTx(ctx, func(txCtx context.Context) error {
+		if _, err := syncWorldLayoutInTx(txCtx, c.world, owner.ID, flowers); err != nil {
+			return err
+		}
+		_, err := c.world.IncrementRevision(txCtx)
+		return err
+	})
 }
 
 func (c *WorldCoordinator) broadcastLocked(ctx context.Context) error {
@@ -102,16 +119,28 @@ func (c *WorldCoordinator) broadcastLocked(ctx context.Context) error {
 		return nil
 	}
 	snapshots := make(map[int][]byte, len(viewers))
+	var revision int64
 	for _, viewerID := range viewers {
 		if _, ok := snapshots[viewerID]; ok {
 			continue
 		}
-		data, err := c.snapshotJSONLocked(ctx, viewerID)
+		snap, err := c.snapshot.Execute(ctx, viewerID)
 		if err != nil {
 			return err
 		}
+		data, err := json.Marshal(snap)
+		if err != nil {
+			return err
+		}
+		revision = snap.Revision
 		snapshots[viewerID] = data
 	}
-	c.notifier.PublishSnapshots(ctx, snapshots)
+	c.notifier.PublishSnapshots(ctx, revision, snapshots)
 	return nil
+}
+
+func (c *WorldCoordinator) logError(msg string, args ...any) {
+	if c.logger != nil {
+		c.logger.Error(msg, args...)
+	}
 }
