@@ -16,6 +16,6 @@ export function buildPresentation(
   infra: InfrastructureModule,
   config: AppConfig,
 ): PresentationModule {
-  const services: AppServices = { ...app };
+  const services: AppServices = { ...app, worldSocket: infra.worldSocket };
   return { services, session: infra.session, telegram: infra.telegram, config };
 }

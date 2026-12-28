@@ -984,3 +984,13 @@ a {
   transform: translateX(-50%);
   border-top: 1px solid var(--color-kumo-line);
 }
+
+.app-world-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-3);
+  padding: var(--app-space-2) var(--app-page-padding);
+  border-bottom: 1px solid var(--color-kumo-warning);
+  background-color: var(--color-kumo-warning-tint);
+}
