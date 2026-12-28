@@ -1,0 +1,35 @@
+body {
+  background-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+#world-status {
+  display: none;
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 360px;
+  padding: 6px 8px;
+  background-color: #ffffff;
+  border-width: 1px;
+  border-color: #292929;
+  color: #292929;
+}
+
+#world-status.open {
+  display: block;
+}
+
+#world-status-text {
+  display: block;
+  padding: 4px 8px;
+}
+
+#world-status-retry {
+  display: none;
+}
+
+#world-status-retry.visible {
+  display: block;
+}

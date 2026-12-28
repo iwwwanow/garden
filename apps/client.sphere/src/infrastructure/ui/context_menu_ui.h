@@ -10,6 +10,7 @@ struct UiFrameResult {
   bool suppress_right_click = false;
   bool water_requested = false;
   bool close_requested = false;
+  bool retry_requested = false;
 };
 
 class ContextMenuUi {

@@ -7,6 +7,7 @@
 
 #include "game/commands.h"
 #include "game/flower.h"
+#include "game/network/world_contract.h"
 #include "game/obstacle.h"
 
 inline constexpr float kWorldHalfSize = 10.0F;
@@ -28,6 +29,7 @@ struct WorldState {
   std::vector<Obstacle> obstacles;
   std::uint32_t water_actions = 0;
   ContextMenuState context_menu;
+  WorldConnectionState connection;
 };
 
 WorldState CreateWorld();

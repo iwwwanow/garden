@@ -4,6 +4,24 @@
 #include <cmath>
 
 #include "game/collision.h"
+#include "game/network/world_sync.h"
+
+namespace {
+
+bool TryQueueOnlineWater(WorldState& world, std::size_t index) {
+  if (!CanQueueWater(world) || index >= world.flowers.size()) {
+    return false;
+  }
+  const Flower& flower = world.flowers[index];
+  if (flower.state != FlowerState::unwatered || flower.user_flower_id <= 0) {
+    return false;
+  }
+  world.connection.pending_water_user_flower_id = flower.user_flower_id;
+  ++world.water_actions;
+  return true;
+}
+
+}  // namespace
 
 WorldState CreateWorld() {
   WorldState world;
@@ -22,7 +40,12 @@ void ApplyCommand(WorldState& world, const GameCommand& command) {
   case CommandType::interact: {
     const std::optional<std::size_t> index =
         PickFlower(world.flowers, command.ray);
-    if (index.has_value() && WaterFlower(world.flowers[*index])) {
+    if (!index.has_value()) {
+      break;
+    }
+    if (IsWorldNetworkConfigured(world)) {
+      TryQueueOnlineWater(world, *index);
+    } else if (WaterFlower(world.flowers[*index])) {
       ++world.water_actions;
     }
     break;
@@ -46,10 +69,15 @@ void ApplyCommand(WorldState& world, const GameCommand& command) {
       world.context_menu = ContextMenuState{};
       break;
     }
-    Flower& flower = world.flowers[*world.context_menu.flower_index];
-    if (WaterFlower(flower)) {
-      ++world.water_actions;
+    if (IsWorldNetworkConfigured(world)) {
+      TryQueueOnlineWater(world, *world.context_menu.flower_index);
       world.context_menu = ContextMenuState{};
+    } else {
+      Flower& flower = world.flowers[*world.context_menu.flower_index];
+      if (WaterFlower(flower)) {
+        ++world.water_actions;
+        world.context_menu = ContextMenuState{};
+      }
     }
     break;
   }

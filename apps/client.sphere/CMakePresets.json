@@ -10,7 +10,7 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "g++",
         "SPHERE_PLATFORM": "native",
-        "CMAKE_PREFIX_PATH": "${sourceDir}/.cache/raylib-6.2/prefix-native;${sourceDir}/.cache/rmlui-6.3/prefix-native"
+        "CMAKE_PREFIX_PATH": "${sourceDir}/.cache/raylib-6.2/prefix-native;${sourceDir}/.cache/rmlui-6.3/prefix-native;${sourceDir}/.cache/libwebsockets-4.5.8/prefix-native"
       }
     },
     {

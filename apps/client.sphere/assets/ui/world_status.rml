@@ -1,0 +1,13 @@
+<rml>
+<head>
+  <title>Sphere world status</title>
+  <link type="text/rcss" href="theme.rcss"/>
+  <link type="text/rcss" href="world_status.rcss"/>
+</head>
+<body>
+  <div id="world-status">
+    <div id="world-status-text"></div>
+    <a id="world-status-retry">Повторить</a>
+  </div>
+</body>
+</rml>

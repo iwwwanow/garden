@@ -18,6 +18,7 @@ enum class FlowerState {
 struct Flower {
   GroundPoint position;
   FlowerState state = FlowerState::unwatered;
+  int user_flower_id = 0;
 };
 
 std::vector<Flower> CreateInitialFlowers();

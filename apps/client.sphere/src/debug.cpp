@@ -1,6 +1,26 @@
 #include "debug.h"
 
+#include <cstdio>
 #include <print>
+#include <string>
+
+namespace {
+
+const char* ConnectionStatusName(WorldConnectionStatus status) {
+  switch (status) {
+  case WorldConnectionStatus::offline:
+    return "offline";
+  case WorldConnectionStatus::connecting:
+    return "connecting";
+  case WorldConnectionStatus::ready:
+    return "ready";
+  case WorldConnectionStatus::error:
+    return "error";
+  }
+  return "unknown";
+}
+
+}  // namespace
 
 void DebugLogCommand(const GameCommand& command) {
   switch (command.type) {
@@ -59,4 +79,44 @@ void DebugLogWorld(const WorldState& world) {
     }
     last_menu_open = world.context_menu.open;
   }
+}
+
+void DebugLogConnection(const WorldState& world) {
+  static WorldConnectionStatus last_status = WorldConnectionStatus::offline;
+  static bool last_auth_failed = false;
+  static int last_revision = -2;
+  static std::string last_error_code;
+  static std::string last_error_message;
+  static bool last_pending = false;
+  static bool last_in_flight = false;
+  const WorldConnectionState& connection = world.connection;
+  const bool pending = connection.pending_water_user_flower_id.has_value();
+  const bool in_flight = connection.in_flight_user_flower_id.has_value();
+  if (connection.status == last_status &&
+      connection.auth_failed == last_auth_failed &&
+      connection.revision == last_revision &&
+      connection.error_code == last_error_code &&
+      connection.error_message == last_error_message && pending == last_pending &&
+      in_flight == last_in_flight) {
+    return;
+  }
+  std::println(
+      "[net] status={} auth_failed={} revision={} error={} pending={} "
+      "in_flight={}",
+      ConnectionStatusName(connection.status), connection.auth_failed,
+      connection.revision,
+      connection.error_code.empty() ? "-" : connection.error_code, pending,
+      in_flight);
+  if (!connection.error_message.empty() &&
+      connection.error_message != last_error_message) {
+    std::println("[net] message={}", connection.error_message);
+  }
+  last_status = connection.status;
+  last_auth_failed = connection.auth_failed;
+  last_revision = connection.revision;
+  last_error_code = connection.error_code;
+  last_error_message = connection.error_message;
+  last_pending = pending;
+  last_in_flight = in_flight;
+  std::fflush(stdout);
 }

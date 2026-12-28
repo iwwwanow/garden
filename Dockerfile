@@ -98,7 +98,7 @@ RUN set -eux; \
     ninja --version
 WORKDIR /src/apps/client.sphere
 COPY apps/client.sphere/scripts ./scripts
-RUN chmod +x scripts/build-raylib.sh scripts/build-rmlui.sh && ./scripts/build-raylib.sh web && ./scripts/build-rmlui.sh web
+RUN chmod +x scripts/build-raylib.sh scripts/build-rmlui.sh scripts/fetch-json.sh && ./scripts/build-raylib.sh web && ./scripts/build-rmlui.sh web && ./scripts/fetch-json.sh
 COPY apps/client.sphere ./
 RUN emcmake cmake --preset web && cmake --build build-web
 

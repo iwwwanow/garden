@@ -9,6 +9,7 @@
 #include <memory>
 #include <print>
 #include <string>
+#include <string_view>
 
 #include "infrastructure/platform/asset_path.h"
 #include "infrastructure/ui/rmlui_file_interface.h"
@@ -18,6 +19,35 @@
 namespace {
 
 constexpr float kMenuMargin = 8.0F;
+constexpr double kProtocolErrorVisibleSeconds = 5.0;
+
+struct WorldStatusView {
+  bool visible = false;
+  std::string text;
+  bool show_retry = false;
+};
+
+std::string EscapeRmlText(std::string_view input) {
+  std::string result;
+  result.reserve(input.size());
+  for (const char ch : input) {
+    switch (ch) {
+    case '&':
+      result += "&amp;";
+      break;
+    case '<':
+      result += "&lt;";
+      break;
+    case '>':
+      result += "&gt;";
+      break;
+    default:
+      result.push_back(ch);
+      break;
+    }
+  }
+  return result;
+}
 
 bool LoadContextMenuFonts() {
   struct Face {
@@ -56,14 +86,24 @@ struct ContextMenuUi::Impl final : public Rml::EventListener {
   Rml::Element* menu = nullptr;
   Rml::Element* water_link = nullptr;
   Rml::Element* state_text = nullptr;
+  Rml::ElementDocument* world_status_document = nullptr;
+  Rml::Element* world_status_root = nullptr;
+  Rml::Element* world_status_text = nullptr;
+  Rml::Element* world_status_retry = nullptr;
   bool available = false;
   bool initialized = false;
   int screen_width = 0;
   int screen_height = 0;
   bool left_down_sent = false;
+  bool hud_left_down_sent = false;
   bool rmb_started_over_menu = false;
+  bool hud_rmb_started = false;
   bool water_enabled = false;
   bool water_pending = false;
+  bool retry_enabled = false;
+  bool retry_pending = false;
+  std::string protocol_error_key;
+  double protocol_error_started_at = 0.0;
 
   void ProcessEvent(Rml::Event& event) override {
     Rml::Element* target = event.GetTargetElement();
@@ -72,7 +112,86 @@ struct ContextMenuUi::Impl final : public Rml::EventListener {
     }
     if (target->GetId() == "water" && water_enabled) {
       water_pending = true;
+    } else if (target->GetId() == "world-status-retry" && retry_enabled) {
+      retry_pending = true;
     }
+  }
+
+  WorldStatusView BuildWorldStatusView(const WorldConnectionState& connection) {
+    WorldStatusView view;
+    if (connection.status == WorldConnectionStatus::offline) {
+      protocol_error_key.clear();
+      return view;
+    }
+    if (connection.status == WorldConnectionStatus::connecting) {
+      protocol_error_key.clear();
+      view.visible = true;
+      view.text = "Общий мир: подключение…";
+      return view;
+    }
+    if (connection.status == WorldConnectionStatus::ready) {
+      if (connection.error_code.empty()) {
+        protocol_error_key.clear();
+        return view;
+      }
+      const std::string key =
+          connection.error_code + "\n" + connection.error_message;
+      const double now = GetTime();
+      if (key != protocol_error_key) {
+        protocol_error_key = key;
+        protocol_error_started_at = now;
+      }
+      if (now - protocol_error_started_at >= kProtocolErrorVisibleSeconds) {
+        return view;
+      }
+      view.visible = true;
+      view.text = "Ошибка запроса: ";
+      view.text += connection.error_message.empty() ? connection.error_code
+                                                    : connection.error_message;
+      return view;
+    }
+    if (connection.status == WorldConnectionStatus::error) {
+      protocol_error_key.clear();
+      view.visible = true;
+      if (connection.auth_failed) {
+        view.text = "Ошибка авторизации";
+        if (!connection.error_message.empty()) {
+          view.text += ": ";
+          view.text += connection.error_message;
+        }
+        view.text += ". Исправьте конфигурацию и перезапустите клиент";
+        view.show_retry = false;
+      } else {
+        view.text = "Общий мир: нет соединения";
+        if (!connection.error_message.empty()) {
+          view.text += " — ";
+          view.text += connection.error_message;
+        } else if (!connection.error_code.empty()) {
+          view.text += " — ";
+          view.text += connection.error_code;
+        }
+        view.show_retry = true;
+      }
+      return view;
+    }
+    return view;
+  }
+
+  WorldStatusView ApplyWorldStatus(const WorldState& world) {
+    const WorldStatusView view = BuildWorldStatusView(world.connection);
+    retry_enabled = view.show_retry;
+    if (world_status_root == nullptr) {
+      return view;
+    }
+    world_status_root->SetClass("open", view.visible);
+    if (world_status_text != nullptr) {
+      world_status_text->SetInnerRML(
+          view.visible ? EscapeRmlText(view.text) : std::string());
+    }
+    if (world_status_retry != nullptr) {
+      world_status_retry->SetClass("visible", view.show_retry);
+    }
+    return view;
   }
 
   void SyncDimensions() {
@@ -99,9 +218,18 @@ struct ContextMenuUi::Impl final : public Rml::EventListener {
       menu = nullptr;
       document = nullptr;
     }
+    world_status_document = nullptr;
+    world_status_root = nullptr;
+    world_status_text = nullptr;
+    world_status_retry = nullptr;
     context = nullptr;
     water_enabled = false;
     water_pending = false;
+    retry_enabled = false;
+    retry_pending = false;
+    hud_left_down_sent = false;
+    hud_rmb_started = false;
+    protocol_error_key.clear();
     Rml::Shutdown();
     initialized = false;
     available = false;
@@ -175,6 +303,34 @@ bool ContextMenuUi::Initialize() {
   impl_->water_link->AddEventListener("click", impl_.get());
   impl_->document->Show();
   impl_->menu->SetClass("open", false);
+
+  const char* status_document_path = "world_status.rml";
+  impl_->world_status_document =
+      impl_->context->LoadDocument(status_document_path);
+  if (impl_->world_status_document == nullptr) {
+    std::println(stderr, "[ui] failed to load document: {}/{}",
+                 asset_dir != nullptr ? asset_dir : "",
+                 status_document_path);
+    impl_->Shutdown();
+    return false;
+  }
+  impl_->world_status_root =
+      impl_->world_status_document->GetElementById("world-status");
+  impl_->world_status_text =
+      impl_->world_status_document->GetElementById("world-status-text");
+  impl_->world_status_retry =
+      impl_->world_status_document->GetElementById("world-status-retry");
+  if (impl_->world_status_root == nullptr ||
+      impl_->world_status_text == nullptr ||
+      impl_->world_status_retry == nullptr) {
+    std::println(stderr, "[ui] world status elements are missing");
+    impl_->Shutdown();
+    return false;
+  }
+  impl_->world_status_retry->AddEventListener("click", impl_.get());
+  impl_->world_status_document->Show();
+  impl_->world_status_root->SetClass("open", false);
+  impl_->world_status_retry->SetClass("visible", false);
   impl_->available = true;
   std::println("[ui] RmlUi context menu initialized");
   return true;
@@ -193,6 +349,8 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
   const bool resized =
       previous_width != ui.screen_width || previous_height != ui.screen_height;
 
+  const WorldStatusView status_view = ui.ApplyWorldStatus(world);
+
   const Vector2 mouse = GetMousePosition();
   const int mouse_x = static_cast<int>(mouse.x);
   const int mouse_y = static_cast<int>(mouse.y);
@@ -206,6 +364,10 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
       menu_open && ui.menu != nullptr &&
       ui.menu->IsPointWithinElement(
           {static_cast<float>(mouse_x), static_cast<float>(mouse_y)});
+  const bool over_status =
+      status_view.visible && ui.world_status_root != nullptr &&
+      ui.world_status_root->IsPointWithinElement(
+          {static_cast<float>(mouse_x), static_cast<float>(mouse_y)});
 
   result.available = true;
   if (resized && menu_open) {
@@ -215,15 +377,25 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
     result.close_requested = true;
   }
 
+  if (!menu_open && ui.left_down_sent) {
+    ui.context->ProcessMouseButtonUp(0, 0);
+    ui.left_down_sent = false;
+  }
+
   const bool left_pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
   const bool left_released = IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
-  if (!menu_open) {
-    if (ui.left_down_sent) {
-      ui.context->ProcessMouseButtonUp(0, 0);
-      ui.left_down_sent = false;
-    }
-  } else {
-    if (left_pressed) {
+  if (left_pressed) {
+    if (over_status) {
+      result.suppress_left = true;
+      if (status_view.show_retry) {
+        ui.context->ProcessMouseButtonDown(0, 0);
+        ui.hud_left_down_sent = true;
+      }
+      if (menu_open) {
+        result.close_requested = true;
+        ui.left_down_sent = false;
+      }
+    } else if (menu_open) {
       result.suppress_left = true;
       if (over_menu) {
         ui.context->ProcessMouseButtonDown(0, 0);
@@ -233,7 +405,17 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
         ui.left_down_sent = false;
       }
     }
-    if (left_released) {
+  }
+  if (left_released) {
+    if (over_status) {
+      result.suppress_left = true;
+    }
+    if (ui.hud_left_down_sent) {
+      result.suppress_left = true;
+      ui.context->ProcessMouseButtonUp(0, 0);
+      ui.hud_left_down_sent = false;
+    }
+    if (menu_open) {
       result.suppress_left = true;
       if (ui.left_down_sent) {
         ui.context->ProcessMouseButtonUp(0, 0);
@@ -242,11 +424,23 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
     }
   }
 
-  if (menu_open && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
-    result.close_requested = true;
-    ui.rmb_started_over_menu = over_menu;
+  if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+    if (over_status) {
+      result.suppress_right_click = true;
+      ui.hud_rmb_started = true;
+      if (menu_open) {
+        result.close_requested = true;
+      }
+    } else if (menu_open) {
+      result.close_requested = true;
+      ui.rmb_started_over_menu = over_menu;
+    }
   }
   if (IsMouseButtonReleased(MOUSE_BUTTON_RIGHT)) {
+    if (ui.hud_rmb_started || over_status) {
+      result.suppress_right_click = true;
+    }
+    ui.hud_rmb_started = false;
     if (ui.rmb_started_over_menu) {
       result.suppress_right_click = true;
     }
@@ -256,6 +450,10 @@ UiFrameResult ContextMenuUi::ProcessInput(const WorldState& world) {
   if (ui.water_pending) {
     result.water_requested = true;
     ui.water_pending = false;
+  }
+  if (ui.retry_pending) {
+    result.retry_requested = true;
+    ui.retry_pending = false;
   }
   if ((result.close_requested || result.water_requested) &&
       ui.left_down_sent) {
@@ -272,6 +470,7 @@ void ContextMenuUi::UpdateAndRender(const WorldState& world) {
   }
   Impl& ui = *impl_;
   ui.SyncDimensions();
+  ui.ApplyWorldStatus(world);
 
   const bool menu_open = world.context_menu.open &&
                          world.context_menu.flower_index.has_value() &&

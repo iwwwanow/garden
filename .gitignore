@@ -17,6 +17,9 @@ apps/client.sphere/build-native/
 apps/client.sphere/build-web/
 apps/client.sphere/.cache/raylib-6.2/
 apps/client.sphere/.cache/rmlui-6.3/
+apps/client.sphere/.cache/nlohmann-json-3.12.0/
+apps/client.sphere/.cache/libwebsockets-4.5.8/
+apps/client.sphere/**/world-config.json
 
 # Env
 .env

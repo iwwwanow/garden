@@ -1,4 +1,4 @@
-.PHONY: native-configure native-raylib native-rmlui native native-run native-debug native-clean \
+.PHONY: native-configure native-raylib native-rmlui native-libwebsockets fetch-json native native-test native-run native-debug native-clean \
 	web-raylib web-rmlui web-configure web web-serve web-clean clean
 
 native-configure:
@@ -10,8 +10,18 @@ native-raylib:
 native-rmlui:
 	./scripts/build-rmlui.sh native
 
+native-libwebsockets:
+	./scripts/build-libwebsockets.sh native
+
+fetch-json:
+	./scripts/fetch-json.sh
+
 native: native-configure
 	cmake --build build-native
+
+native-test: native-configure
+	cmake --build build-native --target sphere_tests world_protocol_tests world_url_tests
+	ctest --test-dir build-native --output-on-failure
 
 native-run: native
 	./build-native/sphere_native
@@ -42,4 +52,5 @@ web-clean:
 
 clean: native-clean web-clean
 	rm -rf .cache/raylib-6.2/build-* .cache/raylib-6.2/prefix-* \
-		.cache/rmlui-6.3/build-* .cache/rmlui-6.3/prefix-*
+		.cache/rmlui-6.3/build-* .cache/rmlui-6.3/prefix-* \
+		.cache/nlohmann-json-3.12.0 .cache/libwebsockets-4.5.8

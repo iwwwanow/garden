@@ -7,14 +7,60 @@
 #include "character_model.h"
 #include "click_marker.h"
 #include "composition/input.h"
+#include "composition/network.h"
 #include "debug.h"
 #include "flower_renderer.h"
+#include "game/network/world_sync.h"
 #include "game/world.h"
 #include "infrastructure/platform/asset_path.h"
 #include "infrastructure/platform/window_config.h"
 #include "infrastructure/ui/context_menu_ui.h"
 #include "obstacle_renderer.h"
 #include "orbit_camera.h"
+
+namespace {
+
+void ApplyNetworkEvents(WorldNetworkPort& port, WorldState& world) {
+  for (const WorldNetworkEvent& event : port.Poll()) {
+    switch (event.type) {
+    case WorldNetworkEventType::connection_status:
+      if (event.status == WorldConnectionStatus::connecting) {
+        BeginWorldConnectionAttempt(world);
+      } else if (event.status == WorldConnectionStatus::error) {
+        ApplyWorldConnectionError(world, event.error_code, event.error_message,
+                                  event.auth_failed);
+      } else if (event.status == WorldConnectionStatus::offline) {
+        SetWorldConnectionStatus(world, WorldConnectionStatus::offline);
+      } else if (event.status == WorldConnectionStatus::ready) {
+        SetWorldConnectionStatus(world, WorldConnectionStatus::ready);
+      }
+      break;
+    case WorldNetworkEventType::snapshot:
+      ApplyWorldSnapshot(world, event.snapshot);
+      break;
+    case WorldNetworkEventType::error:
+      ApplyWorldServerError(world, event.error);
+      break;
+    }
+  }
+}
+
+void SendPendingWater(WorldNetworkPort& port, WorldState& world) {
+  if (!world.connection.pending_water_user_flower_id.has_value()) {
+    return;
+  }
+  const int user_flower_id =
+      *world.connection.pending_water_user_flower_id;
+  if (!port.SendWater(user_flower_id)) {
+    return;
+  }
+  const std::optional<int> sent = TakePendingWaterRequest(world);
+  if (sent.has_value()) {
+    MarkWaterRequestInFlight(world, *sent);
+  }
+}
+
+}  // namespace
 
 int main() {
   constexpr int screen_width = 1280;
@@ -31,6 +77,10 @@ int main() {
 
   OrbitCamera orbit = CreateOrbitCamera();
   WorldState world = CreateWorld();
+  NetworkSystem network = CreateNetworkSystem();
+  if (PollNetworkStartup(network)) {
+    BeginWorldConnectionAttempt(world);
+  }
   InputStack input = CreateInputStack();
 
   CharacterModel character;
@@ -50,6 +100,10 @@ int main() {
 
   while (!WindowShouldClose()) {
     const float dt = std::min(GetFrameTime(), 0.1F);
+    if (PollNetworkStartup(network)) {
+      BeginWorldConnectionAttempt(world);
+    }
+    ApplyNetworkEvents(*network.port, world);
     const UiFrameResult ui = context_menu.ProcessInput(world);
     const UiInputState ui_input{ui.available, ui.suppress_left,
                                 ui.suppress_right_click};
@@ -64,6 +118,10 @@ int main() {
       frame_input.commands.push_back(
           GameCommand{CommandType::close_context_menu, {}, {}, {}});
     }
+    if (ui.retry_requested && network.configured &&
+        network.port->Retry()) {
+      BeginWorldConnectionAttempt(world);
+    }
 
     UpdateOrbitCamera(orbit, frame_input.yaw_delta, frame_input.pitch_delta,
                       frame_input.zoom_delta);
@@ -72,9 +130,11 @@ int main() {
       DebugLogCommand(command);
       ApplyCommand(world, command);
     }
+    SendPendingWater(*network.port, world);
 
     UpdateWorld(world, dt);
     DebugLogWorld(world);
+    DebugLogConnection(world);
 
     character.Update(world, dt);
     click_marker.Update(dt);
@@ -114,6 +174,9 @@ int main() {
     EndDrawing();
   }
 
+  if (network.configured) {
+    network.port->Stop();
+  }
   context_menu.Shutdown();
   click_marker.Unload();
   character.Unload();
