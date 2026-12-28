@@ -3,18 +3,19 @@ import { useParams } from "react-router";
 import { Empty } from "@cloudflare/kumo/components/empty";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
-import { FlowerMapper, GardenMapper } from "circle/application";
+import { FlowerMapper, GardenMapper, WorldMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { HeroBanner } from "../hero-banner.component";
 import { ArrowLink } from "../arrow-link.component";
 import { FlowerCard } from "../flower-card.component";
 import { PageContainer, PageSection, SectionHeader } from "../../layouts";
 import { useAsyncData } from "../../hooks";
-import { useServices } from "../../state";
+import { useServices, useWorld } from "../../state";
 import { isWateredToday, phraseCount } from "../../utils";
 
 export function GardenPage() {
   const services = useServices();
+  const world = useWorld();
   const params = useParams();
   const userId = Number(params.id);
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,12 @@ export function GardenPage() {
     );
   }
 
-  const { owner, flowers, templates } = data;
+  const { owner, flowers: restFlowers, templates } = data;
+  const ownerUsername = owner.username;
+  const liveSnapshot = WorldMapper.matchesOwner(world.snapshot, ownerUsername) ? world.snapshot : null;
+  const flowers = liveSnapshot
+    ? WorldMapper.mergeFlowers(liveSnapshot, restFlowers, owner.id)
+    : restFlowers;
   const split = GardenMapper.split(flowers);
   const heroFlower = FlowerMapper.heroFlower(flowers);
   const heroTemplate = heroFlower ? FlowerMapper.templateById(templates, heroFlower.flower_id) : null;
@@ -66,6 +72,14 @@ export function GardenPage() {
     setBusy(true);
     setStatus(null);
     try {
+      if (WorldMapper.wateringTransport(world.snapshot, ownerUsername, world.status) === "ws") {
+        try {
+          await world.sendWater(heroFlower.id);
+          return;
+        } catch {
+          // Fall back to REST when the socket is not usable.
+        }
+      }
       await services.waterFlower.execute(heroFlower.id);
       setStatus("Цветок полит");
       reload();

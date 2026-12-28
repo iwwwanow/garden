@@ -4,17 +4,18 @@ import { Link } from "@cloudflare/kumo/components/link";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
 import { Bell, Drop, Flower } from "@phosphor-icons/react";
-import { FlowerMapper } from "circle/application";
+import { FlowerMapper, WorldMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { ActionButton } from "../action-button.component";
 import { ArrowLink } from "../arrow-link.component";
 import { PageContainer } from "../../layouts";
 import { useAsyncData } from "../../hooks";
-import { useServices } from "../../state";
+import { useServices, useWorld } from "../../state";
 import { formatDate } from "../../utils";
 
 export function FlowerDetailPage() {
   const services = useServices();
+  const world = useWorld();
   const params = useParams();
   const flowerId = Number(params.id);
   const [busy, setBusy] = useState(false);
@@ -42,12 +43,35 @@ export function FlowerDetailPage() {
       </PageContainer>
     );
   }
-  const { flower, owner, template } = data;
+  const { flower: restFlower, owner, template } = data;
+  const ownerUsername = owner.username;
+  const liveSnapshot = WorldMapper.matchesOwner(world.snapshot, ownerUsername) ? world.snapshot : null;
+  const flower = liveSnapshot
+    ? WorldMapper.applyToFlower(restFlower, liveSnapshot, restFlower.id)
+    : restFlower;
+  if (!flower) {
+    return (
+      <PageContainer>
+        <div className="app-state app-state--error">
+          <Text variant="error" size="sm">Цветок не найден</Text>
+        </div>
+      </PageContainer>
+    );
+  }
 
   async function water() {
+    if (!flower) return;
     setBusy(true);
     setStatus(null);
     try {
+      if (WorldMapper.wateringTransport(world.snapshot, ownerUsername, world.status) === "ws") {
+        try {
+          await world.sendWater(flower.id);
+          return;
+        } catch {
+          // Fall back to REST when the socket is not usable.
+        }
+      }
       await services.waterFlower.execute(flowerId);
       setStatus("Цветок полит");
       reload();

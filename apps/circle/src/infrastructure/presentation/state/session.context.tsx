@@ -14,7 +14,7 @@ import type {
   RequestWateringUseCase, SetVisibilityUseCase, ShareSeedsUseCase, UpdateProfileUseCase,
   WaterFlowerUseCase,
 } from "circle/application";
-import type { SessionPort } from "circle/application";
+import type { SessionPort, WorldSocketPort } from "circle/application";
 import type { AppConfig } from "../../../config";
 
 export type AppServices = {
@@ -40,6 +40,7 @@ export type AppServices = {
   getLeaderboard: GetLeaderboardUseCase;
   listNotifications: ListNotificationsUseCase;
   markAllRead: MarkAllReadUseCase;
+  worldSocket: WorldSocketPort;
 };
 
 export type SessionContextValue = {

@@ -3,18 +3,19 @@ import { useNavigate } from "react-router";
 import { Empty } from "@cloudflare/kumo/components/empty";
 import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
-import { FlowerMapper, GardenMapper } from "circle/application";
+import { FlowerMapper, GardenMapper, WorldMapper } from "circle/application";
 import { errorText } from "circle/infrastructure";
 import { HeroBanner } from "../hero-banner.component";
 import { ArrowLink } from "../arrow-link.component";
 import { FlowerCard } from "../flower-card.component";
 import { PageContainer, PageSection, SectionHeader } from "../../layouts";
 import { useAsyncData } from "../../hooks";
-import { useServices } from "../../state";
+import { useServices, useWorld } from "../../state";
 import { isWateredToday, phraseCount } from "../../utils";
 
 export function HomePage() {
   const services = useServices();
+  const world = useWorld();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -46,8 +47,13 @@ export function HomePage() {
   }
 
   const { garden, templates } = data;
-  const split = GardenMapper.split(garden.flowers);
-  const heroFlower = FlowerMapper.heroFlower(garden.flowers);
+  const ownerUsername = garden.user.username;
+  const liveSnapshot = WorldMapper.matchesOwner(world.snapshot, ownerUsername) ? world.snapshot : null;
+  const flowers = liveSnapshot
+    ? WorldMapper.mergeFlowers(liveSnapshot, garden.flowers, garden.user.id)
+    : garden.flowers;
+  const split = GardenMapper.split(flowers);
+  const heroFlower = FlowerMapper.heroFlower(flowers);
   const heroTemplate = heroFlower ? FlowerMapper.templateById(templates, heroFlower.flower_id) : null;
   const activeWatered = split.active.filter((f) => isWateredToday(f.last_watered_at)).length;
   const metrics = [
@@ -61,6 +67,14 @@ export function HomePage() {
     setBusy(true);
     setStatus(null);
     try {
+      if (WorldMapper.wateringTransport(world.snapshot, ownerUsername, world.status) === "ws") {
+        try {
+          await world.sendWater(heroFlower.id);
+          return;
+        } catch {
+          // Fall back to REST when the socket is not usable.
+        }
+      }
       await services.waterFlower.execute(heroFlower.id);
       setStatus("Цветок полит");
       reload();
